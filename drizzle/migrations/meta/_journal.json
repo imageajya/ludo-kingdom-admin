@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797498869566,
+      "tag": "0000_ludo_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797499296960,
+      "tag": "0001_bets_instead_of_games",
+      "breakpoints": true
+    }
+  ]
+}

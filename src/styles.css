@@ -70,42 +70,73 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-primary-deep: var(--primary-deep);
+  --color-ludo-red: var(--ludo-red);
+  --color-ludo-red-soft: var(--ludo-red-soft);
+  --color-ludo-green: var(--ludo-green);
+  --color-ludo-green-soft: var(--ludo-green-soft);
+  --color-ludo-yellow: var(--ludo-yellow);
+  --color-ludo-yellow-soft: var(--ludo-yellow-soft);
+  --color-ludo-blue: var(--ludo-blue);
+  --color-ludo-blue-soft: var(--ludo-blue-soft);
+  --color-coin: var(--coin);
+  --color-coin-foreground: var(--coin-foreground);
+  --color-board-line: var(--board-line);
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --shadow-pop: var(--pop-shadow);
+  --shadow-card: var(--card-shadow);
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --radius: 1rem;
+  --background: oklch(0.975 0.018 85);
+  --foreground: oklch(0.24 0.06 285);
+  --card: oklch(0.995 0.006 85);
+  --card-foreground: oklch(0.24 0.06 285);
+  --popover: oklch(0.995 0.006 85);
+  --popover-foreground: oklch(0.24 0.06 285);
+  --primary: oklch(0.47 0.2 285);
+  --primary-foreground: oklch(0.985 0.01 85);
+  --primary-deep: oklch(0.36 0.17 285);
+  --secondary: oklch(0.93 0.035 85);
+  --secondary-foreground: oklch(0.24 0.06 285);
+  --muted: oklch(0.94 0.022 85);
+  --muted-foreground: oklch(0.47 0.045 285);
+  --accent: oklch(0.9 0.07 285);
+  --accent-foreground: oklch(0.3 0.12 285);
+  --destructive: oklch(0.56 0.22 27);
+  --destructive-foreground: oklch(0.985 0.01 85);
+  --border: oklch(0.87 0.035 85);
+  --input: oklch(0.84 0.04 85);
+  --ring: oklch(0.47 0.2 285);
+  --ludo-red: oklch(0.62 0.22 27);
+  --ludo-red-soft: oklch(0.9 0.07 27);
+  --ludo-green: oklch(0.66 0.17 150);
+  --ludo-green-soft: oklch(0.92 0.07 150);
+  --ludo-yellow: oklch(0.84 0.16 88);
+  --ludo-yellow-soft: oklch(0.95 0.08 92);
+  --ludo-blue: oklch(0.6 0.17 250);
+  --ludo-blue-soft: oklch(0.91 0.06 250);
+  --coin: oklch(0.78 0.16 75);
+  --coin-foreground: oklch(0.3 0.08 60);
+  --board-line: oklch(0.3 0.06 285);
+  --pop-shadow: 0 5px 0 0 var(--primary-deep);
+  --card-shadow: 0 4px 0 0 var(--border), 0 18px 40px -22px color-mix(in oklab, var(--primary) 45%, transparent);
+  --gradient-hero: radial-gradient(circle at 15% 10%, var(--ludo-yellow-soft), transparent 45%), radial-gradient(circle at 90% 20%, var(--ludo-blue-soft), transparent 40%), radial-gradient(circle at 80% 95%, var(--ludo-red-soft), transparent 45%), radial-gradient(circle at 5% 90%, var(--ludo-green-soft), transparent 40%);
+  --chart-1: var(--primary);
+  --chart-2: var(--ludo-green);
+  --chart-3: var(--ludo-blue);
+  --chart-4: var(--ludo-yellow);
+  --chart-5: var(--ludo-red);
+  --sidebar: oklch(0.995 0.006 85);
+  --sidebar-foreground: oklch(0.24 0.06 285);
+  --sidebar-primary: oklch(0.47 0.2 285);
+  --sidebar-primary-foreground: oklch(0.985 0.01 85);
+  --sidebar-accent: oklch(0.9 0.07 285);
+  --sidebar-accent-foreground: oklch(0.3 0.12 285);
+  --sidebar-border: oklch(0.87 0.035 85);
+  --sidebar-ring: oklch(0.47 0.2 285);
 }
 
 .dark {
@@ -152,5 +183,54 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+@utility bg-hero {
+  background-image: var(--gradient-hero);
+}
+
+@keyframes dice-roll {
+  0% { transform: rotate(0deg) scale(1); }
+  30% { transform: rotate(-22deg) scale(1.12); }
+  60% { transform: rotate(18deg) scale(0.94); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes token-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.35); }
+}
+
+.dice-rolling {
+  animation: dice-roll 0.45s ease-out;
+}
+
+.ludo-token {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ludo-token-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: token-pulse 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dice-rolling,
+  .ludo-token-ring {
+    animation: none;
+  }
+  .ludo-token {
+    transition: none;
   }
 }
