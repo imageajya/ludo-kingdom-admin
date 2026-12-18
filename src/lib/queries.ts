@@ -1,0 +1,219 @@
+import { queryOptions } from "@tanstack/react-query";
+import { notFound } from "@tanstack/react-router";
+
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+export const PAGE_SIZE = 20;
+type BetStatusValue = Database["public"]["Enums"]["challenge_status"];
+
+function check<T>(result: { data: T; error: { message: string } | null }): T {
+  if (result.error) throw new Error(result.error.message);
+  return result.data;
+}
+
+const BET_COLUMNS =
+  "id, amount, status, creator_id, opponent_id, creator_claim, opponent_claim, winner_id, commission, created_at, matched_at, settled_at, creator:profiles!challenges_creator_id_fkey(display_name), opponent:profiles!challenges_opponent_id_fkey(display_name)";
+
+export const meQuery = queryOptions({
+  queryKey: ["me"],
+  queryFn: async () => {
+    const { data: auth } = await supabase.auth.getUser();
+    const user = auth.user;
+    if (!user) throw new Error("Not signed in");
+    const [profile, wallet, roles] = await Promise.all([
+      supabase.from("profiles").select("id, display_name, games_played, games_won, is_blocked").eq("id", user.id).maybeSingle(),
+      supabase.from("wallets").select("coins").eq("user_id", user.id).maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", user.id),
+    ]);
+    const row = check(profile);
+    if (!row) throw new Error("Your account is still being set up. Please reload.");
+    return {
+      id: user.id,
+      email: user.email ?? "",
+      displayName: row.display_name,
+      gamesPlayed: row.games_played,
+      gamesWon: row.games_won,
+      isBlocked: row.is_blocked,
+      coins: check(wallet)?.coins ?? 0,
+      isAdmin: check(roles).some((r) => r.role === "admin"),
+    };
+  },
+});
+
+export const settingsQuery = queryOptions({
+  queryKey: ["settings"],
+  queryFn: async () =>
+    check(
+      await supabase
+        .from("app_settings")
+        .select("min_bet, house_cut_percent, signup_bonus, announcement")
+        .single(),
+    ),
+});
+
+export const openBetsQuery = queryOptions({
+  queryKey: ["bets", "open"],
+  queryFn: async () =>
+    check(
+      await supabase
+        .from("challenges")
+        .select(BET_COLUMNS)
+        .eq("status", "open")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .limit(50),
+    ),
+  refetchInterval: 5000,
+});
+
+export const myBetsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["bets", "mine", userId],
+    queryFn: async () =>
+      check(
+        await supabase
+          .from("challenges")
+          .select(BET_COLUMNS)
+          .or(`creator_id.eq.${userId},opponent_id.eq.${userId}`)
+          .order("created_at", { ascending: false })
+          .order("id")
+          .limit(30),
+      ),
+    refetchInterval: 5000,
+  });
+
+export const betQuery = (betId: string) =>
+  queryOptions({
+    queryKey: ["bet", betId],
+    queryFn: async () => {
+      const [bet, code] = await Promise.all([
+        supabase.from("challenges").select(BET_COLUMNS).eq("id", betId).maybeSingle(),
+        supabase.from("challenge_room_codes").select("room_code").eq("challenge_id", betId).maybeSingle(),
+      ]);
+      const row = check(bet);
+      if (!row) throw notFound();
+      return { ...row, roomCode: check(code)?.room_code ?? null };
+    },
+    refetchInterval: 8000,
+  });
+
+export const leaderboardQuery = queryOptions({
+  queryKey: ["leaderboard"],
+  queryFn: async () =>
+    check(
+      await supabase
+        .from("profiles")
+        .select("id, display_name, games_played, games_won")
+        .gt("games_played", 0)
+        .order("games_won", { ascending: false })
+        .order("id")
+        .limit(50),
+    ),
+});
+
+export const myTransactionsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["transactions", "mine", userId],
+    queryFn: async () =>
+      check(
+        await supabase
+          .from("coin_transactions")
+          .select("id, amount, balance_after, reason, note, created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .order("id")
+          .limit(50),
+      ),
+  });
+
+// ---- Admin ----
+
+export interface AdminStats {
+  players: number;
+  new_players_7d: number;
+  blocked: number;
+  coins_in_wallets: number;
+  coins_in_bets: number;
+  bets_total: number;
+  bets_open: number;
+  bets_matched: number;
+  bets_disputed: number;
+  bets_completed: number;
+  commission: number;
+  daily: Array<{ day: string; bets: number }>;
+}
+
+export const adminStatsQuery = queryOptions({
+  queryKey: ["admin", "stats"],
+  queryFn: async () => check(await supabase.rpc("admin_stats")) as unknown as AdminStats,
+});
+
+function pageRange(page: number): [number, number] {
+  const from = (Math.max(1, page) - 1) * PAGE_SIZE;
+  return [from, from + PAGE_SIZE - 1];
+}
+
+export const adminPlayersQuery = (search: string, page: number) =>
+  queryOptions({
+    queryKey: ["admin", "players", search, page],
+    queryFn: async () => {
+      const [from, to] = pageRange(page);
+      let query = supabase
+        .from("profiles")
+        .select("id, display_name, games_played, games_won, is_blocked, created_at, wallets(coins)", {
+          count: "exact",
+        })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to);
+      const term = search.trim().replace(/[%_,()]/g, "");
+      if (term) query = query.ilike("display_name", `%${term}%`);
+      const [players, admins] = await Promise.all([
+        query,
+        supabase.from("user_roles").select("user_id").eq("role", "admin"),
+      ]);
+      if (players.error) throw new Error(players.error.message);
+      return {
+        rows: players.data,
+        total: players.count ?? 0,
+        adminIds: check(admins).map((r) => r.user_id),
+      };
+    },
+  });
+
+export const adminBetsQuery = (status: BetStatusValue | "all", page: number) =>
+  queryOptions({
+    queryKey: ["admin", "bets", status, page],
+    queryFn: async () => {
+      const [from, to] = pageRange(page);
+      let query = supabase
+        .from("challenges")
+        .select(`${BET_COLUMNS}, challenge_room_codes(room_code)`, { count: "exact" })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to);
+      if (status !== "all") query = query.eq("status", status);
+      const result = await query;
+      if (result.error) throw new Error(result.error.message);
+      return { rows: result.data, total: result.count ?? 0 };
+    },
+  });
+
+export const adminTransactionsQuery = (page: number) =>
+  queryOptions({
+    queryKey: ["admin", "transactions", page],
+    queryFn: async () => {
+      const [from, to] = pageRange(page);
+      const result = await supabase
+        .from("coin_transactions")
+        .select("id, amount, balance_after, reason, note, created_at, profiles(display_name)", {
+          count: "exact",
+        })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to);
+      if (result.error) throw new Error(result.error.message);
+      return { rows: result.data, total: result.count ?? 0 };
+    },
+  });

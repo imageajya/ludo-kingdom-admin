@@ -1,4 +1,4 @@
-import { COLORS, HOME, SAFE_TRACK_INDEXES, type Color, type LudoState } from "@/lib/ludo/engine";
+import { COLORS, HOME, SAFE_TRACK_INDEXES, type BoardTokens, type Color } from "@/lib/ludo/engine";
 import { HOME_COLUMNS, TRACK_CELLS, YARD_ORIGIN, tokenPoint, yardSpot } from "@/lib/ludo/layout";
 
 const FILL: Record<Color, string> = {
@@ -33,23 +33,21 @@ function Star({ x, y }: { x: number; y: number }) {
 }
 
 interface Props {
-  state: LudoState;
-  /** Token numbers of the player to move that can be chosen right now. */
-  movable?: number[];
-  onMove?: (token: number) => void;
+  tokens: BoardTokens;
   className?: string;
 }
 
-export function LudoBoard({ state, movable = [], onMove, className }: Props) {
+/** A decorative Ludo board; nothing on it is playable. */
+export function LudoBoard({ tokens, className }: Props) {
   // Spread tokens that share a square so each stays visible.
   const groups = new Map<string, number>();
-  const placed = state.players.flatMap((player, playerIndex) =>
-    player.tokens.map((pos, token) => {
-      const point = tokenPoint(player.color, token, pos);
-      const key = pos === HOME ? `home-${player.color}` : `${point.x},${point.y}`;
+  const placed = COLORS.flatMap((color) =>
+    tokens[color].map((pos, token) => {
+      const point = tokenPoint(color, token, pos);
+      const key = pos === HOME ? `home-${color}` : `${point.x},${point.y}`;
       const order = groups.get(key) ?? 0;
       groups.set(key, order + 1);
-      return { player, playerIndex, token, pos, point, key, order };
+      return { color, token, point, key, order };
     }),
   );
 
@@ -57,7 +55,7 @@ export function LudoBoard({ state, movable = [], onMove, className }: Props) {
     <svg
       viewBox="-0.2 -0.2 15.4 15.4"
       className={className}
-      role="group"
+      role="img"
       aria-label="Ludo board"
     >
       <rect x={-0.2} y={-0.2} width={15.4} height={15.4} rx={0.7} fill={LINE} />
@@ -114,41 +112,14 @@ export function LudoBoard({ state, movable = [], onMove, className }: Props) {
         <polygon key={color} points={TRIANGLES[color]} fill={FILL[color]} stroke={LINE} strokeWidth={0.04} />
       ))}
 
-      {placed.map(({ player, playerIndex, token, pos, point, key, order }) => {
+      {placed.map(({ color, token, point, key, order }) => {
         const count = groups.get(key) ?? 1;
         const spread = count > 1 ? 0.22 : 0;
         const dx = spread * (order % 2 === 0 ? -1 : 1);
-        const dy = count > 2 ? spread * (order < 2 ? -1 : 1) : 0;
         const radius = count > 1 ? 0.27 : 0.36;
-        const canMove = playerIndex === state.turn && movable.includes(token) && onMove !== undefined;
-        const label = `${player.name} token ${token + 1}`;
         return (
-          <g
-            key={`${player.color}-${token}`}
-            className="ludo-token"
-            style={{ transform: `translate(${point.x + dx}px, ${point.y + dy}px)` }}
-            data-testid={`token-${player.color}-${token}`}
-            data-pos={pos}
-            {...(canMove
-              ? {
-                  role: "button",
-                  tabIndex: 0,
-                  "aria-label": `Move ${label}`,
-                  onClick: () => onMove(token),
-                  onKeyDown: (e: React.KeyboardEvent) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onMove(token);
-                    }
-                  },
-                  cursor: "pointer",
-                }
-              : { "aria-label": label })}
-          >
-            {canMove ? (
-              <circle className="ludo-token-ring" r={radius + 0.14} fill="none" stroke={LINE} strokeWidth={0.09} />
-            ) : null}
-            <circle r={radius} fill={FILL[player.color]} stroke={LINE} strokeWidth={0.08} />
+          <g key={`${color}-${token}`} transform={`translate(${point.x + dx} ${point.y})`}>
+            <circle r={radius} fill={FILL[color]} stroke={LINE} strokeWidth={0.08} />
             <circle r={radius * 0.45} fill="var(--card)" opacity={0.85} />
           </g>
         );

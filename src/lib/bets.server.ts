@@ -1,0 +1,58 @@
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+interface DbError {
+  code?: string;
+  message: string;
+}
+
+/** Messages raised by our own database rules are safe to show; anything else is not. */
+export function failFrom(error: DbError): never {
+  if (error.code === "P0001") throw new Error(error.message);
+  console.error("[bets]", error);
+  throw new Error("Something went wrong. Please try again.");
+}
+
+export async function createBet(userId: string, amount: number, roomCode: string) {
+  const { data, error } = await supabaseAdmin.rpc("create_challenge", {
+    _user: userId,
+    _amount: amount,
+    _room_code: roomCode,
+  });
+  if (error) failFrom(error);
+  return { id: data };
+}
+
+export async function acceptBet(userId: string, betId: string) {
+  const { error } = await supabaseAdmin.rpc("accept_challenge", { _user: userId, _challenge: betId });
+  if (error) failFrom(error);
+  return { ok: true };
+}
+
+export async function cancelOpenBet(userId: string, betId: string) {
+  const { error } = await supabaseAdmin.rpc("cancel_open_challenge", {
+    _user: userId,
+    _challenge: betId,
+  });
+  if (error) failFrom(error);
+  return { ok: true };
+}
+
+export async function changeRoomCode(userId: string, betId: string, roomCode: string) {
+  const { error } = await supabaseAdmin.rpc("set_room_code", {
+    _user: userId,
+    _challenge: betId,
+    _room_code: roomCode,
+  });
+  if (error) failFrom(error);
+  return { ok: true };
+}
+
+export async function submitResult(userId: string, betId: string, claim: "won" | "lost" | "cancel") {
+  const { error } = await supabaseAdmin.rpc("submit_result", {
+    _user: userId,
+    _challenge: betId,
+    _claim: claim,
+  });
+  if (error) failFrom(error);
+  return { ok: true };
+}
