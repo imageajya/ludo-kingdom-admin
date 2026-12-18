@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { toast } from "sonner";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
@@ -30,10 +29,10 @@ function Auth() {
       else setReady(true);
     });
   }, [navigate]);
-  async function signIn(provider: "google" | "lovable") {
+  async function signIn() {
     setBusy(true);
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
+      const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: window.location.origin,
       });
       if (result.error) throw result.error;
@@ -62,7 +61,7 @@ function Auth() {
             variant="outline"
             size="xl"
             disabled={!ready || busy}
-            onClick={() => signIn("google")}
+            onClick={signIn}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path
@@ -83,15 +82,6 @@ function Auth() {
               />
             </svg>
             Continue with Google
-          </Button>
-          <Button
-            variant="outline"
-            size="xl"
-            disabled={!ready || busy}
-            onClick={() => signIn("lovable")}
-          >
-            <LovableMark />
-            Continue with Lovable
           </Button>
         </div>
         <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
