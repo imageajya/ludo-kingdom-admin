@@ -6,7 +6,7 @@ import { Copy, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BetStatus, Coins } from "@/components/BetStatus";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
-import { cancelOpenBetFn, submitResultFn } from "@/lib/bets.functions";
+import { acceptBetFn, cancelOpenBetFn, submitResultFn } from "@/lib/bets.functions";
 import { betQuery, meQuery, settingsQuery } from "@/lib/queries";
 import { winnerPrize } from "@/lib/bet-rules";
 export const Route = createFileRoute("/_authenticated/bets/$betId")({
@@ -33,6 +33,14 @@ function Bet() {
   const { data: me } = useSuspenseQuery(meQuery);
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const qc = useQueryClient();
+  const accept = useServerFn(acceptBetFn);
+  const accepted = useMutation({
+    mutationFn: accept,
+    onSuccess: () => {
+      void qc.invalidateQueries();
+    },
+    onError: (e) => toast.error(e.message),
+  });
   const cancel = useServerFn(cancelOpenBetFn);
   const report = useServerFn(submitResultFn);
   const cancelled = useMutation({
@@ -108,6 +116,16 @@ function Bet() {
             >
               <Copy /> Copy challenge link
             </Button>
+            {!isCreator ? (
+              <Button
+                variant="pop"
+                className="ml-2 mt-3"
+                disabled={accepted.isPending || me.isBlocked || me.coins < bet.amount}
+                onClick={() => accepted.mutate({ data: { betId } })}
+              >
+                Accept challenge
+              </Button>
+            ) : null}
             {isCreator ? (
               <Button
                 variant="ghost"

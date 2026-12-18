@@ -15,6 +15,13 @@
       "when": 1797499296960,
       "tag": "0001_bets_instead_of_games",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797588144699,
+      "tag": "0002_secure_admin_assignment",
+      "breakpoints": true
     }
   ]
 }
