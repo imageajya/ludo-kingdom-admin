@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Use TanStack Start with Lovable Cloud; keep protected player and admin pages under the client-gated `_authenticated` layout because Cloud sessions live in the browser.
+- The website matches two players for external Ludo matches; the Ludo board is decorative, never an on-site game.
+- All bet and coin changes run atomically in server-only PostgreSQL functions; authenticated server handlers supply the verified caller, so clients cannot set winners, debit wallets or grant roles directly.
+- Admin handlers verify the caller's protected `user_roles` role before privileged work; no hardcoded credentials or client-side access flags.

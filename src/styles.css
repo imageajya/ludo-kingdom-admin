@@ -122,8 +122,13 @@
   --coin-foreground: oklch(0.3 0.08 60);
   --board-line: oklch(0.3 0.06 285);
   --pop-shadow: 0 5px 0 0 var(--primary-deep);
-  --card-shadow: 0 4px 0 0 var(--border), 0 18px 40px -22px color-mix(in oklab, var(--primary) 45%, transparent);
-  --gradient-hero: radial-gradient(circle at 15% 10%, var(--ludo-yellow-soft), transparent 45%), radial-gradient(circle at 90% 20%, var(--ludo-blue-soft), transparent 40%), radial-gradient(circle at 80% 95%, var(--ludo-red-soft), transparent 45%), radial-gradient(circle at 5% 90%, var(--ludo-green-soft), transparent 40%);
+  --card-shadow:
+    0 4px 0 0 var(--border), 0 18px 40px -22px color-mix(in oklab, var(--primary) 45%, transparent);
+  --gradient-hero:
+    radial-gradient(circle at 15% 10%, var(--ludo-yellow-soft), transparent 45%),
+    radial-gradient(circle at 90% 20%, var(--ludo-blue-soft), transparent 40%),
+    radial-gradient(circle at 80% 95%, var(--ludo-red-soft), transparent 45%),
+    radial-gradient(circle at 5% 90%, var(--ludo-green-soft), transparent 40%);
   --chart-1: var(--primary);
   --chart-2: var(--ludo-green);
   --chart-3: var(--ludo-blue);

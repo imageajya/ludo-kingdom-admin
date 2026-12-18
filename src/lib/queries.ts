@@ -22,7 +22,11 @@ export const meQuery = queryOptions({
     const user = auth.user;
     if (!user) throw new Error("Not signed in");
     const [profile, wallet, roles] = await Promise.all([
-      supabase.from("profiles").select("id, display_name, games_played, games_won, is_blocked").eq("id", user.id).maybeSingle(),
+      supabase
+        .from("profiles")
+        .select("id, display_name, games_played, games_won, is_blocked")
+        .eq("id", user.id)
+        .maybeSingle(),
       supabase.from("wallets").select("coins").eq("user_id", user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", user.id),
     ]);
@@ -36,20 +40,23 @@ export const meQuery = queryOptions({
       gamesWon: row.games_won,
       isBlocked: row.is_blocked,
       coins: check(wallet)?.coins ?? 0,
-      isAdmin: check(roles).some((r) => r.role === "admin"),
+      isAdmin: (check(roles) ?? []).some((r) => r.role === "admin"),
     };
   },
 });
 
 export const settingsQuery = queryOptions({
   queryKey: ["settings"],
-  queryFn: async () =>
-    check(
+  queryFn: async () => {
+    const row = check(
       await supabase
         .from("app_settings")
         .select("min_bet, house_cut_percent, signup_bonus, announcement")
         .single(),
-    ),
+    );
+    if (!row) throw new Error("Site settings are unavailable");
+    return row;
+  },
 });
 
 export const openBetsQuery = queryOptions({
@@ -89,7 +96,11 @@ export const betQuery = (betId: string) =>
     queryFn: async () => {
       const [bet, code] = await Promise.all([
         supabase.from("challenges").select(BET_COLUMNS).eq("id", betId).maybeSingle(),
-        supabase.from("challenge_room_codes").select("room_code").eq("challenge_id", betId).maybeSingle(),
+        supabase
+          .from("challenge_room_codes")
+          .select("room_code")
+          .eq("challenge_id", betId)
+          .maybeSingle(),
       ]);
       const row = check(bet);
       if (!row) throw notFound();
@@ -161,9 +172,12 @@ export const adminPlayersQuery = (search: string, page: number) =>
       const [from, to] = pageRange(page);
       let query = supabase
         .from("profiles")
-        .select("id, display_name, games_played, games_won, is_blocked, created_at, wallets(coins)", {
-          count: "exact",
-        })
+        .select(
+          "id, display_name, games_played, games_won, is_blocked, created_at, wallets(coins)",
+          {
+            count: "exact",
+          },
+        )
         .order("created_at", { ascending: false })
         .order("id")
         .range(from, to);
@@ -177,7 +191,7 @@ export const adminPlayersQuery = (search: string, page: number) =>
       return {
         rows: players.data,
         total: players.count ?? 0,
-        adminIds: check(admins).map((r) => r.user_id),
+        adminIds: (check(admins) ?? []).map((r) => r.user_id),
       };
     },
   });

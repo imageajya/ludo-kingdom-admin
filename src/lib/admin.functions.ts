@@ -3,7 +3,14 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { MAX_BET, MIN_BET } from "./bet-rules";
-import { adjustCoins, assertAdmin, setAdminRole, setBlocked, settleBet, updateSettings } from "./admin.server";
+import {
+  adjustCoins,
+  assertAdmin,
+  setAdminRole,
+  setBlocked,
+  settleBet,
+  updateSettings,
+} from "./admin.server";
 
 const userId = z.string().uuid();
 
@@ -46,7 +53,9 @@ export const setAdminRoleFn = createServerFn({ method: "POST" })
 
 export const settleBetFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ betId: z.string().uuid(), winnerId: userId.nullable() }).parse(d))
+  .inputValidator((d) =>
+    z.object({ betId: z.string().uuid(), winnerId: userId.nullable() }).parse(d),
+  )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     return settleBet(context.userId, data.betId, data.winnerId);

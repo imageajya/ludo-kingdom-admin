@@ -84,9 +84,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Ludo Royale" },
-      { name: "description", content: "Challenge another player to a 1v1 Ludo match with free coins." },
+      {
+        name: "description",
+        content: "Challenge another player to a 1v1 Ludo match with free coins.",
+      },
       { property: "og:title", content: "Ludo Royale" },
-      { property: "og:description", content: "Challenge another player to a 1v1 Ludo match with free coins." },
+      {
+        property: "og:description",
+        content: "Challenge another player to a 1v1 Ludo match with free coins.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -63,7 +63,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </header>
       {me.isBlocked ? (
-        <p role="alert" className="bg-destructive px-4 py-2 text-center text-sm font-semibold text-destructive-foreground">
+        <p
+          role="alert"
+          className="bg-destructive px-4 py-2 text-center text-sm font-semibold text-destructive-foreground"
+        >
           Your account is blocked. You cannot create or accept bets.
         </p>
       ) : null}

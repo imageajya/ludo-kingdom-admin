@@ -1,0 +1,73 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Wallet } from "lucide-react";
+import { Coins } from "@/components/BetStatus";
+import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import { meQuery, myTransactionsQuery } from "@/lib/queries";
+import { formatDateTime, reasonLabel } from "@/lib/format";
+export const Route = createFileRoute("/_authenticated/wallet")({
+  loader: async ({ context }) => {
+    const me = await context.queryClient.ensureQueryData(meQuery);
+    await context.queryClient.ensureQueryData(myTransactionsQuery(me.id));
+  },
+  head: () => ({
+    meta: [
+      { title: "Wallet — Ludo Royale" },
+      { name: "description", content: "Your free coins and coin history." },
+      { property: "og:title", content: "Ludo Royale wallet" },
+      { property: "og:description", content: "Your free coins." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+  component: WalletPage,
+});
+function WalletPage() {
+  const { data: me } = useSuspenseQuery(meQuery);
+  const { data: rows } = useSuspenseQuery(myTransactionsQuery(me.id));
+  return (
+    <div className="mx-auto max-w-3xl">
+      <h1 className="text-4xl font-semibold">Your wallet</h1>
+      <div className="mt-6 rounded-3xl bg-primary p-8 text-primary-foreground shadow-pop">
+        <Wallet className="size-7" />
+        <p className="mt-5 text-sm">Available free coins</p>
+        <Coins value={me.coins} className="mt-2 text-5xl font-display" />
+        <p className="mt-5 text-xs opacity-80">
+          Coins held in challenges are not included in this balance.
+        </p>
+      </div>
+      <p className="mt-5 rounded-2xl border-2 border-border bg-card p-4 text-sm text-muted-foreground">
+        Coins are free and have no cash value. Need more? Ask an admin. There are no deposits or
+        withdrawals.
+      </p>
+      <h2 className="mt-8 text-2xl font-semibold">Coin history</h2>
+      <p className="mt-1 text-xs text-muted-foreground">Your latest 50 transactions</p>
+      <div className="mt-4 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
+        {(rows ?? []).length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">No coin movements yet.</p>
+        ) : (
+          (rows ?? []).map((r) => (
+            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4">
+              <div>
+                <p className="font-bold">{reasonLabel(r.reason)}</p>
+                {r.note ? <p className="text-sm text-muted-foreground">{r.note}</p> : null}
+                <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(r.created_at)}</p>
+              </div>
+              <div className="text-right">
+                <p
+                  className={`font-bold tabular-nums ${r.amount > 0 ? "text-ludo-green" : "text-destructive"}`}
+                >
+                  {r.amount > 0 ? "+" : ""}
+                  {r.amount}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">Balance {r.balance_after}</p>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

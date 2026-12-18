@@ -1,0 +1,253 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { Plus, Swords, ArrowRight } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { BetStatus, Coins } from "@/components/BetStatus";
+import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import { createBetFn, acceptBetFn } from "@/lib/bets.functions";
+import { betInputSchema, minimumBet, winnerPrize } from "@/lib/bet-rules";
+import { meQuery, myBetsQuery, openBetsQuery, settingsQuery } from "@/lib/queries";
+import { timeAgo } from "@/lib/format";
+export const Route = createFileRoute("/_authenticated/lobby")({
+  loader: async ({ context }) => {
+    const me = await context.queryClient.ensureQueryData(meQuery);
+    await Promise.all([
+      context.queryClient.ensureQueryData(openBetsQuery),
+      context.queryClient.ensureQueryData(myBetsQuery(me.id)),
+    ]);
+  },
+  head: () => ({
+    meta: [
+      { title: "Find a rival — Ludo Royale" },
+      { name: "description", content: "Create or accept a free-coin 1v1 Ludo challenge." },
+      { property: "og:title", content: "Ludo Royale challenges" },
+      { property: "og:description", content: "Find your next rival." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+  component: Lobby,
+});
+function Lobby() {
+  const { data: me } = useSuspenseQuery(meQuery);
+  const { data: settings } = useSuspenseQuery(settingsQuery);
+  const { data: open } = useSuspenseQuery(openBetsQuery);
+  const { data: mine } = useSuspenseQuery(myBetsQuery(me.id));
+  const [amount, setAmount] = useState("50");
+  const [code, setCode] = useState("");
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const create = useServerFn(createBetFn);
+  const accept = useServerFn(acceptBetFn);
+  const created = useMutation({
+    mutationFn: create,
+    onSuccess: ({ id }) => {
+      void qc.invalidateQueries();
+      void navigate({ to: "/bets/$betId", params: { betId: id } });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const accepted = useMutation({
+    mutationFn: accept,
+    onSuccess: ({ id }) => {
+      void qc.invalidateQueries();
+      void navigate({ to: "/bets/$betId", params: { betId: id } });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const available = (open ?? []).filter((b) => b.creator_id !== me.id);
+  return (
+    <div>
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-primary">Hey, {me.displayName} 👋</p>
+          <h1 className="mt-2 text-4xl font-semibold">Ready for a rivalry?</h1>
+          <p className="mt-3 text-muted-foreground">
+            Pick a challenge. Meet your rival. Play in your Ludo app.
+          </p>
+        </div>
+        <span className="hidden rounded-full bg-ludo-green-soft px-4 py-2 text-xs font-bold sm:block">
+          1v1 · Free coins only
+        </span>
+      </div>
+      {settings.announcement ? (
+        <p className="mt-5 rounded-2xl bg-ludo-yellow-soft p-4 text-sm">{settings.announcement}</p>
+      ) : null}
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section>
+          <h2 className="text-xl font-semibold">
+            Open challenges <span className="text-muted-foreground">({available.length})</span>
+          </h2>
+          <div className="mt-4 grid gap-3">
+            {available.length === 0 ? (
+              <div className="rounded-3xl border-2 border-dashed border-border p-12 text-center">
+                <Swords className="mx-auto size-10 text-muted-foreground" />
+                <h3 className="mt-4 text-xl">Be the first to challenge.</h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  No open challenges yet. Create one and invite a friend.
+                </p>
+              </div>
+            ) : (
+              available.map((b) => (
+                <article
+                  key={b.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-2 border-border bg-card p-5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-bold">
+                      {b.creator?.display_name ?? "Player"}{" "}
+                      <span className="text-xs font-normal text-muted-foreground">
+                        · {timeAgo(b.created_at)}
+                      </span>
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-4 text-sm">
+                      <span>
+                        Entry <Coins value={b.amount} />
+                      </span>
+                      <span className="text-muted-foreground">
+                        Winner <Coins value={winnerPrize(b.amount, settings.house_cut_percent)} />
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    variant="pop"
+                    disabled={me.isBlocked || me.coins < b.amount || accepted.isPending}
+                    onClick={() => accepted.mutate({ data: { betId: b.id } })}
+                  >
+                    Accept
+                  </Button>
+                </article>
+              ))
+            )}
+          </div>
+          <h2 className="mt-8 text-xl font-semibold">Your challenges</h2>
+          <div className="mt-4 grid gap-3">
+            {(mine ?? []).length === 0 ? (
+              <p className="rounded-2xl bg-muted p-5 text-sm text-muted-foreground">
+                Your challenges will appear here.
+              </p>
+            ) : (
+              (mine ?? []).map((b) => (
+                <Link
+                  key={b.id}
+                  to="/bets/$betId"
+                  params={{ betId: b.id }}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-2 border-border bg-card p-4 hover:border-primary"
+                >
+                  <div>
+                    <Coins value={b.amount} />
+                    <span className="ml-3 text-sm text-muted-foreground">
+                      {b.opponent
+                        ? `${b.creator?.display_name} vs ${b.opponent.display_name}`
+                        : "Your open challenge"}
+                    </span>
+                    <div className="mt-2">
+                      <BetStatus status={b.status} />
+                    </div>
+                  </div>
+                  <ArrowRight className="size-5" />
+                </Link>
+              ))
+            )}
+          </div>
+        </section>
+        <aside>
+          <form
+            className="rounded-3xl border-2 border-border bg-card p-6 shadow-card"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const parsed = betInputSchema.safeParse({ amount: Number(amount), roomCode: code });
+              if (!parsed.success) {
+                toast.error(parsed.error.issues[0]?.message ?? "Check your details");
+                return;
+              }
+              if (parsed.data.amount < minimumBet(settings.min_bet)) {
+                toast.error(`Minimum bet is ${settings.min_bet} coins`);
+                return;
+              }
+              created.mutate({ data: parsed.data });
+            }}
+          >
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-accent">
+              <Plus />
+            </span>
+            <h2 className="mt-4 text-2xl font-semibold">Create a challenge</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Set your amount and room code.</p>
+            <label className="mt-5 block text-sm font-bold" htmlFor="bet-amount">
+              Bet amount (free coins)
+            </label>
+            <Input
+              id="bet-amount"
+              className="mt-2"
+              type="number"
+              min={minimumBet(settings.min_bet)}
+              max={1000000}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+            />
+            <div className="mt-2 flex gap-2">
+              {[50, 100, 200, 500].map((n) => (
+                <button
+                  type="button"
+                  key={n}
+                  className="rounded-full bg-muted px-3 py-1 text-xs font-bold hover:bg-accent"
+                  onClick={() => setAmount(String(n))}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+            <label className="mt-5 block text-sm font-bold" htmlFor="room-code">
+              Ludo room code
+            </label>
+            <Input
+              id="room-code"
+              className="mt-2"
+              inputMode="numeric"
+              placeholder="Code from your Ludo app"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              required
+            />
+            <p className="mt-2 text-xs text-muted-foreground">
+              Only your opponent can see the code after accepting.
+            </p>
+            <div className="mt-5 rounded-xl bg-ludo-yellow-soft p-3 text-sm">
+              <div className="flex justify-between">
+                <span>Winner receives</span>
+                <Coins value={winnerPrize(Number(amount) || 0, settings.house_cut_percent)} />
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {settings.house_cut_percent}% platform commission
+              </p>
+            </div>
+            <Button
+              variant="pop"
+              size="xl"
+              className="mt-5 w-full"
+              disabled={created.isPending || me.isBlocked || me.coins < Number(amount)}
+            >
+              Create challenge <ArrowRight />
+            </Button>
+            {me.coins < Number(amount) ? (
+              <p className="mt-3 text-xs text-destructive">
+                Not enough coins. Ask an admin for free coins.
+              </p>
+            ) : null}
+          </form>
+          <p className="mt-4 px-3 text-center text-xs leading-relaxed text-muted-foreground">
+            Coins are held when you create or accept a challenge. An open challenge can be cancelled
+            for a full refund.
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}

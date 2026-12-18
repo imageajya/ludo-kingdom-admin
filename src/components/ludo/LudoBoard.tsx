@@ -27,9 +27,19 @@ function Star({ x, y }: { x: number; y: number }) {
   for (let i = 0; i < 10; i++) {
     const radius = i % 2 === 0 ? 0.32 : 0.14;
     const angle = (Math.PI / 5) * i - Math.PI / 2;
-    points.push(`${(x + radius * Math.cos(angle)).toFixed(3)},${(y + radius * Math.sin(angle)).toFixed(3)}`);
+    points.push(
+      `${(x + radius * Math.cos(angle)).toFixed(3)},${(y + radius * Math.sin(angle)).toFixed(3)}`,
+    );
   }
-  return <polygon points={points.join(" ")} fill="none" stroke={LINE} strokeWidth={0.05} opacity={0.55} />;
+  return (
+    <polygon
+      points={points.join(" ")}
+      fill="none"
+      stroke={LINE}
+      strokeWidth={0.05}
+      opacity={0.55}
+    />
+  );
 }
 
 interface Props {
@@ -52,12 +62,7 @@ export function LudoBoard({ tokens, className }: Props) {
   );
 
   return (
-    <svg
-      viewBox="-0.2 -0.2 15.4 15.4"
-      className={className}
-      role="img"
-      aria-label="Ludo board"
-    >
+    <svg viewBox="-0.2 -0.2 15.4 15.4" className={className} role="img" aria-label="Ludo board">
       <rect x={-0.2} y={-0.2} width={15.4} height={15.4} rx={0.7} fill={LINE} />
       <rect x={0} y={0} width={15} height={15} rx={0.5} fill="var(--card)" />
 
@@ -88,7 +93,9 @@ export function LudoBoard({ tokens, className }: Props) {
               stroke={LINE}
               strokeWidth={0.04}
             />
-            {SAFE_TRACK_INDEXES.includes(i) && !startColor ? <Star x={c + 0.5} y={r + 0.5} /> : null}
+            {SAFE_TRACK_INDEXES.includes(i) && !startColor ? (
+              <Star x={c + 0.5} y={r + 0.5} />
+            ) : null}
           </g>
         );
       })}
@@ -109,7 +116,13 @@ export function LudoBoard({ tokens, className }: Props) {
       )}
 
       {COLORS.map((color) => (
-        <polygon key={color} points={TRIANGLES[color]} fill={FILL[color]} stroke={LINE} strokeWidth={0.04} />
+        <polygon
+          key={color}
+          points={TRIANGLES[color]}
+          fill={FILL[color]}
+          stroke={LINE}
+          strokeWidth={0.04}
+        />
       ))}
 
       {placed.map(({ color, token, point, key, order }) => {

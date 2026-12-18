@@ -25,7 +25,10 @@ export async function adjustCoins(adminId: string, userId: string, amount: numbe
 }
 
 export async function setBlocked(userId: string, blocked: boolean) {
-  const { error } = await supabaseAdmin.from("profiles").update({ is_blocked: blocked }).eq("id", userId);
+  const { error } = await supabaseAdmin
+    .from("profiles")
+    .update({ is_blocked: blocked })
+    .eq("id", userId);
   if (error) failFrom(error);
   return { ok: true };
 }
@@ -35,7 +38,10 @@ export async function setAdminRole(adminId: string, userId: string, makeAdmin: b
   const { error } = makeAdmin
     ? await supabaseAdmin
         .from("user_roles")
-        .upsert({ user_id: userId, role: "admin" }, { onConflict: "user_id,role", ignoreDuplicates: true })
+        .upsert(
+          { user_id: userId, role: "admin" },
+          { onConflict: "user_id,role", ignoreDuplicates: true },
+        )
     : await supabaseAdmin.from("user_roles").delete().eq("user_id", userId).eq("role", "admin");
   if (error) failFrom(error);
   return { ok: true };

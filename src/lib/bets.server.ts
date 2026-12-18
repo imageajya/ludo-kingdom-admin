@@ -23,9 +23,12 @@ export async function createBet(userId: string, amount: number, roomCode: string
 }
 
 export async function acceptBet(userId: string, betId: string) {
-  const { error } = await supabaseAdmin.rpc("accept_challenge", { _user: userId, _challenge: betId });
+  const { error } = await supabaseAdmin.rpc("accept_challenge", {
+    _user: userId,
+    _challenge: betId,
+  });
   if (error) failFrom(error);
-  return { ok: true };
+  return { ok: true, id: betId };
 }
 
 export async function cancelOpenBet(userId: string, betId: string) {
@@ -47,7 +50,11 @@ export async function changeRoomCode(userId: string, betId: string, roomCode: st
   return { ok: true };
 }
 
-export async function submitResult(userId: string, betId: string, claim: "won" | "lost" | "cancel") {
+export async function submitResult(
+  userId: string,
+  betId: string,
+  claim: "won" | "lost" | "cancel",
+) {
   const { error } = await supabaseAdmin.rpc("submit_result", {
     _user: userId,
     _challenge: betId,
