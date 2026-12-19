@@ -34,7 +34,7 @@ interface ActiveOrder {
   paymentUrl: string;
   expiresAt: string;
   status: MxPayTxnStatus;
-  utr?: string;
+  utr?: string | undefined;
 }
 
 function DepositPage() {
