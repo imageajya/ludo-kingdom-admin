@@ -47,7 +47,7 @@ const pendingOrders = new Map<string, PendingOrderRecord>();
 const MXPAY_CREATE_URL = "https://mxpay.vip/api/public/v1/order/create";
 
 function getPayhubKey(): string {
-  const key = process.env.PAYHUB_KEY?.trim();
+  const key = process.env["PAYHUB_KEY"]?.trim();
   if (!key) {
     throw new Error("Payment gateway is not configured (missing PAYHUB_KEY).");
   }
@@ -57,9 +57,9 @@ function getPayhubKey(): string {
 export async function createMxPayOrder(input: {
   userId: string;
   amount: number;
-  customerMobile?: string;
-  redirectUrl?: string;
-  callbackUrl?: string;
+  customerMobile?: string | undefined;
+  redirectUrl?: string | undefined;
+  callbackUrl?: string | undefined;
 }): Promise<MxPayOrderResponse> {
   if (!Number.isFinite(input.amount) || input.amount <= 0) {
     throw new Error("Amount must be greater than 0.");
@@ -72,13 +72,13 @@ export async function createMxPayOrder(input: {
   };
 
   if (input.customerMobile && /^\d{10}$/.test(input.customerMobile)) {
-    body.customer_mobile = input.customerMobile;
+    body["customer_mobile"] = input.customerMobile;
   }
   if (input.redirectUrl) {
-    body.redirect_url = input.redirectUrl;
+    body["redirect_url"] = input.redirectUrl;
   }
   if (input.callbackUrl) {
-    body.callback_url = input.callbackUrl;
+    body["callback_url"] = input.callbackUrl;
   }
 
   const apiKey = await resolveMxPayApiKey();
@@ -113,7 +113,7 @@ export async function createMxPayOrder(input: {
 export async function getOrderStatusForUser(
   orderId: string,
   userId: string,
-): Promise<{ status: MxPayTxnStatus; utr?: string }> {
+): Promise<{ status: MxPayTxnStatus; utr?: string | undefined }> {
   const record = pendingOrders.get(orderId);
   if (record && record.userId === userId && record.status !== "PENDING") {
     return { status: record.status, utr: record.utr };
