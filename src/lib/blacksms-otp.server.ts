@@ -61,14 +61,15 @@ export async function matchesLiveOtp(secret: string, row: StoredOtp, code: strin
   return equalOtpDigests(row.digest, await otpDigest(secret, row.id, row.phone, code));
 }
 
-export interface BlackSmsConfig { apiKey: string; senderId: string }
+export interface BlackSmsConfig { apiKey: string; senderId: string; route?: number }
 
 /** Never log response bodies: a provider may echo a phone, OTP or credential. */
 export async function sendBlackSms(config: BlackSmsConfig, phone: string, code: string,
   request: typeof fetch = fetch): Promise<void> {
   const numbers = blackSmsPhone(phone);
   const otp = codeSchema.parse(code);
-  if (!config.apiKey || !/^[A-Za-z0-9_-]{1,64}$/.test(config.senderId)) {
+  const route = config.route ?? 1;
+  if (!config.apiKey || !/^[A-Za-z0-9_-]{1,64}$/.test(config.senderId) || !Number.isInteger(route) || route < 1 || route > 9) {
     throw new Error("BlackSMS is not configured.");
   }
   let response: Response;
@@ -76,7 +77,7 @@ export async function sendBlackSms(config: BlackSmsConfig, phone: string, code: 
     response = await request("https://blacksms.in/sms", {
       method: "POST",
       headers: { Authorization: config.apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ sender_id: config.senderId, variables_values: otp, numbers, route: 1 }),
+      body: JSON.stringify({ sender_id: config.senderId, variables_values: otp, numbers, route }),
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
     });

@@ -35,3 +35,4 @@ use the editor.
 - All bet and coin changes run atomically in server-only PostgreSQL functions; authenticated server handlers supply the verified caller, so clients cannot set winners, debit wallets or grant roles directly.
 - Admin handlers verify the caller's protected `user_roles` role before privileged work; no hardcoded credentials or client-side access flags.
 - BlackSMS OTP helpers stay server-only; verification must never mint or impersonate a Cloud Auth session, and provider responses must not be logged because they may echo sensitive data.
+- BlackSMS credentials configured by admins use AES-GCM encryption with an app-only secret; admin reads return configured status, never stored ciphertext or plaintext.

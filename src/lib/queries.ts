@@ -3,6 +3,13 @@ import { notFound } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { getBlackSmsSettingsFn } from "./blacksms.functions";
+
+export const blackSmsSettingsQuery = queryOptions({
+  queryKey: ["admin", "blacksms-settings"],
+  queryFn: () => getBlackSmsSettingsFn(),
+  staleTime: 0,
+});
 
 export const PAGE_SIZE = 20;
 type BetStatusValue = Database["public"]["Enums"]["challenge_status"];

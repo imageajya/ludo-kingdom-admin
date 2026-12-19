@@ -6,6 +6,7 @@
 
 - [ ] Owner admin access — waiting for the owner to identify and verify their phone-login account; the previously chosen Google email was manvishgpt@gmail.com
 - [x] Replace Google and email sign-in with phone registration (name + number) and SMS OTP login
-- [ ] Real SMS delivery and end-to-end phone sign-in — owner must enable Phone sign-in and configure an active SMS provider in Lovable Cloud; live SMS verification remains pending
-- [ ] BlackSMS protected send/verify endpoints and atomic challenge storage — implement approved limits: 60-second cooldown, 5 sends/phone/hour, 20 sends/IP/hour, 5 guesses/code
-- [ ] BlackSMS live delivery — waiting for the API key and approved sender ID; OTP verification alone must not be reported as a Cloud login session
+- [ ] End-to-end BlackSMS registration/login — waiting for a supported way to turn verified phone ownership into an app authentication session; current BlackSMS endpoints intentionally require an existing session and do not replace login
+- [x] BlackSMS protected send/verify endpoints and atomic challenge storage — tested 60-second cooldown, 5 sends/phone/hour, 20 sends/IP/hour, 5 guesses/code, expiry and single-use verification
+- [ ] BlackSMS live delivery — waiting for the owner to configure the real API key, approved sender ID and route in admin settings and run a real-phone test
+- [x] Admin BlackSMS settings — sender ID, route, and encrypted write-only API key; no saved key is returned to the browser; desktop and phone controls checked with a temporary admin

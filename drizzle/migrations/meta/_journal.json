@@ -29,6 +29,13 @@
       "when": 1797646773918,
       "tag": "0003_secure_blacksms_otp_challenges",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797646992643,
+      "tag": "0004_private_blacksms_admin_config",
+      "breakpoints": true
     }
   ]
 }

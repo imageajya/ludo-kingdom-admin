@@ -85,6 +85,31 @@ export type Database = {
         }
         Relationships: []
       }
+      blacksms_settings: {
+        Row: {
+          api_key_ciphertext: string | null
+          id: boolean
+          route: number
+          sender_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          api_key_ciphertext?: string | null
+          id?: boolean
+          route?: number
+          sender_id?: string
+          updated_at?: string
+        }
+        Update: {
+          api_key_ciphertext?: string | null
+          id?: boolean
+          route?: number
+          sender_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       challenge_room_codes: {
         Row: {
           challenge_id: string

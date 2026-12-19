@@ -54,6 +54,14 @@ describe("BlackSMS server-only OTP primitives", () => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response('{"status":0,"message":"Rejected"}'));
     await expect(sendBlackSms(config, phone, code, request)).rejects.toThrow("did not accept");
   });
+  it("uses the admin-selected route and rejects out-of-range routes", async () => {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response('{"status":1}'));
+    await sendBlackSms({ ...config, route: 9 }, phone, code, request);
+    expect(JSON.parse(String(request.mock.calls[0]![1]?.body))["route"] === 9).toBe(true);
+    request.mockClear();
+    await expect(sendBlackSms({ ...config, route: 10 }, phone, code, request)).rejects.toThrow("not configured");
+    expect(request).not.toHaveBeenCalled();
+  });
   it("does not expose provider error bodies or network errors", async () => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response("provider-private-data", { status: 401 }));
     await expect(sendBlackSms(config, phone, code, request)).rejects.toThrow("rejected the SMS request");
