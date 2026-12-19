@@ -14,6 +14,7 @@ import {
   reviewWithdrawalRequest,
   saveWithdrawalSettings,
 } from "./withdrawals.server";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export const getWalletBreakdownFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -88,7 +89,52 @@ export const createWithdrawalFn = createServerFn({ method: "POST" })
     });
   });
 
-export const getAdminWithdrawalsFn = createServerFn({ method: "GET" })
+export const getTodayPaymentsSummaryFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+
+    const todayPrefix = new Date().toISOString().slice(0, 10);
+    const [allWithdrawals, depositRes] = await Promise.all([
+      listAllWithdrawals(),
+      supabaseAdmin.storage.from("mxpay-config").download("deposit-orders.json"),
+    ]);
+
+    let allDeposits: Array<{
+      orderId: string;
+      userId: string;
+      amount: number;
+      status: string;
+      utr?: string;
+      createdAt: string;
+    }> = [];
+    if (depositRes.data) {
+      try {
+        const parsed = JSON.parse(await depositRes.data.text());
+        if (Array.isArray(parsed)) allDeposits = parsed;
+      } catch {
+        // ignore
+      }
+    }
+
+    const todayDeposits = allDeposits.filter(
+      (d) => d.status === "TXN_SUCCESS" && d.createdAt?.startsWith(todayPrefix),
+    );
+    const todayWithdrawals = allWithdrawals.filter(
+      (w) => w.status === "APPROVED" && w.createdAt?.startsWith(todayPrefix),
+    );
+
+    const todayDepositTotal = todayDeposits.reduce((s, d) => s + Number(d.amount || 0), 0);
+    const todayWithdrawTotal = todayWithdrawals.reduce((s, w) => s + Number(w.netAmount || 0), 0);
+
+    return {
+      todayDepositTotal,
+      todayWithdrawTotal,
+      todayDeposits,
+      todayWithdrawals,
+    };
+  });
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);

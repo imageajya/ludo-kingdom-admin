@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Users, Swords, Coins, Flag } from "lucide-react";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { adminStatsQuery } from "@/lib/queries";
-import { formatCoins } from "@/lib/format";
+import { getTodayPaymentsSummaryFn } from "@/lib/withdrawals.functions";
+import { formatCoins, formatDateTime } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/admin/")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(adminStatsQuery);
@@ -24,6 +25,10 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 });
 function Overview() {
   const { data: s } = useSuspenseQuery(adminStatsQuery);
+  const { data: today } = useQuery({
+    queryKey: ["admin", "today-payments"],
+    queryFn: () => getTodayPaymentsSummaryFn(),
+  });
   return (
     <div>
       <p className="mb-5 text-muted-foreground">Everything happening in your community.</p>
@@ -113,6 +118,63 @@ function Overview() {
           >
             Review disputes →
           </Link>
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <div className="rounded-3xl border-2 border-border bg-card p-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xl font-semibold">Today&apos;s Deposits</h3>
+            <span className="text-xl font-bold text-ludo-green">
+              ₹{today?.todayDepositTotal ?? 0}
+            </span>
+          </div>
+          <div className="mt-4 divide-y divide-border text-sm">
+            {(today?.todayDeposits ?? []).length === 0 ? (
+              <p className="py-3 text-muted-foreground">No deposits today.</p>
+            ) : (
+              (today?.todayDeposits ?? []).map((d) => (
+                <div key={d.orderId} className="flex items-center justify-between py-2.5">
+                  <div>
+                    <p className="font-semibold">{d.orderId}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatDateTime(d.createdAt)}
+                      {d.utr ? ` • UTR: ${d.utr}` : ""}
+                    </p>
+                  </div>
+                  <span className="font-bold text-ludo-green">+₹{d.amount}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-3xl border-2 border-border bg-card p-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xl font-semibold">Today&apos;s Withdrawals</h3>
+            <span className="text-xl font-bold text-destructive">
+              ₹{today?.todayWithdrawTotal ?? 0}
+            </span>
+          </div>
+          <div className="mt-4 divide-y divide-border text-sm">
+            {(today?.todayWithdrawals ?? []).length === 0 ? (
+              <p className="py-3 text-muted-foreground">No approved withdrawals today.</p>
+            ) : (
+              (today?.todayWithdrawals ?? []).map((w) => (
+                <div key={w.id} className="flex items-center justify-between py-2.5">
+                  <div>
+                    <p className="font-semibold">
+                      {w.id} ({w.method.toUpperCase()})
+                    </p>
+                    <p className="text-xs text-muted-foreground">{formatDateTime(w.createdAt)}</p>
+                  </div>
+                  <span className="font-bold text-destructive">-₹{w.netAmount}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
         </section>
       </div>
     </div>
