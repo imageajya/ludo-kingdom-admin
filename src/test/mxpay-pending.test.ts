@@ -86,6 +86,47 @@ describe("same-player pending MXPay link reuse", () => {
     await createMxPayOrder({ userId: "player-a", amount: 250 });
     expect(request).toHaveBeenCalledTimes(1);
   });
+  it("reuses the requested amount when the gateway adds fractional rupees", async () => {
+    files.set("deposit-orders.json", []);
+    request.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        status: true,
+        data: {
+          order_id: "adjusted-order",
+          amount: 50.02,
+          payment_url: "https://example.test/adjusted-payment",
+          expires_at: "2026-12-19T13:10:00Z",
+          provider: "UPI",
+        },
+      }),
+    });
+    const first = await createMxPayOrder({ userId: "player-a", amount: 50 });
+    files.set("deposit-orders.json", []);
+    const second = await createMxPayOrder({ userId: "player-a", amount: 50 });
+    expect(second.payment_url).toBe(first.payment_url);
+    expect(second.order_id).toBe(first.order_id);
+    expect(second.amount).toBe(50.02);
+    expect(files.get("pending-links/player-a/50.json")).toMatchObject({
+      amount: 50.02,
+      requestedAmount: 50,
+    });
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+  it("does not confuse an adjusted gateway amount with a separate requested amount", async () => {
+    files.set("deposit-orders.json", [{ ...original, requestedAmount: 99, amount: 100 }]);
+    await createMxPayOrder({ userId: "player-a", amount: 100 });
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+  it("updates the requested-amount link when an adjusted order fails", async () => {
+    files.set("deposit-orders.json", [{ ...original, requestedAmount: 99, amount: 100 }]);
+    await createMxPayOrder({ userId: "player-a", amount: 99 });
+    files.set("deposit-orders.json", []);
+    await handleMxPayCallback({ order_id: original.orderId, status: "FAILED" });
+    expect(files.get("pending-links/player-a/99.json")).toMatchObject({ status: "FAILED" });
+    await createMxPayOrder({ userId: "player-a", amount: 99 });
+    expect(request).toHaveBeenCalledTimes(1);
+  });
   it.each(["TXN_SUCCESS", "FAILED", "EXPIRED"] as const)(
     "does not reuse a %s order",
     async (status) => {

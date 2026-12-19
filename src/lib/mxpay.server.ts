@@ -60,6 +60,7 @@ export interface DepositOrderRecord {
   amount: number;
   status: MxPayTxnStatus;
   paymentUrl?: string;
+  requestedAmount?: number;
   expiresAt?: string;
   utr?: string;
   createdAt: string;
@@ -122,7 +123,7 @@ async function savePaymentLink(order: DepositOrderRecord): Promise<void> {
   const { error } = await supabaseAdmin.storage
     .from(BUCKET)
     .upload(
-      paymentLinkPath(order.userId, order.amount),
+      paymentLinkPath(order.userId, order.requestedAmount ?? order.amount),
       new Blob([JSON.stringify(order)], { type: "application/json" }),
       { upsert: true, contentType: "application/json" },
     );
@@ -171,7 +172,7 @@ export async function createMxPayOrder(input: {
   const reusable = existingOrders.find(
     (o) =>
       o.userId === input.userId &&
-      o.amount === input.amount &&
+      Number(o.requestedAmount ?? o.amount) === input.amount &&
       o.status === "PENDING" &&
       Boolean(o.paymentUrl),
   );
@@ -242,6 +243,7 @@ export async function createMxPayOrder(input: {
     orderId: json.data.order_id,
     userId: input.userId,
     amount: json.data.amount,
+    requestedAmount: input.amount,
     status: "PENDING",
     paymentUrl: json.data.payment_url,
     expiresAt: json.data.expires_at,
@@ -314,7 +316,10 @@ export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promis
     storedOrder.status = txnStatus;
     if (utr) storedOrder.utr = utr;
     storedOrder.updatedAt = new Date().toISOString();
-    const savedLink = await readPaymentLink(storedOrder.userId, storedOrder.amount);
+    const savedLink = await readPaymentLink(
+      storedOrder.userId,
+      storedOrder.requestedAmount ?? storedOrder.amount,
+    );
     if (!savedLink || savedLink.orderId === orderId) await savePaymentLink(storedOrder);
     else await saveOrderRecord(storedOrder);
     await writeDepositOrders(orders).catch(() => {});
