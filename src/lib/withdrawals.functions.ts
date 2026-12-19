@@ -135,6 +135,8 @@ export const getTodayPaymentsSummaryFn = createServerFn({ method: "GET" })
       todayWithdrawals,
     };
   });
+
+export const getAdminWithdrawalsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
