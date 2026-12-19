@@ -105,8 +105,8 @@ export async function getWalletBreakdown(userId: string): Promise<{
   depositWallet: number;
   withdrawableWallet: number;
 }> {
-  const [{ data: profile }, { data: txs }, allWithdrawals] = await Promise.all([
-    supabaseAdmin.from("profiles").select("coins").eq("id", userId).maybeSingle(),
+  const [{ data: wallet }, { data: txs }, allWithdrawals] = await Promise.all([
+    supabaseAdmin.from("wallets").select("coins").eq("user_id", userId).maybeSingle(),
     supabaseAdmin
       .from("coin_transactions")
       .select("amount, reason, note")
@@ -114,7 +114,7 @@ export async function getWalletBreakdown(userId: string): Promise<{
     readAllWithdrawals(),
   ]);
 
-  const totalCoins = Math.max(0, Number(profile?.coins ?? 0));
+  const totalCoins = Math.max(0, Number(wallet?.coins ?? 0));
   const earnedCoins = (txs ?? []).reduce((sum, tx) => {
     const isWin = tx.reason === "bet_won";
     const isRef = typeof tx.note === "string" && tx.note.includes("referral bonus");
