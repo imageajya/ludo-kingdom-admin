@@ -90,6 +90,7 @@ function Bets() {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground">
+                <span className="font-semibold text-game-tag">Game: {b.game_type ?? "Not specified"}</span>
                 <span>Creator: {b.creator_claim ?? "No result"}</span>
                 <span>Opponent: {b.opponent_claim ?? "No result"}</span>
                 <span>Room: {b.challenge_room_codes?.room_code ?? "—"}</span>

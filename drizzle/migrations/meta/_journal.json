@@ -43,6 +43,13 @@
       "when": 1797664545934,
       "tag": "0005_phone_login_account_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797670040081,
+      "tag": "0006_challenge_game_type",
+      "breakpoints": true
     }
   ]
 }

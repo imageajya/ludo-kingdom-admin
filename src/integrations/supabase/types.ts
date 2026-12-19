@@ -144,6 +144,7 @@ export type Database = {
           created_at: string
           creator_claim: Database["public"]["Enums"]["challenge_claim"] | null
           creator_id: string
+          game_type: string | null
           id: string
           matched_at: string | null
           opponent_claim: Database["public"]["Enums"]["challenge_claim"] | null
@@ -160,6 +161,7 @@ export type Database = {
           created_at?: string
           creator_claim?: Database["public"]["Enums"]["challenge_claim"] | null
           creator_id: string
+          game_type?: string | null
           id?: string
           matched_at?: string | null
           opponent_claim?: Database["public"]["Enums"]["challenge_claim"] | null
@@ -175,6 +177,7 @@ export type Database = {
           created_at?: string
           creator_claim?: Database["public"]["Enums"]["challenge_claim"] | null
           creator_id?: string
+          game_type?: string | null
           id?: string
           matched_at?: string | null
           opponent_claim?: Database["public"]["Enums"]["challenge_claim"] | null
@@ -493,6 +496,15 @@ export type Database = {
       }
       create_challenge: {
         Args: { _amount: number; _room_code: string; _user: string }
+        Returns: string
+      }
+      create_typed_challenge: {
+        Args: {
+          _amount: number
+          _game_type: string
+          _room_code: string
+          _user: string
+        }
         Returns: string
       }
       has_role: {

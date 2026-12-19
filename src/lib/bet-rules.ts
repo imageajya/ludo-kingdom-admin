@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { gameTypeSchema } from "./game-types";
 
 /** The owner's rule: a bet is never smaller than this, whatever the admin sets. */
 export const MIN_BET = 50;
@@ -31,6 +32,7 @@ export const roomCodeSchema = z
   .regex(ROOM_CODE_PATTERN, "Enter the room code from your Ludo app (6 to 10 digits)");
 
 export const betInputSchema = z.object({
+  gameType: gameTypeSchema,
   amount: z
     .number()
     .int("Use a whole number of coins")

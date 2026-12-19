@@ -20,7 +20,7 @@ function check<T>(result: { data: T; error: { message: string } | null }): T {
 }
 
 const BET_COLUMNS =
-  "id, amount, status, creator_id, opponent_id, creator_claim, opponent_claim, winner_id, commission, created_at, matched_at, settled_at, creator:profiles!challenges_creator_id_fkey(display_name), opponent:profiles!challenges_opponent_id_fkey(display_name)";
+  "id, amount, game_type, status, creator_id, opponent_id, creator_claim, opponent_claim, winner_id, commission, created_at, matched_at, settled_at, creator:profiles!challenges_creator_id_fkey(display_name), opponent:profiles!challenges_opponent_id_fkey(display_name)";
 
 export const meQuery = queryOptions({
   queryKey: ["me"],
