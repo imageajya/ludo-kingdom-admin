@@ -1,5 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -30,12 +30,60 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: me } = useSuspenseQuery(meQuery);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAdminRoute = pathname.startsWith("/admin");
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
     void navigate({ to: "/auth", replace: true });
+  }
+
+  if (isAdminRoute) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="border-b-2 border-border bg-card">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+            <div className="flex items-center gap-3">
+              <Link to="/admin" className="text-xl font-bold tracking-tight">
+                Ludo Royale <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs text-primary-foreground">Admin</span>
+              </Link>
+            </div>
+            <nav aria-label="Admin" className="flex flex-wrap items-center gap-1">
+              {(
+                [
+                  { to: "/admin", label: "Overview" },
+                  { to: "/admin/players", label: "Users" },
+                  { to: "/admin/bets", label: "Bets & disputes" },
+                  { to: "/admin/transactions", label: "Coin history" },
+                  { to: "/admin/settings", label: "Settings" },
+                ] as const
+              ).map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  activeOptions={{ exact: true }}
+                  className="rounded-full px-3 py-1.5 text-sm font-bold hover:bg-accent data-[status=active]:bg-primary data-[status=active]:text-primary-foreground"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/lobby">Player view</Link>
+              </Button>
+              <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                <LogOut className="mr-1.5 size-4" />
+                Sign out
+              </Button>
+            </div>
+          </div>
+        </header>
+        <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+      </div>
+    );
   }
 
   return (
