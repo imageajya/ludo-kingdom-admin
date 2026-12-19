@@ -3,6 +3,7 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { assertAdmin } from "./admin.server";
 import { mxPaySettingsSummary, saveMxPaySettings } from "./mxpay-config.server";
 import { createMxPayOrder, getOrderStatusForUser } from "./mxpay.server";
@@ -50,10 +51,22 @@ export const createCoinOrderFn = createServerFn({ method: "POST" })
   .inputValidator((d) => createOrderSchema.parse(d))
   .handler(async ({ data, context }) => {
     const base = data.origin?.replace(/\/$/, "");
+    let customerMobile = data.customerMobile || undefined;
+    if (!customerMobile) {
+      const { data: profile } = await supabaseAdmin
+        .from("profiles")
+        .select("phone")
+        .eq("id", context.userId)
+        .maybeSingle();
+      const digits = profile?.phone?.replace(/\D/g, "") ?? "";
+      if (digits.length >= 10) {
+        customerMobile = digits.slice(-10);
+      }
+    }
     const order = await createMxPayOrder({
       userId: context.userId,
       amount: data.amount,
-      customerMobile: data.customerMobile || undefined,
+      customerMobile,
       redirectUrl: base ? `${base}/deposit` : undefined,
       callbackUrl: base ? `${base}/api/mxpay/callback` : undefined,
     });

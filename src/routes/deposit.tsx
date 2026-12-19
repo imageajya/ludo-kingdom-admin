@@ -40,7 +40,6 @@ interface ActiveOrder {
 function DepositPage() {
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState<string>("100");
-  const [mobile, setMobile] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<ActiveOrder | null>(null);
@@ -95,7 +94,6 @@ function DepositPage() {
       const created = await createCoinOrderFn({
         data: {
           amount: numericAmount,
-          customerMobile: mobile.trim() || undefined,
           origin: window.location.origin,
         },
       });
@@ -161,19 +159,6 @@ function DepositPage() {
               placeholder="Enter amount (min ₹10)"
               className="mt-1.5"
               required
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="customer-mobile">Mobile number (optional)</Label>
-            <Input
-              id="customer-mobile"
-              type="tel"
-              maxLength={10}
-              value={mobile}
-              onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
-              placeholder="10-digit mobile number"
-              className="mt-1.5"
             />
           </div>
 
