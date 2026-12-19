@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
 import { Coins } from "@/components/BetStatus";
 import { Button } from "@/components/ui/button";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import { getMyDepositOrdersFn } from "@/lib/mxpay.functions";
 import { meQuery, myTransactionsQuery } from "@/lib/queries";
 import { formatDateTime, reasonLabel } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/wallet")({
@@ -28,6 +29,10 @@ export const Route = createFileRoute("/_authenticated/wallet")({
 function WalletPage() {
   const { data: me } = useSuspenseQuery(meQuery);
   const { data: rows } = useSuspenseQuery(myTransactionsQuery(me.id));
+  const { data: depositOrders } = useQuery({
+    queryKey: ["my-deposit-orders"],
+    queryFn: () => getMyDepositOrdersFn(),
+  });
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-4xl font-semibold">Your wallet</h1>
@@ -53,6 +58,33 @@ function WalletPage() {
       </p>
       <h2 className="mt-8 text-2xl font-semibold">Coin history</h2>
       <p className="mt-1 text-xs text-muted-foreground">Your latest 50 transactions</p>
+      {(depositOrders ?? []).length > 0 ? (
+        <div className="mt-4 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
+          {(depositOrders ?? []).map((order) => (
+            <div key={order.orderId} className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div>
+                <p className="font-bold">Deposit Request • ₹{order.amount}</p>
+                <p className="text-xs text-muted-foreground">
+                  {order.orderId}
+                  {order.utr ? ` • UTR: ${order.utr}` : ""}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(order.createdAt)}</p>
+              </div>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-bold ${
+                  order.status === "TXN_SUCCESS"
+                    ? "bg-ludo-green/15 text-ludo-green"
+                    : order.status === "PENDING"
+                      ? "bg-amber-500/15 text-amber-600"
+                      : "bg-destructive/15 text-destructive"
+                }`}
+              >
+                {order.status === "TXN_SUCCESS" ? "SUCCESS" : order.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : null}
       <div className="mt-4 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
         {(rows ?? []).length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">No coin movements yet.</p>

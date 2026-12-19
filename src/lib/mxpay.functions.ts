@@ -6,7 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { assertAdmin } from "./admin.server";
 import { mxPaySettingsSummary, saveMxPaySettings } from "./mxpay-config.server";
-import { createMxPayOrder, getOrderStatusForUser } from "./mxpay.server";
+import { createMxPayOrder, getOrderStatusForUser, listUserDepositOrders } from "./mxpay.server";
 
 const createOrderSchema = z.object({
   amount: z.number().finite().positive().min(10, "Minimum purchase is ₹10").max(50000, "Maximum purchase is ₹50,000"),
@@ -85,4 +85,11 @@ export const getCoinOrderStatusFn = createServerFn({ method: "POST" })
   .inputValidator((d) => orderStatusSchema.parse(d))
   .handler(async ({ data, context }) => {
     return getOrderStatusForUser(data.orderId, context.userId);
+  });
+
+export const getMyDepositOrdersFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    return listUserDepositOrders(context.userId);
   });

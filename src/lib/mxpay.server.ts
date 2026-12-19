@@ -51,6 +51,52 @@ interface PendingOrderRecord {
 // webhook callbacks can correlate order_id -> userId without a schema change.
 const pendingOrders = new Map<string, PendingOrderRecord>();
 
+const BUCKET = "mxpay-config";
+const DEPOSIT_ORDERS_PATH = "deposit-orders.json";
+
+export interface DepositOrderRecord {
+  orderId: string;
+  userId: string;
+  amount: number;
+  status: MxPayTxnStatus;
+  utr?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+async function ensureBucket(): Promise<void> {
+  const { data } = await supabaseAdmin.storage.getBucket(BUCKET);
+  if (!data) {
+    await supabaseAdmin.storage.createBucket(BUCKET, { public: false });
+  }
+}
+
+async function readDepositOrders(): Promise<DepositOrderRecord[]> {
+  try {
+    const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(DEPOSIT_ORDERS_PATH);
+    if (error || !data) return [];
+    const parsed = JSON.parse(await data.text());
+    return Array.isArray(parsed) ? (parsed as DepositOrderRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeDepositOrders(rows: DepositOrderRecord[]): Promise<void> {
+  await ensureBucket();
+  await supabaseAdmin.storage
+    .from(BUCKET)
+    .upload(DEPOSIT_ORDERS_PATH, new Blob([JSON.stringify(rows)], { type: "application/json" }), {
+      upsert: true,
+      contentType: "application/json",
+    });
+}
+
+export async function listUserDepositOrders(userId: string): Promise<DepositOrderRecord[]> {
+  const all = await readDepositOrders();
+  return all.filter((r) => r.userId === userId).slice(0, 25);
+}
+
 const MXPAY_CREATE_URL = "https://mxpay.vip/api/public/v1/order/create";
 
 function getPayhubKey(): string {
@@ -114,6 +160,18 @@ export async function createMxPayOrder(input: {
     createdAt: Date.now(),
   });
 
+  const now = new Date().toISOString();
+  const orders = await readDepositOrders();
+  orders.unshift({
+    orderId: json.data.order_id,
+    userId: input.userId,
+    amount: json.data.amount,
+    status: "PENDING",
+    createdAt: now,
+    updatedAt: now,
+  });
+  await writeDepositOrders(orders.slice(0, 200)).catch(() => {});
+
   return json.data;
 }
 
@@ -165,6 +223,15 @@ export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promis
   if (existing) {
     existing.status = txnStatus;
     if (utr) existing.utr = utr;
+  }
+
+  const orders = await readDepositOrders();
+  const storedOrder = orders.find((o) => o.orderId === orderId);
+  if (storedOrder) {
+    storedOrder.status = txnStatus;
+    if (utr) storedOrder.utr = utr;
+    storedOrder.updatedAt = new Date().toISOString();
+    await writeDepositOrders(orders).catch(() => {});
   }
 
   if (txnStatus !== "TXN_SUCCESS" || !userId) {
