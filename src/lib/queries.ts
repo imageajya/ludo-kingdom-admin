@@ -20,7 +20,7 @@ function check<T>(result: { data: T; error: { message: string } | null }): T {
 }
 
 const BET_COLUMNS =
-  "id, amount, game_type, status, creator_id, opponent_id, creator_claim, opponent_claim, winner_id, commission, created_at, matched_at, settled_at, creator:profiles!challenges_creator_id_fkey(display_name), opponent:profiles!challenges_opponent_id_fkey(display_name)";
+  "id, amount, game_type, status, creator_id, opponent_id, creator_claim, opponent_claim, creator_proof, opponent_proof, winner_id, commission, created_at, matched_at, settled_at, creator:profiles!challenges_creator_id_fkey(display_name), opponent:profiles!challenges_opponent_id_fkey(display_name)";
 
 export const meQuery = queryOptions({
   queryKey: ["me"],
@@ -58,7 +58,7 @@ export const settingsQuery = queryOptions({
     const row = check(
       await supabase
         .from("app_settings")
-        .select("min_bet, house_cut_percent, signup_bonus, announcement")
+        .select("min_bet, house_cut_percent, signup_bonus, announcement, admin_whatsapp")
         .single(),
     );
     if (!row) throw new Error("Site settings are unavailable");
@@ -238,3 +238,13 @@ export const adminTransactionsQuery = (page: number) =>
       return { rows: result.data, total: result.count ?? 0 };
     },
   });
+
+export const recentChallengesQuery = queryOptions({
+  queryKey: ["recent-challenges"],
+  queryFn: async () => check(await supabase.rpc("recent_challenges")) ?? [],
+  refetchInterval: 5000,
+});
+export const publicContactQuery = queryOptions({
+  queryKey: ["public-contact"],
+  queryFn: async () => check(await supabase.rpc("public_contact")),
+});

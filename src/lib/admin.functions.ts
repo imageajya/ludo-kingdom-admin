@@ -70,6 +70,10 @@ export const updateSettingsFn = createServerFn({ method: "POST" })
         commissionPercent: z.number().int().min(0).max(50),
         signupBonus: z.number().int().min(0).max(MAX_BET),
         announcement: z.string().trim().max(200),
+        adminWhatsapp: z
+          .string()
+          .trim()
+          .regex(/^[6-9][0-9]{9}$/, "Enter a 10-digit Indian WhatsApp number"),
       })
       .parse(d),
   )

@@ -5,7 +5,7 @@ export type BetStatusValue = Database["public"]["Enums"]["challenge_status"];
 
 const LABEL: Record<BetStatusValue, string> = {
   open: "Waiting for a player",
-  matched: "Playing",
+  matched: "In progress",
   disputed: "Admin is checking",
   completed: "Finished",
   cancelled: "Cancelled",

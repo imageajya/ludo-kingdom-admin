@@ -12,7 +12,8 @@ import { createBetFn, acceptBetFn } from "@/lib/bets.functions";
 import { betInputSchema, minimumBet, winnerPrize } from "@/lib/bet-rules";
 import { meQuery, myBetsQuery, openBetsQuery, settingsQuery } from "@/lib/queries";
 import { timeAgo } from "@/lib/format";
-import { GameCatalog } from "@/components/GameCatalog";
+import { RecentChallenges } from "@/components/RecentChallenges";
+import { FairPlayNotice } from "@/components/FairPlayNotice";
 import { gameCategories } from "@/lib/game-types";
 import {
   Select,
@@ -178,7 +179,8 @@ function Lobby() {
             )}
           </div>
           <div className="mt-6">
-            <GameCatalog />
+            <RecentChallenges />
+            <FairPlayNotice />
           </div>
         </section>
         <aside>

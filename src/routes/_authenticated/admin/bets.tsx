@@ -10,6 +10,8 @@ import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { adminBetsQuery } from "@/lib/queries";
 import { settleBetFn } from "@/lib/admin.functions";
 import { formatDateTime } from "@/lib/format";
+import { MatchProof } from "@/components/MatchProof";
+
 const statuses = ["all", "open", "matched", "disputed", "completed", "cancelled"] as const;
 function statusValue(s: string | undefined): BetStatusValue | "all" {
   return statuses.find((x) => x === s) ?? "all";
@@ -97,6 +99,15 @@ function Bets() {
                 <span>Opponent: {b.opponent_claim ?? "No result"}</span>
                 <span>Room: {b.challenge_room_codes?.room_code ?? "—"}</span>
               </div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <MatchProof path={b.creator_proof} label="creator win screenshot" />
+                <MatchProof path={b.opponent_proof} label="opponent win screenshot" />
+              </div>
+              {b.status === "disputed" && (
+                <p className="mt-3 text-sm font-semibold text-destructive">
+                  Manual review required: check screenshots and cancellation claims before deciding.
+                </p>
+              )}
               {["open", "matched", "disputed"].includes(b.status) ? (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {b.opponent_id

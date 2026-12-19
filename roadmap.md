@@ -14,3 +14,7 @@
 
 - [x] Reference-style compact home and challenge UI, with six game categories and 20 variants; Team game is list-only and matches stay 1v1
 - [x] Select and persist game type during challenge creation; show it in lobby, details and admin lists; keep Team Ludo unavailable for matching
+
+- [x] Screenshot-required wins, automatic win/loss payout, manual dispute/cancellation review
+- [x] Recent challenges with public In progress status and private match evidence
+- [x] Fair-play notices (50/25 free-coin warnings only, no automatic deductions) and admin-editable WhatsApp contact

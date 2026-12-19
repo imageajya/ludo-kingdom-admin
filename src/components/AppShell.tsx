@@ -55,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem asChild>
-                <Link to="/">Game types</Link>
+                <Link to="/">Recent challenges</Link>
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => void handleSignOut()}>
                 <LogOut /> Sign out

@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { MatchProof } from "@/components/MatchProof";
 import { toast } from "sonner";
 import { Copy, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,6 +35,7 @@ function Bet() {
   const { data: bet } = useSuspenseQuery(betQuery(betId));
   const { data: me } = useSuspenseQuery(meQuery);
   const { data: settings } = useSuspenseQuery(settingsQuery);
+  const [screenshot, setScreenshot] = useState<File | null>(null);
   const qc = useQueryClient();
   const accept = useServerFn(acceptBetFn);
   const accepted = useMutation({
@@ -169,48 +173,77 @@ function Bet() {
             </p>
           </div>
         ) : null}
-        {bet.status === "matched" && isPlayer ? (
+        {(bet.status === "matched" || bet.status === "disputed") && isPlayer ? (
           <div className="mt-6">
             <h2 className="text-xl font-semibold">Submit your result</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Only report once your match is over. If the results disagree, an admin will decide.
+              I won requires a screenshot. A win + loss pays automatically. Conflicting reports or
+              cancellation after acceptance require admin review.
             </p>
             {claim ? (
               <p className="mt-3 rounded-xl bg-muted p-3 text-sm">
-                You reported: <strong>{claim}</strong>. Waiting for your rival.
+                You reported: <strong>{claim}</strong>. Waiting for the other result or admin
+                review.
               </p>
             ) : (
-              <div className="mt-4 flex flex-wrap gap-3">
-                {(
-                  [
-                    ["won", "I won"],
-                    ["lost", "I lost"],
-                    ["cancel", "Request cancellation"],
-                  ] as const
-                ).map(([value, label]) => (
-                  <Button
-                    key={value}
-                    variant={value === "won" ? "pop" : "outline"}
-                    disabled={reported.isPending}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          `Submit "${label}"? This may settle the challenge and cannot be undone.`,
-                        )
-                      )
-                        reported.mutate({ data: { betId, claim: value } });
-                    }}
-                  >
-                    {label}
-                  </Button>
-                ))}
+              <div className="mt-4">
+                <label htmlFor="win-screenshot" className="text-sm font-bold">
+                  Win screenshot (required for I won)
+                </label>
+                <Input
+                  id="win-screenshot"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="mt-2"
+                  onChange={(e) => setScreenshot(e.target.files?.[0] ?? null)}
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  PNG, JPG or WebP · Up to 5 MB · Only players and admins can view it.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {(
+                    [
+                      ["won", "I won"],
+                      ["lost", "I lost"],
+                      ["cancel", "Request cancellation"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <Button
+                      key={value}
+                      variant={value === "won" ? "pop" : "outline"}
+                      disabled={reported.isPending || (value === "won" && !screenshot)}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Submit "${label}"? This may settle the challenge and cannot be undone.`,
+                          )
+                        ) {
+                          const data = new FormData();
+                          data.set("betId", betId);
+                          data.set("claim", value);
+                          if (value === "won" && screenshot) data.set("screenshot", screenshot);
+                          reported.mutate({ data });
+                        }
+                      }}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
         ) : null}
+        {isPlayer && (
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <MatchProof path={bet.creator_proof} label="creator win screenshot" />
+            <MatchProof path={bet.opponent_proof} label="opponent win screenshot" />
+          </div>
+        )}
         {bet.status === "disputed" ? (
           <p className="mt-6 rounded-2xl bg-ludo-red-soft p-5 text-sm">
-            The results disagree. Your coins remain held while an admin checks the match.
+            This match needs admin verification. Your coins remain held until an admin reviews the
+            results or cancellation request.
           </p>
         ) : null}
         {bet.status === "completed" ? (

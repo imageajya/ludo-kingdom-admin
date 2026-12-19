@@ -8,14 +8,19 @@ import { Input } from "@/components/ui/input";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { blackSmsSettingsQuery, settingsQuery } from "@/lib/queries";
 import { updateSettingsFn } from "@/lib/admin.functions";
-import { saveBlackSmsSettingsFn, sendBlackSmsOtpFn, verifyBlackSmsOtpFn } from "@/lib/blacksms.functions";
+import {
+  saveBlackSmsSettingsFn,
+  sendBlackSmsOtpFn,
+  verifyBlackSmsOtpFn,
+} from "@/lib/blacksms.functions";
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({
     meta: [
       { title: "Settings — Ludo Royale admin" },
       {
         name: "description",
-        content: "Set minimum bet, commission, welcome bonus, announcements and BlackSMS delivery settings.",
+        content:
+          "Set minimum bet, commission, welcome bonus, announcements and BlackSMS delivery settings.",
       },
       { property: "og:title", content: "Ludo Royale settings" },
       { property: "og:description", content: "Site and BlackSMS delivery settings." },
@@ -23,10 +28,11 @@ export const Route = createFileRoute("/_authenticated/admin/settings")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => Promise.all([
-    context.queryClient.ensureQueryData(settingsQuery),
-    context.queryClient.ensureQueryData(blackSmsSettingsQuery),
-  ]),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(settingsQuery),
+      context.queryClient.ensureQueryData(blackSmsSettingsQuery),
+    ]),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: Settings,
@@ -57,6 +63,7 @@ function Settings() {
               commissionPercent: Number(f.get("commission")),
               signupBonus: Number(f.get("bonus")),
               announcement: String(f.get("announcement") ?? ""),
+              adminWhatsapp: String(f.get("adminWhatsapp") ?? ""),
             },
           });
         }}
@@ -125,6 +132,24 @@ function Settings() {
             className="mt-2"
           />
         </div>
+        <div>
+          <label htmlFor="adminWhatsapp" className="text-sm font-bold">
+            Admin WhatsApp number
+          </label>
+          <Input
+            id="adminWhatsapp"
+            name="adminWhatsapp"
+            type="tel"
+            pattern="[6-9][0-9]{9}"
+            maxLength={10}
+            required
+            defaultValue={s.admin_whatsapp}
+            className="mt-2"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Public contact number, shown on the home page and lobby.
+          </p>
+        </div>
         <Button variant="pop" size="xl" disabled={mutation.isPending}>
           Save settings
         </Button>
@@ -163,9 +188,14 @@ function BlackSmsSettings() {
   const sendMutation = useMutation({
     mutationFn: send,
     onSuccess: (result) => {
-      if (!result.sent) { setNotice(`Too many requests. Try again in ${result.retryAfter} seconds.`); return; }
+      if (!result.sent) {
+        setNotice(`Too many requests. Try again in ${result.retryAfter} seconds.`);
+        return;
+      }
       setChallenge({ id: result.challengeId, phone: result.phone });
-      setNotice("BlackSMS accepted the request. Enter the code received on your phone within 5 minutes.");
+      setNotice(
+        "BlackSMS accepted the request. Enter the code received on your phone within 5 minutes.",
+      );
     },
     onError: (error) => setNotice(error.message),
   });
@@ -173,59 +203,182 @@ function BlackSmsSettings() {
     mutationFn: verify,
     gcTime: 0,
     onSuccess: (result) => {
-      setNotice(result.verified ? "Phone verified. This test does not sign in a user or grant access." : "Code incorrect, expired, already used, or attempts exhausted. Request a new code later.");
+      setNotice(
+        result.verified
+          ? "Phone verified. This test does not sign in a user or grant access."
+          : "Code incorrect, expired, already used, or attempts exhausted. Request a new code later.",
+      );
       if (result.verified) setChallenge(null);
       verifyMutation.reset();
     },
-    onError: (error) => { setNotice(error.message); verifyMutation.reset(); },
+    onError: (error) => {
+      setNotice(error.message);
+      verifyMutation.reset();
+    },
   });
   return (
     <section className="mt-8" aria-labelledby="blacksms-heading">
-      <h2 id="blacksms-heading" className="text-2xl font-semibold">BlackSMS settings</h2>
-      <p className="mt-2 text-sm text-muted-foreground">Only admins can change these settings. Saved API keys are encrypted and never displayed.</p>
-      <form ref={form} className="mt-5 grid gap-5 rounded-3xl border-2 border-border bg-card p-6" onSubmit={(event) => {
-        event.preventDefault();
-        const input = new FormData(event.currentTarget);
-        const apiKey = String(input.get("smsApiKey") ?? "").trim();
-        saveMutation.mutate({ data: { senderId: String(input.get("smsSender") ?? ""), route: Number(input.get("smsRoute")), ...(apiKey ? { apiKey } : {}) } });
-      }}>
-        <div><label htmlFor="smsSender" className="text-sm font-bold">BlackSMS sender ID</label>
-          <Input id="smsSender" name="smsSender" defaultValue={settings.senderId} required maxLength={64} pattern="[A-Za-z0-9_-]+" className="mt-2" />
-          <p className="mt-1 text-xs text-muted-foreground">Enter your approved BlackSMS sender ID.</p>
+      <h2 id="blacksms-heading" className="text-2xl font-semibold">
+        BlackSMS settings
+      </h2>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Only admins can change these settings. Saved API keys are encrypted and never displayed.
+      </p>
+      <form
+        ref={form}
+        className="mt-5 grid gap-5 rounded-3xl border-2 border-border bg-card p-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const input = new FormData(event.currentTarget);
+          const apiKey = String(input.get("smsApiKey") ?? "").trim();
+          saveMutation.mutate({
+            data: {
+              senderId: String(input.get("smsSender") ?? ""),
+              route: Number(input.get("smsRoute")),
+              ...(apiKey ? { apiKey } : {}),
+            },
+          });
+        }}
+      >
+        <div>
+          <label htmlFor="smsSender" className="text-sm font-bold">
+            BlackSMS sender ID
+          </label>
+          <Input
+            id="smsSender"
+            name="smsSender"
+            defaultValue={settings.senderId}
+            required
+            maxLength={64}
+            pattern="[A-Za-z0-9_-]+"
+            className="mt-2"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Enter your approved BlackSMS sender ID.
+          </p>
         </div>
-        <div><label htmlFor="smsRoute" className="text-sm font-bold">BlackSMS route</label>
-          <Input id="smsRoute" name="smsRoute" type="number" min={1} max={9} step={1} required defaultValue={settings.route} className="mt-2" />
+        <div>
+          <label htmlFor="smsRoute" className="text-sm font-bold">
+            BlackSMS route
+          </label>
+          <Input
+            id="smsRoute"
+            name="smsRoute"
+            type="number"
+            min={1}
+            max={9}
+            step={1}
+            required
+            defaultValue={settings.route}
+            className="mt-2"
+          />
         </div>
-        <div><label htmlFor="smsApiKey" className="text-sm font-bold">New BlackSMS API key</label>
-          <Input id="smsApiKey" name="smsApiKey" type="password" autoComplete="new-password" maxLength={2048} required={!settings.keyConfigured} className="mt-2" aria-describedby="sms-key-help" />
-          <p id="sms-key-help" className="mt-1 text-xs text-muted-foreground">{settings.keyConfigured ? "API key is configured. Leave blank to keep it, or enter a new key to replace it." : "No API key configured. Enter your BlackSMS API key here, not in chat."}</p>
+        <div>
+          <label htmlFor="smsApiKey" className="text-sm font-bold">
+            New BlackSMS API key
+          </label>
+          <Input
+            id="smsApiKey"
+            name="smsApiKey"
+            type="password"
+            autoComplete="new-password"
+            maxLength={2048}
+            required={!settings.keyConfigured}
+            className="mt-2"
+            aria-describedby="sms-key-help"
+          />
+          <p id="sms-key-help" className="mt-1 text-xs text-muted-foreground">
+            {settings.keyConfigured
+              ? "API key is configured. Leave blank to keep it, or enter a new key to replace it."
+              : "No API key configured. Enter your BlackSMS API key here, not in chat."}
+          </p>
         </div>
-        <Button type="submit" variant="pop" size="xl" disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving BlackSMS settings…" : "Save BlackSMS settings"}</Button>
+        <Button type="submit" variant="pop" size="xl" disabled={saveMutation.isPending}>
+          {saveMutation.isPending ? "Saving BlackSMS settings…" : "Save BlackSMS settings"}
+        </Button>
       </form>
       <div className="mt-5 rounded-3xl border-2 border-border bg-card p-6">
         <h3 className="font-semibold">Test BlackSMS verification</h3>
-        <p className="mt-2 text-sm text-muted-foreground">Signed-in test only, not a replacement for registration or login. BlackSMS may charge for each SMS. Limits: 60 seconds between sends, 5 per phone/hour, 20 per address/hour and 5 guesses per code.</p>
-        <form className="mt-4 grid gap-3" onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          setChallenge(null); setNotice("");
-          sendMutation.mutate({ data: { phone: String(data.get("testPhone") ?? "").replace(/[\s()-]/g, "") } });
-        }}>
-          <label htmlFor="smsTestPhone" className="text-sm font-bold">Test mobile number</label>
-          <Input id="smsTestPhone" name="testPhone" type="tel" required pattern="(\+91)?[6-9][0-9]{9}" maxLength={13} />
-          <Button type="submit" variant="outline" disabled={!settings.keyConfigured || !settings.senderId || sendMutation.isPending || verifyMutation.isPending}>{sendMutation.isPending ? "Sending test OTP…" : "Send test OTP"}</Button>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Signed-in test only, not a replacement for registration or login. BlackSMS may charge for
+          each SMS. Limits: 60 seconds between sends, 5 per phone/hour, 20 per address/hour and 5
+          guesses per code.
+        </p>
+        <form
+          className="mt-4 grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            setChallenge(null);
+            setNotice("");
+            sendMutation.mutate({
+              data: { phone: String(data.get("testPhone") ?? "").replace(/[\s()-]/g, "") },
+            });
+          }}
+        >
+          <label htmlFor="smsTestPhone" className="text-sm font-bold">
+            Test mobile number
+          </label>
+          <Input
+            id="smsTestPhone"
+            name="testPhone"
+            type="tel"
+            required
+            pattern="(\+91)?[6-9][0-9]{9}"
+            maxLength={13}
+          />
+          <Button
+            type="submit"
+            variant="outline"
+            disabled={
+              !settings.keyConfigured ||
+              !settings.senderId ||
+              sendMutation.isPending ||
+              verifyMutation.isPending
+            }
+          >
+            {sendMutation.isPending ? "Sending test OTP…" : "Send test OTP"}
+          </Button>
         </form>
-        {challenge && <form className="mt-4 grid gap-3" onSubmit={(event) => {
-          event.preventDefault();
-          const input = new FormData(event.currentTarget);
-          verifyMutation.mutate({ data: { phone: challenge.phone, challengeId: challenge.id, code: String(input.get("testOtp") ?? "") } });
-          event.currentTarget.reset();
-        }}>
-          <label htmlFor="smsTestOtp" className="text-sm font-bold">Test OTP</label>
-          <Input id="smsTestOtp" name="testOtp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required />
-          <Button type="submit" disabled={verifyMutation.isPending}>{verifyMutation.isPending ? "Verifying test OTP…" : "Verify test OTP"}</Button>
-        </form>}
-        {notice && <p role="status" className="mt-4 text-sm">{notice}</p>}
+        {challenge && (
+          <form
+            className="mt-4 grid gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const input = new FormData(event.currentTarget);
+              verifyMutation.mutate({
+                data: {
+                  phone: challenge.phone,
+                  challengeId: challenge.id,
+                  code: String(input.get("testOtp") ?? ""),
+                },
+              });
+              event.currentTarget.reset();
+            }}
+          >
+            <label htmlFor="smsTestOtp" className="text-sm font-bold">
+              Test OTP
+            </label>
+            <Input
+              id="smsTestOtp"
+              name="testOtp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              minLength={6}
+              maxLength={6}
+              required
+            />
+            <Button type="submit" disabled={verifyMutation.isPending}>
+              {verifyMutation.isPending ? "Verifying test OTP…" : "Verify test OTP"}
+            </Button>
+          </form>
+        )}
+        {notice && (
+          <p role="status" className="mt-4 text-sm">
+            {notice}
+          </p>
+        )}
       </div>
     </section>
   );

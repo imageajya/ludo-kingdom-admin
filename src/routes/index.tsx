@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, House, Menu, Swords, Trophy, Wallet, ShieldCheck } from "lucide-react";
 
 import { Logo } from "@/components/Logo";
-import { GameCatalog } from "@/components/GameCatalog";
+import { RecentChallenges } from "@/components/RecentChallenges";
+import { FairPlayNotice } from "@/components/FairPlayNotice";
+import { recentChallengesQuery, publicContactQuery } from "@/lib/queries";
+import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +29,13 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(recentChallengesQuery),
+      context.queryClient.ensureQueryData(publicContactQuery),
+    ]),
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: Home,
 });
 
@@ -79,10 +89,11 @@ function Home() {
                 <h1 className="mt-1 font-sans text-2xl font-extrabold">Let’s play, Royale!</h1>
               </div>
               <span className="shrink-0 rounded-sm border border-border bg-card px-2 py-1 text-xs font-bold">
-                6 categories
+                1v1 · Free coins
               </span>
             </div>
-            <GameCatalog />
+            <RecentChallenges />
+            <FairPlayNotice />
           </div>
           <aside className="space-y-5 md:sticky md:top-5">
             <section className="border border-border bg-card p-4">

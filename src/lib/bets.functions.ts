@@ -5,6 +5,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { betInputSchema, roomCodeSchema } from "./bet-rules";
 import { acceptBet, cancelOpenBet, changeRoomCode, createBet, submitResult } from "./bets.server";
 
+import { resultForm } from "./match-proof";
+
 const betId = z.object({ betId: z.string().uuid() });
 
 export const createBetFn = createServerFn({ method: "POST" })
@@ -31,5 +33,7 @@ export const changeRoomCodeFn = createServerFn({ method: "POST" })
 
 export const submitResultFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => betId.extend({ claim: z.enum(["won", "lost", "cancel"]) }).parse(d))
-  .handler(async ({ data, context }) => submitResult(context.userId, data.betId, data.claim));
+  .inputValidator(resultForm)
+  .handler(async ({ data, context }) =>
+    submitResult(context.userId, data.betId, data.claim, data.screenshot),
+  );

@@ -63,6 +63,7 @@ export interface SettingsInput {
   commissionPercent: number;
   signupBonus: number;
   announcement: string;
+  adminWhatsapp: string;
 }
 
 export async function updateSettings(input: SettingsInput) {
@@ -73,6 +74,7 @@ export async function updateSettings(input: SettingsInput) {
       house_cut_percent: input.commissionPercent,
       signup_bonus: input.signupBonus,
       announcement: input.announcement,
+      admin_whatsapp: input.adminWhatsapp,
       updated_at: new Date().toISOString(),
     })
     .eq("id", true);

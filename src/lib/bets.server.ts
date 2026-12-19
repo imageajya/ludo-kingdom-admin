@@ -1,5 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
+import { proofExtension } from "./match-proof";
+
 interface DbError {
   code?: string;
   message: string;
@@ -60,12 +62,45 @@ export async function submitResult(
   userId: string,
   betId: string,
   claim: "won" | "lost" | "cancel",
+  screenshot: File | null,
 ) {
-  const { error } = await supabaseAdmin.rpc("submit_result", {
+  let path: string | null = null;
+  if (claim === "won") {
+    if (!screenshot) throw new Error("Upload your win screenshot before reporting I won");
+    const { data: bet, error: lookupError } = await supabaseAdmin
+      .from("challenges")
+      .select("creator_id,opponent_id,creator_claim,opponent_claim,status")
+      .eq("id", betId)
+      .maybeSingle();
+    if (lookupError) failFrom(lookupError);
+    if (
+      !bet ||
+      ![bet.creator_id, bet.opponent_id].includes(userId) ||
+      !["matched", "disputed"].includes(bet.status)
+    )
+      throw new Error("This challenge is not waiting for your result");
+    if ((bet.creator_id === userId ? bet.creator_claim : bet.opponent_claim) !== null)
+      throw new Error("Your result has already been submitted");
+    const bytes = new Uint8Array(await screenshot.arrayBuffer());
+    const ext = proofExtension(bytes, screenshot.type);
+    path = `${userId}/${betId}/${crypto.randomUUID()}.${ext}`;
+    const uploaded = await supabaseAdmin.storage
+      .from("match-proofs")
+      .upload(path, bytes, { contentType: screenshot.type, upsert: false });
+    if (uploaded.error) throw new Error("Screenshot upload failed. Please try again.");
+  }
+  const { error } = await supabaseAdmin.rpc("submit_result_with_proof", {
     _user: userId,
     _challenge: betId,
     _claim: claim,
+    _proof: path as unknown as string,
   });
-  if (error) failFrom(error);
+  if (error) {
+    if (path) {
+      const removed = await supabaseAdmin.storage.from("match-proofs").remove([path]);
+      if (removed.error) console.error("Failed to remove unused match proof");
+    }
+    failFrom(error);
+  }
   return { ok: true };
 }

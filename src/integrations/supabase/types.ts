@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       app_settings: {
         Row: {
+          admin_whatsapp: string
           announcement: string
           entry_fees: number[]
           house_cut_percent: number
@@ -26,6 +27,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_whatsapp?: string
           announcement?: string
           entry_fees?: number[]
           house_cut_percent?: number
@@ -35,6 +37,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          admin_whatsapp?: string
           announcement?: string
           entry_fees?: number[]
           house_cut_percent?: number
@@ -144,11 +147,13 @@ export type Database = {
           created_at: string
           creator_claim: Database["public"]["Enums"]["challenge_claim"] | null
           creator_id: string
+          creator_proof: string | null
           game_type: string | null
           id: string
           matched_at: string | null
           opponent_claim: Database["public"]["Enums"]["challenge_claim"] | null
           opponent_id: string | null
+          opponent_proof: string | null
           settled_at: string | null
           status: Database["public"]["Enums"]["challenge_status"]
           updated_at: string
@@ -161,11 +166,13 @@ export type Database = {
           created_at?: string
           creator_claim?: Database["public"]["Enums"]["challenge_claim"] | null
           creator_id: string
+          creator_proof?: string | null
           game_type?: string | null
           id?: string
           matched_at?: string | null
           opponent_claim?: Database["public"]["Enums"]["challenge_claim"] | null
           opponent_id?: string | null
+          opponent_proof?: string | null
           settled_at?: string | null
           status?: Database["public"]["Enums"]["challenge_status"]
           updated_at?: string
@@ -177,11 +184,13 @@ export type Database = {
           created_at?: string
           creator_claim?: Database["public"]["Enums"]["challenge_claim"] | null
           creator_id?: string
+          creator_proof?: string | null
           game_type?: string | null
           id?: string
           matched_at?: string | null
           opponent_claim?: Database["public"]["Enums"]["challenge_claim"] | null
           opponent_id?: string | null
+          opponent_proof?: string | null
           settled_at?: string | null
           status?: Database["public"]["Enums"]["challenge_status"]
           updated_at?: string
@@ -515,6 +524,19 @@ export type Database = {
         Returns: boolean
       }
       phone_login_account: { Args: { _email: string }; Returns: string }
+      public_contact: { Args: Record<PropertyKey, never>; Returns: string }
+      recent_challenges: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount: number
+          created_at: string
+          creator_name: string
+          game_type: string
+          id: string
+          opponent_name: string
+          status: Database["public"]["Enums"]["challenge_status"]
+        }[]
+      }
       set_room_code: {
         Args: { _challenge: string; _room_code: string; _user: string }
         Returns: undefined
@@ -527,6 +549,15 @@ export type Database = {
         Args: {
           _challenge: string
           _claim: Database["public"]["Enums"]["challenge_claim"]
+          _user: string
+        }
+        Returns: undefined
+      }
+      submit_result_with_proof: {
+        Args: {
+          _challenge: string
+          _claim: Database["public"]["Enums"]["challenge_claim"]
+          _proof?: string
           _user: string
         }
         Returns: undefined
