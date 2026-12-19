@@ -53,12 +53,8 @@ export const createCoinOrderFn = createServerFn({ method: "POST" })
     const base = data.origin?.replace(/\/$/, "");
     let customerMobile = data.customerMobile || undefined;
     if (!customerMobile) {
-      const { data: profile } = await supabaseAdmin
-        .from("profiles")
-        .select("phone")
-        .eq("id", context.userId)
-        .maybeSingle();
-      let digits = profile?.phone?.replace(/\D/g, "") ?? "";
+      const { data: account } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+      let digits = account.user?.phone?.replace(/\D/g, "") ?? "";
       if (digits.length < 10) {
         const { data: authData } = await supabaseAdmin.auth.admin.getUserById(context.userId);
         const raw = authData?.user?.phone || authData?.user?.email || "";
