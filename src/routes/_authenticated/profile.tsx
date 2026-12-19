@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { CheckCircle2, Clock, ShieldCheck, User, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Share2, ShieldCheck, User, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { getMyKycFn } from "@/lib/kyc.functions";
+import { getReferralSummaryFn } from "@/lib/referrals.functions";
 import { meQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -25,6 +26,17 @@ function ProfilePage() {
     queryKey: ["my-kyc"],
     queryFn: () => getMyKycFn(),
   });
+  const { data: referral } = useQuery({
+    queryKey: ["my-referrals"],
+    queryFn: () => getReferralSummaryFn(),
+  });
+
+  const referralUrl =
+    typeof window !== "undefined" ? `${window.location.origin}/auth?ref=${me.id}` : "";
+  const whatsappText = encodeURIComponent(
+    `Join me on Ludo Royale! Play Ludo & win coins: ${referralUrl}`,
+  );
+  const whatsappHref = `https://wa.me/?text=${whatsappText}`;
 
   return (
     <div className="mx-auto max-w-xl">
@@ -99,6 +111,30 @@ function ProfilePage() {
           <Link to="/kyc">View KYC Details</Link>
         </Button>
       </div>
+
+      <div className="mt-6 rounded-3xl border-2 border-border bg-card p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Share2 className="size-5 text-ludo-green" />
+            <h2 className="text-lg font-semibold">Refer & Earn 1%</h2>
+          </div>
+          <span className="rounded-full bg-ludo-green/15 px-3 py-1 text-xs font-bold text-ludo-green">
+            {referral?.count ?? 0} Referrals
+          </span>
+        </div>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You can refer and earn <strong>1%</strong> of your referral&apos;s winning, every time.
+          Like if your player plays for <strong>10000</strong> and wins, you will get{" "}
+          <strong>100</strong> as referral amount.
+        </p>
+        <Button className="mt-4 w-full bg-[#25D366] text-white hover:bg-[#1ebe5d]" asChild>
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+            <Share2 className="mr-2 size-4" />
+            Share via WhatsApp — Refer Now
+          </a>
+        </Button>
+      </div>
     </div>
   );
 }
+
