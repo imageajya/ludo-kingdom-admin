@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 import { failFrom } from "./bets.server";
+import { readAllAdminPermissions } from "./admin-permissions.server";
 import { creditReferralBonusOnWin } from "./referrals.server";
 
 /** Checks the role as the signed-in caller, before any privileged work. */
@@ -42,6 +43,12 @@ export async function setBlocked(userId: string, blocked: boolean) {
 
 export async function setAdminRole(adminId: string, userId: string, makeAdmin: boolean) {
   if (!makeAdmin && adminId === userId) throw new Error("You cannot remove your own admin access");
+  if (!makeAdmin) {
+    const allPerms = await readAllAdminPermissions();
+    if (!allPerms[userId]) {
+      throw new Error("Super Admin access cannot be removed.");
+    }
+  }
   const { error } = makeAdmin
     ? await supabaseAdmin
         .from("user_roles")

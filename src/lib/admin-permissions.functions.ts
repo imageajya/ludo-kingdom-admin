@@ -53,6 +53,11 @@ export const saveAdminPermissionsFn = createServerFn({ method: "POST" })
     if (callerPerms.length < ALL_ADMIN_PERMISSIONS.length && !callerPerms.includes("players")) {
       throw new Error("You do not have permission to manage admin permissions.");
     }
+    const allPerms = await readAllAdminPermissions();
+    if (!allPerms[data.userId] && data.userId !== context.userId && callerPerms.length < ALL_ADMIN_PERMISSIONS.length) {
+      throw new Error("You cannot modify a Super Admin's permissions.");
+    }
     setResponseHeader("Cache-Control", "no-store");
     return saveAdminPermissions(data.userId, data.permissions as AdminPermission[]);
   });
+
