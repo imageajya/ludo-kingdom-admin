@@ -36,7 +36,7 @@ function ProfilePage() {
       <div className="mt-6 space-y-4 rounded-3xl border-2 border-border bg-card p-6">
         <div>
           <p className="text-xs font-medium text-muted-foreground">Display Name</p>
-          <p className="mt-0.5 text-lg font-bold">{me.display_name || "Player"}</p>
+          <p className="mt-0.5 text-lg font-bold">{me.displayName || "Player"}</p>
         </div>
 
         <div>
@@ -47,11 +47,11 @@ function ProfilePage() {
         <div className="grid grid-cols-2 gap-4 pt-2">
           <div className="rounded-2xl border border-border bg-background p-3">
             <p className="text-xs text-muted-foreground">Games Played</p>
-            <p className="mt-1 text-xl font-bold">{me.games_played}</p>
+            <p className="mt-1 text-xl font-bold">{me.gamesPlayed}</p>
           </div>
           <div className="rounded-2xl border border-border bg-background p-3">
             <p className="text-xs text-muted-foreground">Games Won</p>
-            <p className="mt-1 text-xl font-bold">{me.games_won}</p>
+            <p className="mt-1 text-xl font-bold">{me.gamesWon}</p>
           </div>
         </div>
 

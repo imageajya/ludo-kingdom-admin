@@ -5,8 +5,8 @@ const KYC_PATH = "kyc-records.json";
 const TELEGRAM_CONFIG_PATH = "telegram-kyc-config.json";
 
 export interface TelegramKycConfig {
-  botToken?: string;
-  chatId?: string;
+  botToken?: string | undefined;
+  chatId?: string | undefined;
 }
 
 export async function getTelegramKycConfig(): Promise<TelegramKycConfig> {
@@ -21,7 +21,7 @@ export async function getTelegramKycConfig(): Promise<TelegramKycConfig> {
 
 export async function saveTelegramKycConfig(input: {
   chatId: string;
-  botToken?: string;
+  botToken?: string | undefined;
 }): Promise<{ ok: boolean }> {
   await ensureBucket();
   const existing = await getTelegramKycConfig();
@@ -59,8 +59,9 @@ async function sendKycToTelegram(params: {
 
   for (let i = 0; i < params.photosBase64.length; i++) {
     const dataUrl = params.photosBase64[i];
+    if (!dataUrl) continue;
     const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-    if (!match) continue;
+    if (!match?.[1] || !match[2]) continue;
     const mime = match[1];
     const bytes = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
     const form = new FormData();
@@ -82,9 +83,9 @@ export interface KycRecord {
   idType: "PAN" | "AADHAAR";
   idNumber: string;
   status: KycStatus;
-  adminNote?: string;
+  adminNote?: string | undefined;
   submittedAt: string;
-  reviewedAt?: string;
+  reviewedAt?: string | undefined;
 }
 
 async function ensureBucket(): Promise<void> {
@@ -156,7 +157,7 @@ export async function saveUserKyc(input: {
 export async function reviewUserKyc(input: {
   userId: string;
   decision: "APPROVED" | "REJECTED";
-  adminNote?: string;
+  adminNote?: string | undefined;
 }): Promise<KycRecord> {
   await ensureBucket();
   const all = await readAllKyc();

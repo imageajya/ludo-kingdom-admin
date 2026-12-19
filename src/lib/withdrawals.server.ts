@@ -21,13 +21,13 @@ export interface WithdrawalRequest {
   feeAmount: number;
   netAmount: number;
   method: WithdrawalMethod;
-  upiId?: string;
-  accountHolder?: string;
-  accountNumber?: string;
-  ifsc?: string;
-  bankName?: string;
+  upiId?: string | undefined;
+  accountHolder?: string | undefined;
+  accountNumber?: string | undefined;
+  ifsc?: string | undefined;
+  bankName?: string | undefined;
   status: WithdrawalStatus;
-  adminNote?: string;
+  adminNote?: string | undefined;
   createdAt: string;
   updatedAt: string;
 }
@@ -104,11 +104,11 @@ export async function createWithdrawalRequest(input: {
   userId: string;
   amount: number;
   method: WithdrawalMethod;
-  upiId?: string;
-  accountHolder?: string;
-  accountNumber?: string;
-  ifsc?: string;
-  bankName?: string;
+  upiId?: string | undefined;
+  accountHolder?: string | undefined;
+  accountNumber?: string | undefined;
+  ifsc?: string | undefined;
+  bankName?: string | undefined;
 }): Promise<WithdrawalRequest> {
   const settings = await getWithdrawalSettings();
   const amount = Math.floor(Number(input.amount));
@@ -159,7 +159,7 @@ export async function reviewWithdrawalRequest(input: {
   adminId: string;
   id: string;
   decision: "APPROVED" | "REJECTED";
-  adminNote?: string;
+  adminNote?: string | undefined;
 }): Promise<WithdrawalRequest> {
   const all = await readAllWithdrawals();
   const target = all.find((r) => r.id === input.id);

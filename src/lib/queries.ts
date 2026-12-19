@@ -57,6 +57,7 @@ export const meQuery = queryOptions({
     return {
       id: user.id,
       email: user.email ?? "",
+      phone: user.phone ?? "",
       displayName: row.display_name,
       gamesPlayed: row.games_played,
       gamesWon: row.games_won,
