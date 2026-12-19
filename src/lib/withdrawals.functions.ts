@@ -6,12 +6,20 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./admin.server";
 import {
   createWithdrawalRequest,
+  getWalletBreakdown,
   getWithdrawalSettings,
   listAllWithdrawals,
   listUserWithdrawals,
   reviewWithdrawalRequest,
   saveWithdrawalSettings,
 } from "./withdrawals.server";
+
+export const getWalletBreakdownFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    return getWalletBreakdown(context.userId);
+  });
 
 export const getWithdrawalSettingsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

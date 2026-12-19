@@ -100,6 +100,37 @@ export async function listAllWithdrawals(): Promise<WithdrawalRequest[]> {
   return readAllWithdrawals();
 }
 
+export async function getWalletBreakdown(userId: string): Promise<{
+  totalCoins: number;
+  depositWallet: number;
+  withdrawableWallet: number;
+}> {
+  const [{ data: profile }, { data: txs }, allWithdrawals] = await Promise.all([
+    supabaseAdmin.from("profiles").select("coins").eq("id", userId).maybeSingle(),
+    supabaseAdmin
+      .from("coin_transactions")
+      .select("amount, reason, note")
+      .eq("user_id", userId),
+    readAllWithdrawals(),
+  ]);
+
+  const totalCoins = Math.max(0, Number(profile?.coins ?? 0));
+  const earnedCoins = (txs ?? []).reduce((sum, tx) => {
+    const isWin = tx.reason === "bet_won";
+    const isRef = typeof tx.note === "string" && tx.note.includes("referral bonus");
+    return isWin || isRef ? sum + Math.max(0, Number(tx.amount ?? 0)) : sum;
+  }, 0);
+
+  const withdrawnCoins = allWithdrawals
+    .filter((w) => w.userId === userId && w.status !== "REJECTED")
+    .reduce((sum, w) => sum + Math.max(0, Number(w.amount ?? 0)), 0);
+
+  const withdrawableWallet = Math.max(0, Math.min(totalCoins, earnedCoins - withdrawnCoins));
+  const depositWallet = Math.max(0, totalCoins - withdrawableWallet);
+
+  return { totalCoins, depositWallet, withdrawableWallet };
+}
+
 export async function createWithdrawalRequest(input: {
   userId: string;
   amount: number;
@@ -114,6 +145,13 @@ export async function createWithdrawalRequest(input: {
   const amount = Math.floor(Number(input.amount));
   if (!Number.isFinite(amount) || amount < settings.minWithdraw) {
     throw new Error(`Minimum withdrawal is ${settings.minWithdraw} coins.`);
+  }
+
+  const { withdrawableWallet } = await getWalletBreakdown(input.userId);
+  if (amount > withdrawableWallet) {
+    throw new Error(
+      `Insufficient withdrawable balance. You have ${withdrawableWallet} coins in your Withdrawable Wallet.`,
+    );
   }
 
   const feeAmount = Math.round((amount * settings.feePercent) / 100);

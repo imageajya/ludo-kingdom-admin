@@ -5,6 +5,7 @@ import { Coins } from "@/components/BetStatus";
 import { Button } from "@/components/ui/button";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { getMyDepositOrdersFn } from "@/lib/mxpay.functions";
+import { getWalletBreakdownFn } from "@/lib/withdrawals.functions";
 import { meQuery, myTransactionsQuery } from "@/lib/queries";
 import { formatDateTime, reasonLabel } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/wallet")({
@@ -33,14 +34,28 @@ function WalletPage() {
     queryKey: ["my-deposit-orders"],
     queryFn: () => getMyDepositOrdersFn(),
   });
+  const { data: breakdown } = useQuery({
+    queryKey: ["wallet-breakdown"],
+    queryFn: () => getWalletBreakdownFn(),
+  });
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-4xl font-semibold">Your wallet</h1>
       <div className="mt-6 rounded-3xl bg-primary p-8 text-primary-foreground shadow-pop">
         <Wallet className="size-7" />
-        <p className="mt-5 text-sm">Available free coins</p>
+        <p className="mt-5 text-sm">Total coins</p>
         <Coins value={me.coins} className="mt-2 text-5xl font-display" />
-        <p className="mt-5 text-xs opacity-80">
+        <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-black/15 p-4">
+          <div>
+            <p className="text-xs opacity-80">Deposit Wallet</p>
+            <Coins value={breakdown?.depositWallet ?? me.coins} className="mt-1 text-xl font-bold" />
+          </div>
+          <div>
+            <p className="text-xs opacity-80">Withdrawable Wallet</p>
+            <Coins value={breakdown?.withdrawableWallet ?? 0} className="mt-1 text-xl font-bold" />
+          </div>
+        </div>
+        <p className="mt-4 text-xs opacity-80">
           Coins held in challenges are not included in this balance.
         </p>
       </div>

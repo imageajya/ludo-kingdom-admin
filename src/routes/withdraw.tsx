@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import {
   createWithdrawalFn,
   getMyWithdrawalsFn,
+  getWalletBreakdownFn,
   getWithdrawalSettingsFn,
 } from "@/lib/withdrawals.functions";
 import type { WithdrawalMethod } from "@/lib/withdrawals.server";
@@ -51,6 +52,11 @@ function WithdrawPage() {
   const { data: history } = useQuery({
     queryKey: ["my-withdrawals"],
     queryFn: () => getMyWithdrawalsFn(),
+  });
+
+  const { data: breakdown } = useQuery({
+    queryKey: ["wallet-breakdown"],
+    queryFn: () => getWalletBreakdownFn(),
   });
 
   const feePercent = settings?.feePercent ?? 0;
@@ -98,6 +104,10 @@ function WithdrawPage() {
       <p className="mt-2 text-sm text-muted-foreground">
         Instant UPI deposits · Bank &amp; UPI withdrawals. Minimum withdrawal: {minWithdraw} coins.
       </p>
+      <div className="mt-4 rounded-2xl border-2 border-border bg-card p-4 text-sm">
+        Withdrawable Wallet:{" "}
+        <strong className="text-ludo-green">{breakdown?.withdrawableWallet ?? 0} coins</strong>
+      </div>
 
       <form
         className="mt-6 space-y-5 rounded-3xl border-2 border-border bg-card p-6"
