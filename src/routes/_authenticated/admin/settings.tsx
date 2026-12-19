@@ -14,6 +14,7 @@ import {
   verifyBlackSmsOtpFn,
 } from "@/lib/blacksms.functions";
 import { getMxPaySettingsFn, saveMxPaySettingsFn } from "@/lib/mxpay.functions";
+import { getWithdrawalSettingsFn, saveWithdrawalSettingsFn } from "@/lib/withdrawals.functions";
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({
     meta: [
@@ -382,7 +383,85 @@ function BlackSmsSettings() {
         )}
       </div>
       <MxPaySection />
+      <WithdrawalFeeSection />
     </section>
+  );
+}
+
+function WithdrawalFeeSection() {
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ["withdrawal-settings"],
+    queryFn: () => getWithdrawalSettingsFn(),
+  });
+  const saveMutation = useMutation({
+    mutationFn: (input: { feePercent: number; minWithdraw: number }) =>
+      saveWithdrawalSettingsFn({ data: input }),
+    onSuccess: () => {
+      toast.success("Withdrawal fee settings saved");
+      void qc.invalidateQueries({ queryKey: ["withdrawal-settings"] });
+    },
+    onError: (e) => {
+      toast.error(e instanceof Error ? e.message : "Could not save withdrawal settings.");
+    },
+  });
+
+  return (
+    <div className="mt-10">
+      <h2 className="text-2xl font-semibold">Withdrawal & payout fees</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Set a percentage fee deducted from user payouts and the minimum withdrawal amount.
+      </p>
+      <form
+        className="mt-5 grid gap-5 rounded-3xl border-2 border-border bg-card p-6 sm:grid-cols-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          saveMutation.mutate({
+            feePercent: Number(form.get("feePercent") ?? 0),
+            minWithdraw: Number(form.get("minWithdraw") ?? 50),
+          });
+        }}
+      >
+        <div>
+          <label htmlFor="feePercent" className="text-sm font-bold">
+            Payout fee (%)
+          </label>
+          <Input
+            id="feePercent"
+            name="feePercent"
+            type="number"
+            min={0}
+            max={50}
+            step="0.5"
+            defaultValue={data?.feePercent ?? 0}
+            key={`fee-${data?.feePercent ?? 0}`}
+            required
+            className="mt-2"
+          />
+        </div>
+        <div>
+          <label htmlFor="minWithdraw" className="text-sm font-bold">
+            Minimum withdrawal (coins)
+          </label>
+          <Input
+            id="minWithdraw"
+            name="minWithdraw"
+            type="number"
+            min={10}
+            max={100000}
+            step="1"
+            defaultValue={data?.minWithdraw ?? 50}
+            key={`min-${data?.minWithdraw ?? 50}`}
+            required
+            className="mt-2"
+          />
+        </div>
+        <Button type="submit" className="sm:col-span-2" disabled={saveMutation.isPending}>
+          {saveMutation.isPending ? "Saving..." : "Save payout settings"}
+        </Button>
+      </form>
+    </div>
   );
 }
 
