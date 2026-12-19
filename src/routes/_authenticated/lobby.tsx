@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Plus, Swords, ArrowRight } from "lucide-react";
@@ -15,6 +15,7 @@ import { timeAgo } from "@/lib/format";
 import { RecentChallenges } from "@/components/RecentChallenges";
 import { FairPlayNotice } from "@/components/FairPlayNotice";
 import { gameCategories } from "@/lib/game-types";
+import { getGameCatalogFn } from "@/lib/game-types.functions";
 import {
   Select,
   SelectContent,
@@ -75,6 +76,12 @@ function Lobby() {
     onError: (e) => toast.error(e.message),
   });
   const available = (open ?? []).filter((b) => b.creator_id !== me.id);
+  const { data: catalog } = useQuery({
+    queryKey: ["game-catalog"],
+    queryFn: () => getGameCatalogFn(),
+    initialData: gameCategories,
+  });
+
   return (
     <div>
       <div className="flex items-end justify-between gap-3">
@@ -217,7 +224,7 @@ function Lobby() {
                 <SelectValue placeholder="Select game type" />
               </SelectTrigger>
               <SelectContent>
-                {gameCategories
+                {catalog
                   .filter((category) => category.id !== "team")
                   .map((category) => (
                     <SelectGroup key={category.id}>
