@@ -21,6 +21,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
+import { ADMIN_PERMISSIONS, ALL_ADMIN_PERMISSIONS } from "@/lib/admin-permissions";
+import { getMyAdminPermissionsFn } from "@/lib/admin-permissions.functions";
 import { getMyKycFn } from "@/lib/kyc.functions";
 import { claimReferralFn } from "@/lib/referrals.functions";
 import { meQuery } from "@/lib/queries";
@@ -49,6 +51,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     enabled: !me.isAdmin && !isAdminRoute,
   });
 
+  const { data: myAdminPerms } = useQuery({
+    queryKey: ["my-admin-permissions"],
+    queryFn: () => getMyAdminPermissionsFn(),
+    enabled: me.isAdmin && isAdminRoute,
+  });
+  const allowedPerms = myAdminPerms ?? ALL_ADMIN_PERMISSIONS;
+
   if (!me.isAdmin && !isAdminRoute && !kycLoading && kyc?.status !== "APPROVED" && pathname !== "/kyc") {
     return <Navigate to="/kyc" replace />;
   }
@@ -71,18 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             </div>
             <nav aria-label="Admin" className="flex flex-wrap items-center gap-1">
-              {(
-                [
-                  { to: "/admin", label: "Overview" },
-                  { to: "/admin/players", label: "Users" },
-                  { to: "/admin/kyc", label: "KYC" },
-                  { to: "/admin/bets", label: "Bets & disputes" },
-                  { to: "/admin/orders", label: "Payment orders" },
-                  { to: "/admin/withdrawals", label: "Withdrawals" },
-                  { to: "/admin/transactions", label: "Coin history" },
-                  { to: "/admin/settings", label: "Settings" },
-                ] as const
-              ).map((item) => (
+              {ADMIN_PERMISSIONS.filter((item) => allowedPerms.includes(item.key)).map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}

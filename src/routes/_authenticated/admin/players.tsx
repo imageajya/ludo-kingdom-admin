@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -10,6 +10,8 @@ import { Pagination } from "@/components/Pagination";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { adminPlayersQuery, meQuery } from "@/lib/queries";
 import { adjustCoinsFn, setBlockedFn, setAdminRoleFn } from "@/lib/admin.functions";
+import { ADMIN_PERMISSIONS, ALL_ADMIN_PERMISSIONS, type AdminPermission } from "@/lib/admin-permissions";
+import { getAllAdminPermissionsFn, saveAdminPermissionsFn } from "@/lib/admin-permissions.functions";
 export const Route = createFileRoute("/_authenticated/admin/players")({
   validateSearch: z.object({ q: z.string().optional(), page: z.number().default(1).catch(1) }),
   loaderDeps: ({ search }) => ({ q: search.q ?? "", page: Math.max(1, search.page) }),
@@ -48,6 +50,20 @@ function Players() {
   const coins = useMutation({ mutationFn: adjust, onSuccess, onError });
   const blocked = useMutation({ mutationFn: block, onSuccess, onError });
   const roles = useMutation({ mutationFn: role, onSuccess, onError });
+  const { data: allPerms } = useQuery({
+    queryKey: ["admin", "all-permissions"],
+    queryFn: () => getAllAdminPermissionsFn(),
+  });
+  const savePerms = useMutation({
+    mutationFn: (input: { userId: string; permissions: AdminPermission[] }) =>
+      saveAdminPermissionsFn({ data: input }),
+    onSuccess: () => {
+      toast.success("Admin permissions updated");
+      void qc.invalidateQueries({ queryKey: ["admin", "all-permissions"] });
+      void qc.invalidateQueries({ queryKey: ["my-admin-permissions"] });
+    },
+    onError,
+  });
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -139,6 +155,31 @@ function Players() {
                   {data.adminIds.includes(p.id) ? "Remove admin" : "Make admin"}
                 </Button>
               </div>
+              {data.adminIds.includes(p.id) ? (
+                <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-3 text-xs">
+                  <span className="font-bold text-muted-foreground">Permissions:</span>
+                  {ADMIN_PERMISSIONS.map((perm) => {
+                    const current = allPerms?.[p.id] ?? ALL_ADMIN_PERMISSIONS;
+                    const checked = current.includes(perm.key);
+                    return (
+                      <label key={perm.key} className="inline-flex cursor-pointer items-center gap-1.5">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={savePerms.isPending}
+                          onChange={(e) => {
+                            const next = e.target.checked
+                              ? [...new Set([...current, perm.key])]
+                              : current.filter((k) => k !== perm.key);
+                            savePerms.mutate({ userId: p.id, permissions: next });
+                          }}
+                        />
+                        <span>{perm.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              ) : null}
             </article>
           ))
         )}
