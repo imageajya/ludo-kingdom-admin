@@ -1,7 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertAdmin } from "./admin.server";
+import { mxPaySettingsSummary, saveMxPaySettings } from "./mxpay-config.server";
 import { createMxPayOrder, getPendingOrder } from "./mxpay.server";
 
 const createOrderSchema = z.object({
@@ -19,13 +22,36 @@ const orderStatusSchema = z.object({
   orderId: z.string().min(1),
 });
 
+export const getMxPaySettingsFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+    return mxPaySettingsSummary();
+  });
+
+export const saveMxPaySettingsFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        apiKey: z.string().trim().min(1, "API key is required").max(2048).regex(/^[^\r\n]*$/),
+      })
+      .parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+    return saveMxPaySettings(data.apiKey);
+  });
+
 export const createCoinOrderFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => createOrderSchema.parse(d))
   .handler(async ({ data, context }) => {
     const base = data.origin?.replace(/\/$/, "");
     const order = await createMxPayOrder({
-      userId: context.user.id,
+      userId: context.userId,
       amount: data.amount,
       customerMobile: data.customerMobile || undefined,
       redirectUrl: base ? `${base}/deposit` : undefined,
@@ -44,7 +70,7 @@ export const getCoinOrderStatusFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => orderStatusSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const record = getPendingOrder(data.orderId, context.user.id);
+    const record = getPendingOrder(data.orderId, context.userId);
     if (!record) {
       return { status: "EXPIRED" as const, utr: undefined };
     }
@@ -53,4 +79,3 @@ export const getCoinOrderStatusFn = createServerFn({ method: "POST" })
       utr: record.utr,
     };
   });
-

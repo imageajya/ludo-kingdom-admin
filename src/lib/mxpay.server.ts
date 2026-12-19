@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { failFrom } from "./bets.server";
+import { resolveMxPayApiKey } from "./mxpay-config.server";
 
 export type MxPayTxnStatus = "PENDING" | "TXN_SUCCESS" | "FAILED" | "EXPIRED";
 
@@ -80,10 +81,11 @@ export async function createMxPayOrder(input: {
     body.callback_url = input.callbackUrl;
   }
 
+  const apiKey = await resolveMxPayApiKey();
   const response = await fetch(MXPAY_CREATE_URL, {
     method: "POST",
     headers: {
-      "x-api-key": getPayhubKey(),
+      "x-api-key": apiKey,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),

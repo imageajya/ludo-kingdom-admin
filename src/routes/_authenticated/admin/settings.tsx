@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
   sendBlackSmsOtpFn,
   verifyBlackSmsOtpFn,
 } from "@/lib/blacksms.functions";
+import { getMxPaySettingsFn, saveMxPaySettingsFn } from "@/lib/mxpay.functions";
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({
     meta: [
@@ -380,6 +381,71 @@ function BlackSmsSettings() {
           </p>
         )}
       </div>
+      <MxPaySection />
     </section>
+  );
+}
+
+function MxPaySection() {
+  const qc = useQueryClient();
+  const form = useRef<HTMLFormElement>(null);
+  const { data } = useQuery({
+    queryKey: ["admin", "mxpay-settings"],
+    queryFn: () => getMxPaySettingsFn(),
+  });
+  const saveMutation = useMutation({
+    mutationFn: (apiKey: string) => saveMxPaySettingsFn({ data: { apiKey } }),
+    gcTime: 0,
+    onSuccess: () => {
+      form.current?.reset();
+      saveMutation.reset();
+      toast.success("MxPay API key saved");
+      void qc.invalidateQueries({ queryKey: ["admin", "mxpay-settings"] });
+    },
+    onError: (e) => {
+      form.current?.reset();
+      saveMutation.reset();
+      toast.error(e instanceof Error ? e.message : "Could not save MxPay API key.");
+    },
+  });
+
+  return (
+    <div className="mt-10">
+      <h2 className="text-2xl font-semibold">Payment gateway (MxPay)</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Configure the MxPay API key (`x-api-key`) used for UPI coin purchases.
+      </p>
+      <form
+        ref={form}
+        className="mt-5 grid gap-5 rounded-3xl border-2 border-border bg-card p-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const input = new FormData(event.currentTarget);
+          const apiKey = String(input.get("mxPayApiKey") ?? "").trim();
+          if (apiKey) saveMutation.mutate(apiKey);
+        }}
+      >
+        <div>
+          <label htmlFor="mxPayApiKey" className="text-sm font-bold">
+            MxPay API key
+          </label>
+          <Input
+            id="mxPayApiKey"
+            name="mxPayApiKey"
+            type="password"
+            autoComplete="new-password"
+            placeholder={data?.keyConfigured ? "API key is configured (enter new key to replace)" : "Enter MxPay x-api-key"}
+            required
+            className="mt-2"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Status: {data?.keyConfigured ? "Configured" : "Not configured"}
+          </p>
+        </div>
+        <Button type="submit" disabled={saveMutation.isPending}>
+          {saveMutation.isPending ? "Saving..." : "Save MxPay key"}
+        </Button>
+      </form>
+    </div>
   );
 }
