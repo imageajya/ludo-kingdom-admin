@@ -11,7 +11,7 @@ import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { openWithdrawalFn, reviewWithdrawalFn } from "@/lib/withdrawals.functions";
 import { formatDateTime } from "@/lib/format";
 
-export const Route = createFileRoute("/_authenticated/admin/withdrawals/$withdrawalId")({
+export const Route = createFileRoute("/_authenticated/admin/withdrawals_/$withdrawalId")({
   head: () => ({
     meta: [{ title: "Review Withdrawal — Ludo Royale admin" }],
   }),
