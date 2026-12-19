@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-export const gameCategories = [
+export type GameCategory = {
+  id: string;
+  name: string;
+  note?: string;
+  games: Array<{ name: string; note?: string }>;
+};
+
+export const gameCategories: GameCategory[] = [
   {
     id: "snake",
     name: "Snake & Ladder Games",

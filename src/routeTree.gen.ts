@@ -32,6 +32,7 @@ import { Route as AuthenticatedAdminWithdrawalsRouteImport } from './routes/_aut
 import { Route as AuthenticatedBetsBetIdRouteImport } from './routes/_authenticated/bets/$betId'
 import { Route as ApiMxpayCallbackRouteImport } from './routes/api/mxpay/callback'
 import { Route as ApiMxpayCallbackLogRouteImport } from './routes/api/mxpay/callback-log'
+import { Route as AuthenticatedAdminWithdrawalsWithdrawalIdRouteImport } from './routes/_authenticated/admin/withdrawals_.$withdrawalId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -153,6 +154,12 @@ const ApiMxpayCallbackLogRoute = ApiMxpayCallbackLogRouteImport.update({
   path: '/api/mxpay/callback-log',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminWithdrawalsWithdrawalIdRoute =
+  AuthenticatedAdminWithdrawalsWithdrawalIdRouteImport.update({
+    id: '/withdrawals_/$withdrawalId',
+    path: '/withdrawals/$withdrawalId',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/api/mxpay/callback': typeof ApiMxpayCallbackRoute
   '/api/mxpay/callback-log': typeof ApiMxpayCallbackLogRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/admin/withdrawals/$withdrawalId': typeof AuthenticatedAdminWithdrawalsWithdrawalIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -200,6 +208,7 @@ export interface FileRoutesByTo {
   '/api/mxpay/callback': typeof ApiMxpayCallbackRoute
   '/api/mxpay/callback-log': typeof ApiMxpayCallbackLogRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/admin/withdrawals/$withdrawalId': typeof AuthenticatedAdminWithdrawalsWithdrawalIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -226,6 +235,7 @@ export interface FileRoutesById {
   '/api/mxpay/callback': typeof ApiMxpayCallbackRoute
   '/api/mxpay/callback-log': typeof ApiMxpayCallbackLogRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/admin/withdrawals_/$withdrawalId': typeof AuthenticatedAdminWithdrawalsWithdrawalIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/api/mxpay/callback'
     | '/api/mxpay/callback-log'
     | '/admin/'
+    | '/admin/withdrawals/$withdrawalId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/api/mxpay/callback'
     | '/api/mxpay/callback-log'
     | '/admin'
+    | '/admin/withdrawals/$withdrawalId'
   id:
     | '__root__'
     | '/'
@@ -300,6 +312,7 @@ export interface FileRouteTypes {
     | '/api/mxpay/callback'
     | '/api/mxpay/callback-log'
     | '/_authenticated/admin/'
+    | '/_authenticated/admin/withdrawals_/$withdrawalId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -476,6 +489,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMxpayCallbackLogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/withdrawals_/$withdrawalId': {
+      id: '/_authenticated/admin/withdrawals_/$withdrawalId'
+      path: '/withdrawals/$withdrawalId'
+      fullPath: '/admin/withdrawals/$withdrawalId'
+      preLoaderRoute: typeof AuthenticatedAdminWithdrawalsWithdrawalIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
   }
 }
 
@@ -488,6 +508,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminTransactionsRoute: typeof AuthenticatedAdminTransactionsRoute
   AuthenticatedAdminWithdrawalsRoute: typeof AuthenticatedAdminWithdrawalsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminWithdrawalsWithdrawalIdRoute: typeof AuthenticatedAdminWithdrawalsWithdrawalIdRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
@@ -500,6 +521,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminTransactionsRoute: AuthenticatedAdminTransactionsRoute,
     AuthenticatedAdminWithdrawalsRoute: AuthenticatedAdminWithdrawalsRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+    AuthenticatedAdminWithdrawalsWithdrawalIdRoute:
+      AuthenticatedAdminWithdrawalsWithdrawalIdRoute,
   }
 
 const AuthenticatedAdminRouteRouteWithChildren =

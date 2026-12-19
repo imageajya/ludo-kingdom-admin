@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { GAME_CATEGORIES, type GameCategory } from "./game-types";
+import { gameCategories, type GameCategory } from "./game-types";
 
 const BUCKET = "mxpay-config";
 const CATALOG_PATH = "game-catalog.json";
@@ -14,11 +14,11 @@ async function ensureBucket(): Promise<void> {
 export async function getGameCatalog(): Promise<GameCategory[]> {
   try {
     const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(CATALOG_PATH);
-    if (error || !data) return GAME_CATEGORIES;
+    if (error || !data) return gameCategories;
     const parsed = JSON.parse(await data.text());
-    return Array.isArray(parsed) && parsed.length > 0 ? (parsed as GameCategory[]) : GAME_CATEGORIES;
+    return Array.isArray(parsed) && parsed.length > 0 ? (parsed as GameCategory[]) : gameCategories;
   } catch {
-    return GAME_CATEGORIES;
+    return gameCategories;
   }
 }
 
