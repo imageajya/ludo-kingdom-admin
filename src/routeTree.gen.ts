@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DepositRouteImport } from './routes/deposit'
+import { Route as WithdrawRouteImport } from './routes/withdraw'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedLeaderboardRouteImport } from './routes/_authenticated/leaderboard'
 import { Route as AuthenticatedLobbyRouteImport } from './routes/_authenticated/lobby'
@@ -36,6 +38,16 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DepositRoute = DepositRouteImport.update({
+  id: '/deposit',
+  path: '/deposit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WithdrawRoute = WithdrawRouteImport.update({
+  id: '/withdraw',
+  path: '/withdraw',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
@@ -101,6 +113,8 @@ const AuthenticatedBetsBetIdRoute = AuthenticatedBetsBetIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/deposit': typeof DepositRoute
+  '/withdraw': typeof WithdrawRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/lobby': typeof AuthenticatedLobbyRoute
@@ -116,6 +130,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/deposit': typeof DepositRoute
+  '/withdraw': typeof WithdrawRoute
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/lobby': typeof AuthenticatedLobbyRoute
   '/wallet': typeof AuthenticatedWalletRoute
@@ -132,6 +148,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/deposit': typeof DepositRoute
+  '/withdraw': typeof WithdrawRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/_authenticated/lobby': typeof AuthenticatedLobbyRoute
@@ -149,6 +167,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/deposit'
+    | '/withdraw'
     | '/admin'
     | '/leaderboard'
     | '/lobby'
@@ -164,6 +184,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/deposit'
+    | '/withdraw'
     | '/leaderboard'
     | '/lobby'
     | '/wallet'
@@ -179,6 +201,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/deposit'
+    | '/withdraw'
     | '/_authenticated/admin'
     | '/_authenticated/leaderboard'
     | '/_authenticated/lobby'
@@ -196,6 +220,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  DepositRoute: typeof DepositRoute
+  WithdrawRoute: typeof WithdrawRoute
   AdminLoginRoute: typeof AdminLoginRoute
 }
 
@@ -220,6 +246,20 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deposit': {
+      id: '/deposit'
+      path: '/deposit'
+      fullPath: '/deposit'
+      preLoaderRoute: typeof DepositRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/withdraw': {
+      id: '/withdraw'
+      path: '/withdraw'
+      fullPath: '/withdraw'
+      preLoaderRoute: typeof WithdrawRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -347,6 +387,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  DepositRoute: DepositRoute,
+  WithdrawRoute: WithdrawRoute,
   AdminLoginRoute: AdminLoginRoute,
 }
 export const routeTree = rootRouteImport

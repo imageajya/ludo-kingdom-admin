@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
 import { Coins } from "@/components/BetStatus";
+import { Button } from "@/components/ui/button";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { meQuery, myTransactionsQuery } from "@/lib/queries";
 import { formatDateTime, reasonLabel } from "@/lib/format";
@@ -37,6 +38,14 @@ function WalletPage() {
         <p className="mt-5 text-xs opacity-80">
           Coins held in challenges are not included in this balance.
         </p>
+      </div>
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        <Button asChild>
+          <Link to="/deposit">Deposit</Link>
+        </Button>
+        <Button variant="outline" asChild>
+          <Link to="/withdraw">Withdraw</Link>
+        </Button>
       </div>
       <p className="mt-5 rounded-2xl border-2 border-border bg-card p-4 text-sm text-muted-foreground">
         Coins are free and have no cash value. Need more? Ask an admin. There are no deposits or

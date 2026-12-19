@@ -1,5 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, House, Menu, Swords, Trophy, Wallet, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  House,
+  Menu,
+  Swords,
+  Wallet,
+  ShieldCheck,
+} from "lucide-react";
 
 import { Logo } from "@/components/Logo";
 import { RecentChallenges } from "@/components/RecentChallenges";
@@ -67,6 +76,15 @@ function Home() {
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link to="/admin/login">Admin login</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/leaderboard">Rankings</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/deposit">Deposit</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/withdraw">Withdraw</Link>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -157,7 +175,7 @@ function Home() {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 bg-primary pb-[env(safe-area-inset-bottom)] text-primary-foreground"
       >
-        <div className="mx-auto grid max-w-5xl grid-cols-4">
+        <div className="mx-auto grid max-w-5xl grid-cols-5">
           <Link
             to="/"
             className="flex flex-col items-center gap-1 bg-primary-deep px-2 py-3 text-xs font-bold"
@@ -177,10 +195,16 @@ function Home() {
             <Wallet className="size-5" /> Wallet
           </Link>
           <Link
-            to="/leaderboard"
+            to="/deposit"
             className="flex flex-col items-center gap-1 px-2 py-3 text-xs font-bold hover:bg-primary-deep"
           >
-            <Trophy className="size-5" /> Rankings
+            <ArrowDownToLine className="size-5" /> Deposit
+          </Link>
+          <Link
+            to="/withdraw"
+            className="flex flex-col items-center gap-1 px-2 py-3 text-xs font-bold hover:bg-primary-deep"
+          >
+            <ArrowUpFromLine className="size-5" /> Withdraw
           </Link>
         </div>
       </nav>

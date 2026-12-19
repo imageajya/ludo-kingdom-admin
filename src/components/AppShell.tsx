@@ -1,6 +1,14 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { House, LogOut, Menu, Swords, Trophy, Wallet } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  House,
+  LogOut,
+  Menu,
+  Swords,
+  Wallet,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Coins } from "@/components/BetStatus";
@@ -57,6 +65,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuItem asChild>
                 <Link to="/">Recent challenges</Link>
               </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/leaderboard">Rankings</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/deposit">Deposit</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/withdraw">Withdraw</Link>
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => void handleSignOut()}>
                 <LogOut /> Sign out
               </DropdownMenuItem>
@@ -81,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 bg-primary pb-[env(safe-area-inset-bottom)] text-primary-foreground"
       >
-        <div className={`mx-auto grid max-w-5xl ${me.isAdmin ? "grid-cols-5" : "grid-cols-4"}`}>
+        <div className="mx-auto grid max-w-5xl grid-cols-5">
           <Link to="/" className={linkClass}>
             <House className="size-5" /> Home
           </Link>
@@ -93,15 +110,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Wallet className="size-5" />
             Wallet
           </Link>
-          <Link to="/leaderboard" className={linkClass}>
-            <Trophy className="size-5" /> Rankings
+          <Link to="/deposit" className={linkClass}>
+            <ArrowDownToLine className="size-5" /> Deposit
           </Link>
-          {me.isAdmin ? (
-            <Link to="/admin" className={linkClass}>
-              <Menu className="size-5" />
-              Admin
-            </Link>
-          ) : null}
+          <Link to="/withdraw" className={linkClass}>
+            <ArrowUpFromLine className="size-5" /> Withdraw
+          </Link>
         </div>
       </nav>
       {me.isBlocked ? (
