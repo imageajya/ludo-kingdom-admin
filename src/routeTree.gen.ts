@@ -25,6 +25,7 @@ import { Route as AuthenticatedAdminPlayersRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin/settings'
 import { Route as AuthenticatedAdminTransactionsRouteImport } from './routes/_authenticated/admin/transactions'
 import { Route as AuthenticatedBetsBetIdRouteImport } from './routes/_authenticated/bets/$betId'
+import { Route as ApiMxpayCallbackRouteImport } from './routes/api/mxpay/callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -109,6 +110,11 @@ const AuthenticatedBetsBetIdRoute = AuthenticatedBetsBetIdRouteImport.update({
   path: '/bets/$betId',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiMxpayCallbackRoute = ApiMxpayCallbackRouteImport.update({
+  id: '/api/mxpay/callback',
+  path: '/api/mxpay/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/transactions': typeof AuthenticatedAdminTransactionsRoute
   '/bets/$betId': typeof AuthenticatedBetsBetIdRoute
+  '/api/mxpay/callback': typeof ApiMxpayCallbackRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/transactions': typeof AuthenticatedAdminTransactionsRoute
   '/bets/$betId': typeof AuthenticatedBetsBetIdRoute
+  '/api/mxpay/callback': typeof ApiMxpayCallbackRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/transactions': typeof AuthenticatedAdminTransactionsRoute
   '/_authenticated/bets/$betId': typeof AuthenticatedBetsBetIdRoute
+  '/api/mxpay/callback': typeof ApiMxpayCallbackRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/transactions'
     | '/bets/$betId'
+    | '/api/mxpay/callback'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/transactions'
     | '/bets/$betId'
+    | '/api/mxpay/callback'
     | '/admin'
   id:
     | '__root__'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/transactions'
     | '/_authenticated/bets/$betId'
+    | '/api/mxpay/callback'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   DepositRoute: typeof DepositRoute
   WithdrawRoute: typeof WithdrawRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  ApiMxpayCallbackRoute: typeof ApiMxpayCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -339,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBetsBetIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/mxpay/callback': {
+      id: '/api/mxpay/callback'
+      path: '/api/mxpay/callback'
+      fullPath: '/api/mxpay/callback'
+      preLoaderRoute: typeof ApiMxpayCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -390,6 +410,7 @@ const rootRouteChildren: RootRouteChildren = {
   DepositRoute: DepositRoute,
   WithdrawRoute: WithdrawRoute,
   AdminLoginRoute: AdminLoginRoute,
+  ApiMxpayCallbackRoute: ApiMxpayCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
