@@ -19,3 +19,4 @@ export const claimReferralFn = createServerFn({ method: "POST" })
     setResponseHeader("Cache-Control", "no-store");
     return claimReferral(context.userId, data.referrerId);
   });
+

@@ -81,3 +81,4 @@ export async function creditReferralBonusOnWin(params: {
   });
   if (error) failFrom(error);
 }
+
