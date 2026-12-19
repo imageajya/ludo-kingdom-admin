@@ -22,6 +22,18 @@ function KycPage() {
   const [fullName, setFullName] = useState("");
   const [idType, setIdType] = useState<"PAN" | "AADHAAR">("PAN");
   const [idNumber, setIdNumber] = useState("");
+  const [frontPhoto, setFrontPhoto] = useState<string | null>(null);
+  const [backPhoto, setBackPhoto] = useState<string | null>(null);
+
+  function readImageFile(file: File | undefined, setter: (v: string | null) => void) {
+    if (!file) {
+      setter(null);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setter(typeof reader.result === "string" ? reader.result : null);
+    reader.readAsDataURL(file);
+  }
 
   const { data: existingKyc, isLoading } = useQuery({
     queryKey: ["my-kyc"],
@@ -29,7 +41,13 @@ function KycPage() {
   });
 
   const mutation = useMutation({
-    mutationFn: () => submitKycFn({ data: { fullName, idType, idNumber } }),
+    mutationFn: () => {
+      const photos = [frontPhoto, backPhoto].filter((p): p is string => Boolean(p));
+      if (photos.length === 0) {
+        throw new Error("Please upload your ID photo.");
+      }
+      return submitKycFn({ data: { fullName, idType, idNumber, photosBase64: photos } });
+    },
     onSuccess: async () => {
       toast.success("KYC completed! You can now play and deposit.");
       await qc.invalidateQueries({ queryKey: ["my-kyc"] });
@@ -164,6 +182,29 @@ function KycPage() {
             minLength={8}
             maxLength={20}
             required
+            className="mt-1.5"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="kyc-front">ID Front Photo</Label>
+          <Input
+            id="kyc-front"
+            type="file"
+            accept="image/*"
+            required
+            onChange={(e) => readImageFile(e.target.files?.[0], setFrontPhoto)}
+            className="mt-1.5"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="kyc-back">ID Back / Selfie Photo (optional)</Label>
+          <Input
+            id="kyc-back"
+            type="file"
+            accept="image/*"
+            onChange={(e) => readImageFile(e.target.files?.[0], setBackPhoto)}
             className="mt-1.5"
           />
         </div>

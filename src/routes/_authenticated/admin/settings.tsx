@@ -14,6 +14,7 @@ import {
   verifyBlackSmsOtpFn,
 } from "@/lib/blacksms.functions";
 import { getMxPaySettingsFn, saveMxPaySettingsFn } from "@/lib/mxpay.functions";
+import { getTelegramKycSettingsFn, saveTelegramKycSettingsFn } from "@/lib/kyc.functions";
 import { getWithdrawalSettingsFn, saveWithdrawalSettingsFn } from "@/lib/withdrawals.functions";
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({
@@ -384,7 +385,86 @@ function BlackSmsSettings() {
       </div>
       <MxPaySection />
       <WithdrawalFeeSection />
+      <TelegramKycSection />
     </section>
+  );
+}
+
+function TelegramKycSection() {
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ["admin", "telegram-kyc-settings"],
+    queryFn: () => getTelegramKycSettingsFn(),
+  });
+  const saveMutation = useMutation({
+    mutationFn: (input: { chatId: string; botToken?: string }) =>
+      saveTelegramKycSettingsFn({ data: input }),
+    onSuccess: () => {
+      toast.success("Telegram KYC bot settings saved");
+      void qc.invalidateQueries({ queryKey: ["admin", "telegram-kyc-settings"] });
+    },
+    onError: (e) => {
+      toast.error(e instanceof Error ? e.message : "Could not save Telegram settings.");
+    },
+  });
+
+  return (
+    <div className="mt-10">
+      <h2 className="text-2xl font-semibold">Telegram KYC Bot</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        KYC photos and user details are sent directly to this Telegram chat (no images are stored on
+        the website).
+      </p>
+      <form
+        className="mt-5 grid gap-5 rounded-3xl border-2 border-border bg-card p-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const chatId = String(form.get("tgChatId") ?? "").trim();
+          const botToken = String(form.get("tgBotToken") ?? "").trim();
+          saveMutation.mutate({ chatId, ...(botToken ? { botToken } : {}) });
+        }}
+      >
+        <div>
+          <label htmlFor="tgChatId" className="text-sm font-bold">
+            Admin Telegram Chat ID
+          </label>
+          <Input
+            id="tgChatId"
+            name="tgChatId"
+            defaultValue={data?.chatId ?? ""}
+            key={`tg-chat-${data?.chatId ?? ""}`}
+            placeholder="e.g. 123456789"
+            required
+            className="mt-2"
+          />
+        </div>
+        <div>
+          <label htmlFor="tgBotToken" className="text-sm font-bold">
+            Telegram Bot Token
+          </label>
+          <Input
+            id="tgBotToken"
+            name="tgBotToken"
+            type="password"
+            autoComplete="new-password"
+            placeholder={
+              data?.tokenConfigured
+                ? "Bot token is configured (enter new token to replace)"
+                : "Enter Telegram Bot Token"
+            }
+            required={!data?.tokenConfigured}
+            className="mt-2"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Status: {data?.tokenConfigured ? "Configured" : "Not configured"}
+          </p>
+        </div>
+        <Button type="submit" disabled={saveMutation.isPending}>
+          {saveMutation.isPending ? "Saving..." : "Save Telegram KYC settings"}
+        </Button>
+      </form>
+    </div>
   );
 }
 

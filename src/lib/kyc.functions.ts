@@ -4,7 +4,14 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./admin.server";
-import { getUserKyc, readAllKyc, reviewUserKyc, saveUserKyc } from "./kyc.server";
+import {
+  getTelegramKycConfig,
+  getUserKyc,
+  readAllKyc,
+  reviewUserKyc,
+  saveTelegramKycConfig,
+  saveUserKyc,
+} from "./kyc.server";
 
 export const getMyKycFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -21,6 +28,7 @@ export const submitKycFn = createServerFn({ method: "POST" })
         fullName: z.string().trim().min(3, "Enter your full legal name").max(100),
         idType: z.enum(["PAN", "AADHAAR"]),
         idNumber: z.string().trim().min(8, "Enter a valid ID number").max(20),
+        photosBase64: z.array(z.string()).min(1, "Upload at least 1 ID photo").max(2),
       })
       .parse(d),
   )
@@ -31,7 +39,36 @@ export const submitKycFn = createServerFn({ method: "POST" })
       fullName: data.fullName,
       idType: data.idType,
       idNumber: data.idNumber,
+      photosBase64: data.photosBase64,
     });
+  });
+
+export const getTelegramKycSettingsFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+    const cfg = await getTelegramKycConfig();
+    return {
+      chatId: cfg.chatId ?? "",
+      tokenConfigured: Boolean(cfg.botToken || process.env["TELEGRAM_BOT_TOKEN"]?.trim()),
+    };
+  });
+
+export const saveTelegramKycSettingsFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        chatId: z.string().trim().min(1, "Telegram Chat ID is required"),
+        botToken: z.string().trim().optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+    return saveTelegramKycConfig(data);
   });
 
 export const getAllKycFn = createServerFn({ method: "GET" })

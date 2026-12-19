@@ -2,6 +2,77 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const BUCKET = "mxpay-config";
 const KYC_PATH = "kyc-records.json";
+const TELEGRAM_CONFIG_PATH = "telegram-kyc-config.json";
+
+export interface TelegramKycConfig {
+  botToken?: string;
+  chatId?: string;
+}
+
+export async function getTelegramKycConfig(): Promise<TelegramKycConfig> {
+  try {
+    const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(TELEGRAM_CONFIG_PATH);
+    if (error || !data) return {};
+    return (JSON.parse(await data.text()) as TelegramKycConfig) || {};
+  } catch {
+    return {};
+  }
+}
+
+export async function saveTelegramKycConfig(input: {
+  chatId: string;
+  botToken?: string;
+}): Promise<{ ok: boolean }> {
+  await ensureBucket();
+  const existing = await getTelegramKycConfig();
+  const next: TelegramKycConfig = {
+    chatId: input.chatId.trim(),
+    botToken: input.botToken?.trim() || existing.botToken,
+  };
+  const { error } = await supabaseAdmin.storage
+    .from(BUCKET)
+    .upload(TELEGRAM_CONFIG_PATH, new Blob([JSON.stringify(next)], { type: "application/json" }), {
+      upsert: true,
+      contentType: "application/json",
+    });
+  if (error) throw new Error(`Could not save Telegram settings: ${error.message}`);
+  return { ok: true };
+}
+
+async function sendKycToTelegram(params: {
+  userId: string;
+  fullName: string;
+  idType: "PAN" | "AADHAAR";
+  idNumber: string;
+  photosBase64: string[];
+}): Promise<void> {
+  const cfg = await getTelegramKycConfig();
+  const botToken = cfg.botToken || process.env["TELEGRAM_BOT_TOKEN"]?.trim();
+  const chatId = cfg.chatId || process.env["TELEGRAM_ADMIN_CHAT_ID"]?.trim();
+  if (!botToken || !chatId) return;
+
+  const caption =
+    `New KYC Submission\n` +
+    `Name: ${params.fullName}\n` +
+    `ID: ${params.idType} - ${params.idNumber}\n` +
+    `User ID: ${params.userId}`;
+
+  for (let i = 0; i < params.photosBase64.length; i++) {
+    const dataUrl = params.photosBase64[i];
+    const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (!match) continue;
+    const mime = match[1];
+    const bytes = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
+    const form = new FormData();
+    form.append("chat_id", chatId);
+    form.append("photo", new Blob([bytes], { type: mime }), `kyc-${i + 1}.jpg`);
+    if (i === 0) form.append("caption", caption);
+    await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+      method: "POST",
+      body: form,
+    }).catch(() => {});
+  }
+}
 
 export type KycStatus = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -44,6 +115,7 @@ export async function saveUserKyc(input: {
   fullName: string;
   idType: "PAN" | "AADHAAR";
   idNumber: string;
+  photosBase64?: string[];
 }): Promise<KycRecord> {
   await ensureBucket();
   const all = await readAllKyc();
@@ -67,6 +139,17 @@ export async function saveUserKyc(input: {
   if (error) {
     throw new Error(`Could not save KYC: ${error.message}`);
   }
+
+  if (input.photosBase64 && input.photosBase64.length > 0) {
+    await sendKycToTelegram({
+      userId: input.userId,
+      fullName: record.fullName,
+      idType: record.idType,
+      idNumber: record.idNumber,
+      photosBase64: input.photosBase64,
+    });
+  }
+
   return record;
 }
 
