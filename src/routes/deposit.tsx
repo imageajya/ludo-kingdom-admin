@@ -124,6 +124,9 @@ function DepositPage() {
       <p className="mt-2 text-sm text-muted-foreground">
         1 INR = 1 Coin. Pay securely with UPI; coins are credited automatically once payment succeeds.
       </p>
+      <p className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+        Important: Deposits are only allowed from a bank/UPI account matching your KYC name. Depositing from another name may result in account block or suspension by admin.
+      </p>
 
       {!order ? (
         <form onSubmit={handleCreateOrder} className="mt-6 space-y-5 rounded-3xl border-2 border-border bg-card p-6">

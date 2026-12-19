@@ -248,7 +248,7 @@ function Auth() {
           </p>
         )}
         <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-          Free coins only. No cash value, deposits or withdrawals.
+          KYC verification is required after sign-in before placing bets.
         </p>
       </div>
       <Link to="/" className="mt-6 text-sm font-semibold text-muted-foreground">

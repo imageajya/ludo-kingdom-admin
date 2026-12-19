@@ -1,5 +1,5 @@
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
+import { getMyKycFn } from "@/lib/kyc.functions";
 import { meQuery } from "@/lib/queries";
 
 const linkClass =
@@ -32,6 +33,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdminRoute = pathname.startsWith("/admin");
+
+  const { data: kyc, isLoading: kycLoading } = useQuery({
+    queryKey: ["my-kyc"],
+    queryFn: () => getMyKycFn(),
+    enabled: !me.isAdmin && !isAdminRoute,
+  });
+
+  if (!me.isAdmin && !isAdminRoute && !kycLoading && !kyc && pathname !== "/kyc") {
+    return <Navigate to="/kyc" replace />;
+  }
 
   async function handleSignOut() {
     await queryClient.cancelQueries();

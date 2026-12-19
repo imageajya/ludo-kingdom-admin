@@ -94,7 +94,7 @@ function Home() {
         Welcome to Ludo Royale · Play fair. Have fun.
       </div>
       <div className="bg-wallet-strip px-4 py-2 text-center text-sm font-semibold text-wallet-strip-foreground">
-        Free coins only · No deposits or withdrawals
+        Instant UPI deposits · Bank & UPI withdrawals
       </div>
       <main className="mx-auto max-w-5xl px-4 py-6">
         <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_300px]">

@@ -36,7 +36,7 @@ export function FairPlayNotice() {
           Admin WhatsApp: {phone}
         </a>
       )}
-      <p className="mt-2 text-xs">Free coins only. Coins have no cash value.</p>
+
     </section>
   );
 }
