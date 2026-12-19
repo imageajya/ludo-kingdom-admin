@@ -31,8 +31,11 @@ function ProfilePage() {
     queryFn: () => getReferralSummaryFn(),
   });
 
+  const inviteCode = referral?.inviteCode ?? "";
   const referralUrl =
-    typeof window !== "undefined" ? `${window.location.origin}/auth?invite=${me.id}&mode=register` : "";
+    typeof window !== "undefined" && inviteCode
+      ? `${window.location.origin}/auth?invite=${inviteCode}&mode=register`
+      : "";
   const whatsappText = encodeURIComponent(
     `Join me on Ludo Royale! Play Ludo & win coins: ${referralUrl}`,
   );
@@ -127,6 +130,11 @@ function ProfilePage() {
           Like if your player plays for <strong>10000</strong> and wins, you will get{" "}
           <strong>100</strong> as referral amount.
         </p>
+        {inviteCode ? (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Your Invite Code: <strong className="font-mono text-foreground">{inviteCode}</strong>
+          </p>
+        ) : null}
         <Button className="mt-4 w-full bg-[#25D366] text-white hover:bg-[#1ebe5d]" asChild>
           <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
             <Share2 className="mr-2 size-4" />

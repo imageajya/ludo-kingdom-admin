@@ -14,7 +14,7 @@ export const getReferralSummaryFn = createServerFn({ method: "GET" })
 
 export const claimReferralFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ referrerId: z.string().uuid() }).parse(d))
+  .inputValidator((d) => z.object({ referrerId: z.string().trim().min(4).max(64) }).parse(d))
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "no-store");
     return claimReferral(context.userId, data.referrerId);
