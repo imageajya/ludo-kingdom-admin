@@ -96,7 +96,7 @@ function WithdrawPage() {
         </Button>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Apply for a payout to your UPI ID or Bank Account. Minimum withdrawal: {minWithdraw} coins.
+        Instant UPI deposits · Bank &amp; UPI withdrawals. Minimum withdrawal: {minWithdraw} coins.
       </p>
 
       <form
