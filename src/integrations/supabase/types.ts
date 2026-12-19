@@ -45,6 +45,46 @@ export type Database = {
         }
         Relationships: []
       }
+      blacksms_otp_challenges: {
+        Row: {
+          attempts: number
+          code_digest: string
+          consumed_at: string | null
+          created_at: string
+          delivery: string
+          expires_at: string
+          id: string
+          ip_digest: string
+          owner_id: string
+          phone_digest: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          code_digest: string
+          consumed_at?: string | null
+          created_at?: string
+          delivery?: string
+          expires_at?: string
+          id: string
+          ip_digest: string
+          owner_id: string
+          phone_digest: string
+        }
+        Update: {
+          attempts?: number
+          code_digest?: string
+          consumed_at?: string | null
+          created_at?: string
+          delivery?: string
+          expires_at?: string
+          id?: string
+          ip_digest?: string
+          owner_id?: string
+          phone_digest?: string
+        }
+        Relationships: []
+      }
       challenge_room_codes: {
         Row: {
           challenge_id: string
@@ -403,6 +443,24 @@ export type Database = {
           _user: string
         }
         Returns: number
+      }
+      blacksms_finish_delivery: {
+        Args: { _id: string; _owner: string; _sent: boolean }
+        Returns: boolean
+      }
+      blacksms_reserve_otp: {
+        Args: {
+          _digest: string
+          _id: string
+          _ip: string
+          _owner: string
+          _phone: string
+        }
+        Returns: Json
+      }
+      blacksms_verify_otp: {
+        Args: { _digest: string; _id: string; _owner: string; _phone: string }
+        Returns: Json
       }
       cancel_open_challenge: {
         Args: { _challenge: string; _user: string }

@@ -34,3 +34,4 @@ use the editor.
 - The website matches two players for external Ludo matches; the Ludo board is decorative, never an on-site game.
 - All bet and coin changes run atomically in server-only PostgreSQL functions; authenticated server handlers supply the verified caller, so clients cannot set winners, debit wallets or grant roles directly.
 - Admin handlers verify the caller's protected `user_roles` role before privileged work; no hardcoded credentials or client-side access flags.
+- BlackSMS OTP helpers stay server-only; verification must never mint or impersonate a Cloud Auth session, and provider responses must not be logged because they may echo sensitive data.
