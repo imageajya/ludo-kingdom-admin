@@ -8,10 +8,10 @@ export const gameCategories = [
     games: [
       { name: "Classic Snake & Ladder" },
       { name: "Classic Snake & Ladder Ulta", note: "Loser gets the win" },
-      { name: "Re-Roll Snake & Ladder", note: "Popular · Goti open milegi" },
+      { name: "Re-Roll Snake & Ladder", note: "Popular · Tokens start unlocked" },
       {
         name: "Re-Roll Snake & Ladder Ulta",
-        note: "Popular · Goti open milegi · Loser gets the win",
+        note: "Popular · Tokens start unlocked · Loser gets the win",
       },
     ],
   },

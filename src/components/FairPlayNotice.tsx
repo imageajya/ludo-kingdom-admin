@@ -13,16 +13,17 @@ export function FairPlayNotice() {
         Admin review required; no automatic deduction.
       </p>
       <p className="mt-3">
-        Game mein koi dusre platform ka naam use kare toh admin ko proof bhejein aur us player ko
-        external game mein chat block karein. Admin proof verify karke winner decide karega.
+        If a player mentions another platform during a game, send evidence to the admin and block
+        that player in the external game chat. The admin will review the evidence and decide the
+        winner.
       </p>
       <p className="mt-3 font-semibold">
-        Make a screen recording of every game, from starting to end. 👉 Har game ka proof rakho,
-        baad mein kaam aayega 👈
+        Record every game from start to finish. Keep the recording as evidence in case you need it
+        later.
       </p>
       <p className="mt-3">
-        I won ke saath screenshot zaroori hai. Dono win bolein ya accepted match cancel ho, toh
-        admin verify karega.
+        A win screenshot is required when reporting “I won”. If both players claim a win or an
+        accepted match is cancelled, the admin will review it.
       </p>
       <p className="mt-3 font-bold">24×7 available · Fast service</p>
       {phone && (

@@ -2,36 +2,45 @@ import { supabase } from "@/integrations/supabase/client";
 
 /** BlackSMS delivers only to Indian mobile numbers, so login accepts 10 digits with an optional +91. */
 export function normalizePhone(input: string): string {
-  const phone = input.trim().replace(/[\s()-]/g, "").replace(/^\+91/, "");
-  if (!/^[6-9]\d{9}$/.test(phone)) throw new Error("Sahi 10-digit Indian mobile number dalein.");
+  const phone = input
+    .trim()
+    .replace(/[\s()-]/g, "")
+    .replace(/^\+91/, "");
+  if (!/^[6-9]\d{9}$/.test(phone)) throw new Error("Enter a valid 10-digit Indian mobile number.");
   return phone;
 }
 
 export function registrationName(input: string): string {
   const name = input.trim().replace(/\s+/g, " ");
-  if (name.length < 2 || name.length > 24) throw new Error("Naam 2 se 24 characters ka hona chahiye.");
+  if (name.length < 2 || name.length > 24)
+    throw new Error("Your name must be between 2 and 24 characters.");
   return name;
 }
 
 export function loginOtp(input: string): string {
   const code = input.trim();
-  if (!/^\d{6}$/.test(code)) throw new Error("SMS mein aaya 6 digits ka OTP dalein.");
+  if (!/^\d{6}$/.test(code)) throw new Error("Enter the 6-digit OTP from your SMS.");
   return code;
 }
 
 export function loginProblem(reason: string, retryAfter?: number): string {
-  if (reason === "not_registered") return "Yeh number registered nahi hai. Pehle Register karein.";
-  if (reason === "blocked") return "Yeh account band hai. Site owner se sampark karein.";
+  if (reason === "not_registered") return "This number is not registered. Register first.";
+  if (reason === "blocked") return "This account is blocked. Contact the site owner.";
   if (reason === "wait") {
-    const wait = retryAfter && retryAfter > 90 ? `${Math.ceil(retryAfter / 60)} minute` : `${retryAfter ?? 60} second`;
-    return `Naya OTP mangne se pehle ${wait} rukein.`;
+    const wait =
+      retryAfter && retryAfter > 90
+        ? `${Math.ceil(retryAfter / 60)} minutes`
+        : `${retryAfter ?? 60} seconds`;
+    return `Wait ${wait} before requesting a new OTP.`;
   }
-  if (reason === "invalid_code") return "OTP galat ya expire ho gaya hai. Sahi OTP dalein ya naya OTP mangayein.";
-  return "OTP service abhi kaam nahi kar rahi. Thodi der baad dobara try karein.";
+  if (reason === "invalid_code")
+    return "The OTP is incorrect or has expired. Enter the correct OTP or request a new one.";
+  return "The OTP service is currently unavailable. Please try again later.";
 }
 
 /** Exchanges the one-time token the backend issues after OTP verification for a signed-in session. */
 export async function finishPhoneLogin(tokenHash: string): Promise<void> {
   const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "email" });
-  if (error || !data.session || !data.user) throw new Error("Login poora nahi hua. Naya OTP mangakar dobara try karein.");
+  if (error || !data.session || !data.user)
+    throw new Error("Could not complete login. Request a new OTP and try again.");
 }
