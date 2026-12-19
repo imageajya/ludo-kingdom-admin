@@ -4,7 +4,7 @@ import { gameTypeSchema } from "./game-types";
 /** The owner's rule: a bet is never smaller than this, whatever the admin sets. */
 export const MIN_BET = 50;
 export const MAX_BET = 1_000_000;
-export const ROOM_CODE_PATTERN = /^[0-9]{6,10}$/;
+export const ROOM_CODE_PATTERN = /^[0-9]{8}$/;
 
 /** The smallest bet allowed right now: the admin's setting, never below 50. */
 export function minimumBet(adminMinimum: number | null | undefined): number {
@@ -29,7 +29,7 @@ export function canAfford(walletCoins: number, amount: number): boolean {
 export const roomCodeSchema = z
   .string()
   .trim()
-  .regex(ROOM_CODE_PATTERN, "Enter the room code from your Ludo app (6 to 10 digits)");
+  .regex(ROOM_CODE_PATTERN, "Enter an 8-digit room code from your Ludo app");
 
 export const betInputSchema = z.object({
   gameType: gameTypeSchema,
