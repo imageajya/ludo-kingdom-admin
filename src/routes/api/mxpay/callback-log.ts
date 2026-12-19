@@ -17,3 +17,4 @@ export const Route = createFileRoute("/api/mxpay/callback-log")({
     },
   },
 });
+

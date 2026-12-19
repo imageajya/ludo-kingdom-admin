@@ -106,3 +106,4 @@ function AdminKycPage() {
     </div>
   );
 }
+
