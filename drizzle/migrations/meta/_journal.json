@@ -64,6 +64,20 @@
       "when": 1797673817836,
       "tag": "0008_restrict_selected_read_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797685743657,
+      "tag": "0009_admin_cancelled_challenge_cleanup",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797685839763,
+      "tag": "0010_scoped_admin_cleanup_verification",
+      "breakpoints": true
     }
   ]
 }

@@ -10,9 +10,17 @@ import {
   setBlocked,
   settleBet,
   updateSettings,
+  cleanupCancelledChallenges,
 } from "./admin.server";
 
 const userId = z.string().uuid();
+
+export const cleanupCancelledChallengesFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    return cleanupCancelledChallenges(context.userId);
+  });
 
 export const adjustCoinsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

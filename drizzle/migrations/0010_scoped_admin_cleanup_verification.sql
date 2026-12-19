@@ -1,0 +1,4 @@
+CREATE OR REPLACE FUNCTION public.cleanup_cancelled_challenge_batch(_by uuid, _ids uuid[]) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ DECLARE removed integer; BEGIN IF NOT public.has_role(_by, 'admin'::public.app_role) THEN RAISE EXCEPTION 'Only admins can do this'; END IF; DELETE FROM public.challenges WHERE status = 'cancelled' AND (_ids IS NULL OR id = ANY(_ids)); GET DIAGNOSTICS removed = ROW_COUNT; RETURN removed; END; $$;
+REVOKE ALL ON FUNCTION public.cleanup_cancelled_challenge_batch(uuid,uuid[]) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.cleanup_cancelled_challenge_batch(uuid,uuid[]) TO service_role;
+CREATE OR REPLACE FUNCTION public.cleanup_cancelled_challenges(_by uuid) RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$ SELECT public.cleanup_cancelled_challenge_batch(_by,NULL::uuid[]); $$;

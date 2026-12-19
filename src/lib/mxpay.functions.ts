@@ -6,7 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { assertAdmin } from "./admin.server";
 import { mxPaySettingsSummary, saveMxPaySettings } from "./mxpay-config.server";
-import { createMxPayOrder, getOrderStatusForUser, listUserDepositOrders } from "./mxpay.server";
+import { createMxPayOrder, getOrderStatusForUser, listUserDepositOrders, listAdminDepositOrders, cleanupFailedDepositOrders } from "./mxpay.server";
 
 const createOrderSchema = z.object({
   amount: z.number().finite().positive().min(10, "Minimum purchase is ₹10").max(50000, "Maximum purchase is ₹50,000"),
@@ -22,6 +22,22 @@ const createOrderSchema = z.object({
 const orderStatusSchema = z.object({
   orderId: z.string().min(1),
 });
+
+export const getAdminDepositOrdersFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+    return listAdminDepositOrders();
+  });
+
+export const cleanupFailedOrdersFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+    return cleanupFailedDepositOrders();
+  });
 
 export const getMxPaySettingsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

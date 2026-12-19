@@ -22,3 +22,5 @@
 - [ ] MXPay coin purchase at ₹1 = 1 coin for existing 1v1 bets — paid-coin use confirmed; waiting for written legal eligibility review or applicable approval. Minimum purchase amount and secure API key are not yet supplied. Provider status-check documentation confirmed; no payment flow enabled or real payment attempted.
 
 - [x] Fix only the four selected broad-read security findings for profiles, settings, legacy games and seats; scoped access tests pass, player/admin screens checked with temporary fixtures, and selected findings resolved by the security re-scan.
+
+- [x] Admin bulk cleanup of failed payment orders and cancelled challenges, preserving active records and wallet history; rule tests and temporary-admin confirmation screens checked

@@ -2,7 +2,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { failFrom } from "./bets.server";
 import { resolveMxPayApiKey } from "./mxpay-config.server";
 
-export type MxPayTxnStatus = "PENDING" | "TXN_SUCCESS" | "FAILED" | "EXPIRED";
+export type MxPayTxnStatus = "PENDING" | "TXN_SUCCESS" | "FAILED" | "EXPIRED" | "CANCELLED";
 
 export interface MxPayOrderResponse {
   order_id: string;
@@ -133,12 +133,70 @@ async function savePaymentLink(order: DepositOrderRecord): Promise<void> {
 
 async function writeDepositOrders(rows: DepositOrderRecord[]): Promise<void> {
   await ensureBucket();
-  await supabaseAdmin.storage
+  const { error } = await supabaseAdmin.storage
     .from(BUCKET)
     .upload(DEPOSIT_ORDERS_PATH, new Blob([JSON.stringify(rows)], { type: "application/json" }), {
       upsert: true,
       contentType: "application/json",
     });
+  if (error) throw new Error("Could not save payment history. Please try again.");
+}
+
+export async function listAdminDepositOrders(): Promise<DepositOrderRecord[]> {
+  return readDepositOrders();
+}
+
+function isCleanupOrder(order: DepositOrderRecord): boolean {
+  return ["FAILED", "EXPIRED", "CANCELLED"].includes(order.status);
+}
+
+// Process saved records in bounded pages, including orders outside the recent history.
+export async function cleanupFailedDepositOrders(): Promise<{ removed: number }> {
+  let removed = 0;
+  let offset = 0;
+  const initialHistory = await readDepositOrders();
+  const historyIds = new Set(initialHistory.map((order) => order.orderId));
+  const removedHistoryIds = new Set<string>();
+  const storage = supabaseAdmin.storage.from(BUCKET);
+  for (;;) {
+    const { data, error } = await storage.list("order-records", {
+      limit: 100, offset, sortBy: { column: "name", order: "asc" },
+    });
+    if (error) throw new Error("Could not check payment records. Please try again.");
+    if (!data?.length) break;
+    let deletedOnPage = 0;
+    for (const file of data) {
+      const path = `order-records/${file.name}`;
+      const order = await readSavedOrder(path);
+      if (!order || !isCleanupOrder(order)) continue;
+      const linkPath = paymentLinkPath(order.userId, order.requestedAmount ?? order.amount);
+      const link = await readSavedOrder(linkPath);
+      const paths = [path];
+      if (link?.orderId === order.orderId && isCleanupOrder(link)) paths.push(linkPath);
+      const result = await storage.remove(paths);
+      if (result.error) throw new Error("Could not remove payment records. Please try again.");
+      pendingOrders.delete(order.orderId);
+      removed++;
+      if (historyIds.has(order.orderId)) removedHistoryIds.add(order.orderId);
+      deletedOnPage++;
+    }
+    offset += data.length - deletedOnPage;
+  }
+  const history = await readDepositOrders();
+  // Also clear legacy records that predate per-order storage.
+  const legacy = history.filter(isCleanupOrder);
+  for (const order of legacy) {
+    const linkPath = paymentLinkPath(order.userId, order.requestedAmount ?? order.amount);
+    const link = await readSavedOrder(linkPath);
+    if (link?.orderId === order.orderId && isCleanupOrder(link)) {
+      const result = await storage.remove([linkPath]);
+      if (result.error) throw new Error("Could not remove payment records. Please try again.");
+    }
+    pendingOrders.delete(order.orderId);
+    if (!removedHistoryIds.has(order.orderId)) removed++;
+  }
+  await writeDepositOrders(history.filter((order) => !isCleanupOrder(order)));
+  return { removed };
 }
 
 export async function listUserDepositOrders(userId: string): Promise<DepositOrderRecord[]> {

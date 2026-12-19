@@ -511,6 +511,11 @@ export type Database = {
           opponent_name: string
         }[]
       }
+      cleanup_cancelled_challenge_batch: {
+        Args: { _by: string; _ids: string[] }
+        Returns: number
+      }
+      cleanup_cancelled_challenges: { Args: { _by: string }; Returns: number }
       create_challenge: {
         Args: { _amount: number; _room_code: string; _user: string }
         Returns: string

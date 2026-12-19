@@ -25,6 +25,12 @@ export async function adjustCoins(adminId: string, userId: string, amount: numbe
   return { ok: true };
 }
 
+export async function cleanupCancelledChallenges(adminId: string) {
+  const { data, error } = await supabaseAdmin.rpc("cleanup_cancelled_challenges", { _by: adminId });
+  if (error) failFrom(error);
+  return { removed: data ?? 0 };
+}
+
 export async function setBlocked(userId: string, blocked: boolean) {
   const { error } = await supabaseAdmin
     .from("profiles")

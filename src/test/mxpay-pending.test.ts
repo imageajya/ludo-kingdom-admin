@@ -1,17 +1,17 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ download: vi.fn(), upload: vi.fn(), key: vi.fn() }));
+const mocks = vi.hoisted(() => ({ download: vi.fn(), upload: vi.fn(), list: vi.fn(), remove: vi.fn(), key: vi.fn() }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     storage: {
       getBucket: async () => ({ data: {} }),
-      from: () => ({ download: mocks.download, upload: mocks.upload }),
+      from: () => ({ download: mocks.download, upload: mocks.upload, list: mocks.list, remove: mocks.remove }),
     },
   },
 }));
 vi.mock("@/lib/bets.server", () => ({ failFrom: vi.fn() }));
 vi.mock("@/lib/mxpay-config.server", () => ({ resolveMxPayApiKey: mocks.key }));
-import { createMxPayOrder, handleMxPayCallback, type DepositOrderRecord } from "@/lib/mxpay.server";
+import { createMxPayOrder, handleMxPayCallback, cleanupFailedDepositOrders, type DepositOrderRecord } from "@/lib/mxpay.server";
 
 const original: DepositOrderRecord = {
   orderId: "existing-order",
@@ -45,6 +45,14 @@ beforeEach(() => {
     return { error: null };
   });
   mocks.key.mockResolvedValue("synthetic-test-key");
+  mocks.list.mockImplementation(async (_folder: string, opts: { offset: number; limit: number }) => ({
+    error: null,
+    data: [...files.keys()].filter((p) => p.startsWith("order-records/")).sort().slice(opts.offset, opts.offset + opts.limit).map((p) => ({ name: p.slice("order-records/".length) })),
+  }));
+  mocks.remove.mockImplementation(async (paths: string[]) => {
+    paths.forEach((path) => files.delete(path));
+    return { error: null };
+  });
   request = vi.fn().mockResolvedValue({
     ok: true,
     json: async () => ({
@@ -63,6 +71,39 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("same-player pending MXPay link reuse", () => {
+  it("clears only failed, expired and cancelled orders, preserving pending/successful links", async () => {
+    const orders = ["FAILED", "EXPIRED", "CANCELLED", "PENDING", "TXN_SUCCESS"].map((status, i) => ({ ...original, orderId: `cleanup-${i}`, amount: i + 10, status }));
+    files.set("deposit-orders.json", orders);
+    for (const order of orders) {
+      files.set(`order-records/${order.orderId}.json`, order);
+      files.set(`pending-links/player-a/${order.amount}.json`, order);
+    }
+    expect(await cleanupFailedDepositOrders()).toEqual({ removed: 3 });
+    expect(files.get("deposit-orders.json")).toEqual(orders.slice(3));
+    for (let i = 0; i < 3; i++) expect(files.has(`order-records/cleanup-${i}.json`)).toBe(false);
+    expect(files.has("pending-links/player-a/13.json")).toBe(true);
+    expect(files.has("pending-links/player-a/14.json")).toBe(true);
+    expect(request).not.toHaveBeenCalled();
+  });
+  it("preserves a newer pending link for the same amount", async () => {
+    files.set("deposit-orders.json", [{ ...original, status: "FAILED" }]);
+    files.set("order-records/existing-order.json", { ...original, status: "FAILED" });
+    files.set("pending-links/player-a/100.json", { ...original, orderId: "new-pending" });
+    await cleanupFailedDepositOrders();
+    expect(files.get("pending-links/player-a/100.json")).toMatchObject({ orderId: "new-pending", status: "PENDING" });
+  });
+  it("checks older saved records beyond recent history and multiple pages", async () => {
+    files.set("deposit-orders.json", []);
+    for (let i = 0; i < 105; i++) files.set(`order-records/old-${i}.json`, { ...original, orderId: `old-${i}`, status: "FAILED" });
+    expect(await cleanupFailedDepositOrders()).toEqual({ removed: 105 });
+    expect([...files.keys()].filter((key) => key.startsWith("order-records/"))).toEqual([]);
+  });
+  it("reports storage deletion errors instead of reporting success", async () => {
+    files.set("order-records/existing-order.json", { ...original, status: "FAILED" });
+    mocks.remove.mockResolvedValue({ error: { message: "Unavailable" } });
+    await expect(cleanupFailedDepositOrders()).rejects.toThrow("Could not remove payment records");
+    expect(files.has("order-records/existing-order.json")).toBe(true);
+  });
   it("returns the existing URL and ID without contacting the gateway", async () => {
     const result = await createMxPayOrder({ userId: "player-a", amount: 100 });
     expect(result.order_id).toBe(original.orderId);

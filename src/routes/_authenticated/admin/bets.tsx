@@ -8,7 +8,7 @@ import { BetStatus, Coins, type BetStatusValue } from "@/components/BetStatus";
 import { Pagination } from "@/components/Pagination";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { adminBetsQuery } from "@/lib/queries";
-import { settleBetFn } from "@/lib/admin.functions";
+import { settleBetFn, cleanupCancelledChallengesFn } from "@/lib/admin.functions";
 import { formatDateTime } from "@/lib/format";
 import { MatchProof } from "@/components/MatchProof";
 
@@ -46,6 +46,15 @@ function Bets() {
   const { data } = useSuspenseQuery(adminBetsQuery(statusValue(search.status), page));
   const qc = useQueryClient();
   const settle = useServerFn(settleBetFn);
+  const cleanup = useServerFn(cleanupCancelledChallengesFn);
+  const cleanupMutation = useMutation({
+    mutationFn: cleanup,
+    onSuccess: ({ removed }) => {
+      toast.success(`${removed} cancelled challenges removed`);
+      void qc.invalidateQueries();
+    },
+    onError: (e) => toast.error(e.message),
+  });
   const mutation = useMutation({
     mutationFn: settle,
     onSuccess: () => {
@@ -70,6 +79,12 @@ function Bets() {
             </option>
           ))}
         </select>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button variant="destructive" disabled={cleanupMutation.isPending || mutation.isPending} onClick={() => {
+          if (window.confirm("Permanently delete all cancelled challenges? Active matches, disputes, completed matches and wallet history will be preserved. This cannot be undone.")) cleanupMutation.mutate({});
+        }}>{cleanupMutation.isPending ? "Cleaning..." : "Clean cancelled challenges"}</Button>
+        <p className="text-xs text-muted-foreground">Only cancelled challenges are deleted. Wallet balances and coin history stay unchanged.</p>
       </div>
       <div className="mt-5 grid gap-4">
         {data.rows.length === 0 ? (

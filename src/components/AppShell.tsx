@@ -77,6 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   { to: "/admin/players", label: "Users" },
                   { to: "/admin/kyc", label: "KYC" },
                   { to: "/admin/bets", label: "Bets & disputes" },
+                  { to: "/admin/orders", label: "Payment orders" },
                   { to: "/admin/withdrawals", label: "Withdrawals" },
                   { to: "/admin/transactions", label: "Coin history" },
                   { to: "/admin/settings", label: "Settings" },
