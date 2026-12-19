@@ -245,7 +245,7 @@ function Bet() {
             <h2 className="text-2xl">
               {bet.winner_id === me.id
                 ? "You won! 🎉"
-                : `${bet.winner_id === bet.creator_id ? bet.creator?.display_name : bet.opponent?.display_name} won`}
+                : `${isPlayer ? "You lost · " : ""}${bet.winner_id === bet.creator_id ? bet.creator?.display_name : bet.opponent?.display_name} won`}
             </h2>
             <p className="mt-2 text-sm">
               Winner received {bet.amount * 2 - bet.commission} coins · Commission {bet.commission}{" "}
