@@ -1,7 +1,9 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const CONFIG_PATH = resolve(process.cwd(), ".mxpay-config.json");
+const BUCKET = "mxpay-config";
+const OBJECT_PATH = "config.json";
+
+let cachedCiphertext: string | null = null;
 
 function getEncryptionSecret(): string {
   return (
@@ -44,18 +46,28 @@ async function decryptApiKey(value: string): Promise<string> {
   return new TextDecoder().decode(plain);
 }
 
-function readStoredCiphertext(): string | null {
-  if (!existsSync(CONFIG_PATH)) return null;
+async function ensureBucket(): Promise<void> {
+  const { data } = await supabaseAdmin.storage.getBucket(BUCKET);
+  if (!data) {
+    await supabaseAdmin.storage.createBucket(BUCKET, { public: false });
+  }
+}
+
+async function readStoredCiphertext(): Promise<string | null> {
+  if (cachedCiphertext) return cachedCiphertext;
   try {
-    const raw = JSON.parse(readFileSync(CONFIG_PATH, "utf8")) as { apiKeyCiphertext?: string };
-    return raw.apiKeyCiphertext || null;
+    const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(OBJECT_PATH);
+    if (error || !data) return null;
+    const raw = JSON.parse(await data.text()) as { apiKeyCiphertext?: string };
+    cachedCiphertext = raw.apiKeyCiphertext || null;
+    return cachedCiphertext;
   } catch {
     return null;
   }
 }
 
-export function mxPaySettingsSummary(): { keyConfigured: boolean } {
-  const hasStored = Boolean(readStoredCiphertext());
+export async function mxPaySettingsSummary(): Promise<{ keyConfigured: boolean }> {
+  const hasStored = Boolean(await readStoredCiphertext());
   const hasEnv = Boolean(process.env["PAYHUB_KEY"]?.trim());
   return { keyConfigured: hasStored || hasEnv };
 }
@@ -64,16 +76,26 @@ export async function saveMxPaySettings(apiKey: string): Promise<{ ok: boolean }
   const trimmed = apiKey.trim();
   if (!trimmed) throw new Error("API key is required.");
   const apiKeyCiphertext = await encryptApiKey(trimmed);
-  writeFileSync(
-    CONFIG_PATH,
-    JSON.stringify({ apiKeyCiphertext, updatedAt: new Date().toISOString() }, null, 2),
-    "utf8",
-  );
+
+  await ensureBucket();
+  const payload = JSON.stringify({ apiKeyCiphertext, updatedAt: new Date().toISOString() });
+  const { error } = await supabaseAdmin.storage
+    .from(BUCKET)
+    .upload(OBJECT_PATH, new Blob([payload], { type: "application/json" }), {
+      upsert: true,
+      contentType: "application/json",
+    });
+
+  if (error) {
+    throw new Error(`Could not save MxPay key: ${error.message}`);
+  }
+
+  cachedCiphertext = apiKeyCiphertext;
   return { ok: true };
 }
 
 export async function resolveMxPayApiKey(): Promise<string> {
-  const stored = readStoredCiphertext();
+  const stored = await readStoredCiphertext();
   if (stored) {
     return decryptApiKey(stored);
   }
@@ -81,4 +103,3 @@ export async function resolveMxPayApiKey(): Promise<string> {
   if (envKey) return envKey;
   throw new Error("Payment gateway is not configured. Add the MxPay API key in admin settings.");
 }
-
