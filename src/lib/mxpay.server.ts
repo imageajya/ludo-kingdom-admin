@@ -17,7 +17,8 @@ export interface MxPayOrderResponse {
 }
 
 export interface MxPayCallbackPayload {
-  status: boolean;
+  // Nested format
+  status?: boolean | MxPayTxnStatus;
   data?: {
     order_id: string;
     provider?: string;
@@ -30,6 +31,12 @@ export interface MxPayCallbackPayload {
     payment_url?: string;
     remark1?: string;
   };
+  // Flat webhook format
+  event?: string;
+  order_id?: string;
+  amount?: number;
+  utr?: string;
+  remark1?: string;
 }
 
 interface PendingOrderRecord {
@@ -140,20 +147,27 @@ export async function getOrderStatusForUser(
 }
 
 export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promise<{ ok: boolean }> {
-  const data = payload?.data;
-  if (!payload?.status || !data?.order_id || !data?.txn_status) {
+  const orderId = payload?.data?.order_id ?? payload?.order_id;
+  const txnStatus =
+    payload?.data?.txn_status ??
+    (typeof payload?.status === "string" ? payload.status : undefined);
+  const amount = payload?.data?.amount ?? payload?.amount;
+  const utr = payload?.data?.utr ?? payload?.utr;
+  const remark1 = payload?.data?.remark1 ?? payload?.remark1;
+
+  if (!orderId || !txnStatus) {
     return { ok: false };
   }
 
-  const existing = pendingOrders.get(data.order_id);
-  const userId = existing?.userId ?? data.remark1;
+  const existing = pendingOrders.get(orderId);
+  const userId = existing?.userId ?? remark1;
 
   if (existing) {
-    existing.status = data.txn_status;
-    if (data.utr) existing.utr = data.utr;
+    existing.status = txnStatus;
+    if (utr) existing.utr = utr;
   }
 
-  if (data.txn_status !== "TXN_SUCCESS" || !userId) {
+  if (txnStatus !== "TXN_SUCCESS" || !userId) {
     return { ok: true };
   }
 
@@ -162,21 +176,21 @@ export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promis
     .from("coin_transactions")
     .select("id")
     .eq("user_id", userId)
-    .ilike("note", `%${data.order_id}%`)
+    .ilike("note", `%${orderId}%`)
     .limit(1);
 
   if (existingTx && existingTx.length > 0) {
     return { ok: true };
   }
 
-  const coinsToCredit = Math.floor(Number(data.amount));
+  const coinsToCredit = Math.floor(Number(amount));
   if (!Number.isFinite(coinsToCredit) || coinsToCredit <= 0) {
     return { ok: false };
   }
 
-  const note = data.utr
-    ? `Coin purchase via UPI (${data.order_id}, UTR: ${data.utr})`
-    : `Coin purchase via UPI (${data.order_id})`;
+  const note = utr
+    ? `Coin purchase via UPI (${orderId}, UTR: ${utr})`
+    : `Coin purchase via UPI (${orderId})`;
 
   const { error } = await supabaseAdmin.rpc("apply_coin_change", {
     _user: userId,
