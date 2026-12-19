@@ -97,7 +97,7 @@ function Players() {
               <div>
                 <p className="font-bold">
                   {p.display_name}{" "}
-                  {data.adminIds.includes(p.id) ? (
+                  {data.adminIds.includes(p.id) && allPerms?.[p.id] ? (
                     <span className="ml-2 text-xs text-primary">Admin</span>
                   ) : null}
                   {p.is_blocked ? (
@@ -155,7 +155,7 @@ function Players() {
                   {data.adminIds.includes(p.id) ? "Remove admin" : "Make admin"}
                 </Button>
               </div>
-              {data.adminIds.includes(p.id) ? (
+              {data.adminIds.includes(p.id) && allPerms?.[p.id] ? (
                 <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-3 text-xs">
                   <span className="font-bold text-muted-foreground">Permissions:</span>
                   {ADMIN_PERMISSIONS.map((perm) => {
