@@ -74,14 +74,60 @@ async function ensureBucket(): Promise<void> {
 }
 
 async function readDepositOrders(): Promise<DepositOrderRecord[]> {
-  try {
-    const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(DEPOSIT_ORDERS_PATH);
-    if (error || !data) return [];
-    const parsed = JSON.parse(await data.text());
-    return Array.isArray(parsed) ? (parsed as DepositOrderRecord[]) : [];
-  } catch {
+  const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(DEPOSIT_ORDERS_PATH);
+  if (error && (String(error.statusCode) === "404" || error.message === "Object not found"))
     return [];
-  }
+  if (error || !data) throw new Error("Could not check existing payments. Please try again.");
+  const parsed: unknown = JSON.parse(await data.text());
+  if (!Array.isArray(parsed))
+    throw new Error("Could not check existing payments. Please try again.");
+  return parsed as DepositOrderRecord[];
+}
+
+// One bounded lookup per player and amount survives worker restarts and the
+// limited history file. Never use an in-memory cache to decide link reuse.
+function paymentLinkPath(userId: string, amount: number): string {
+  return `pending-links/${encodeURIComponent(userId)}/${amount}.json`;
+}
+
+async function readPaymentLink(userId: string, amount: number): Promise<DepositOrderRecord | null> {
+  return readSavedOrder(paymentLinkPath(userId, amount));
+}
+
+async function readSavedOrder(path: string): Promise<DepositOrderRecord | null> {
+  const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(path);
+  if (error && (String(error.statusCode) === "404" || error.message === "Object not found"))
+    return null;
+  if (error || !data) throw new Error("Could not check existing payments. Please try again.");
+  return JSON.parse(await data.text()) as DepositOrderRecord;
+}
+
+function orderRecordPath(orderId: string): string {
+  return `order-records/${encodeURIComponent(orderId)}.json`;
+}
+
+async function saveOrderRecord(order: DepositOrderRecord): Promise<void> {
+  const { error } = await supabaseAdmin.storage
+    .from(BUCKET)
+    .upload(
+      orderRecordPath(order.orderId),
+      new Blob([JSON.stringify(order)], { type: "application/json" }),
+      { upsert: true, contentType: "application/json" },
+    );
+  if (error) throw new Error("Could not save the payment link. Please try again later.");
+}
+
+async function savePaymentLink(order: DepositOrderRecord): Promise<void> {
+  await ensureBucket();
+  const { error } = await supabaseAdmin.storage
+    .from(BUCKET)
+    .upload(
+      paymentLinkPath(order.userId, order.amount),
+      new Blob([JSON.stringify(order)], { type: "application/json" }),
+      { upsert: true, contentType: "application/json" },
+    );
+  if (error) throw new Error("Could not save the payment link. Please try again later.");
+  await saveOrderRecord(order);
 }
 
 async function writeDepositOrders(rows: DepositOrderRecord[]): Promise<void> {
@@ -120,7 +166,8 @@ export async function createMxPayOrder(input: {
     throw new Error("Amount must be greater than 0.");
   }
 
-  const existingOrders = await readDepositOrders();
+  const savedLink = await readPaymentLink(input.userId, input.amount);
+  const existingOrders = savedLink ? [savedLink] : await readDepositOrders();
   const reusable = existingOrders.find(
     (o) =>
       o.userId === input.userId &&
@@ -129,6 +176,7 @@ export async function createMxPayOrder(input: {
       Boolean(o.paymentUrl),
   );
   if (reusable && reusable.paymentUrl) {
+    if (!savedLink) await savePaymentLink(reusable);
     return {
       order_id: reusable.orderId,
       provider: "UPI",
@@ -172,7 +220,11 @@ export async function createMxPayOrder(input: {
     throw new Error(`Payment gateway error (${response.status}).`);
   }
 
-  const json = (await response.json()) as { status?: boolean; data?: MxPayOrderResponse; message?: string };
+  const json = (await response.json()) as {
+    status?: boolean;
+    data?: MxPayOrderResponse;
+    message?: string;
+  };
   if (!json.status || !json.data?.order_id || !json.data?.payment_url) {
     throw new Error(json.message || "Could not create payment order.");
   }
@@ -186,7 +238,7 @@ export async function createMxPayOrder(input: {
 
   const now = new Date().toISOString();
   const orders = await readDepositOrders();
-  orders.unshift({
+  const storedOrder: DepositOrderRecord = {
     orderId: json.data.order_id,
     userId: input.userId,
     amount: json.data.amount,
@@ -195,7 +247,9 @@ export async function createMxPayOrder(input: {
     expiresAt: json.data.expires_at,
     createdAt: now,
     updatedAt: now,
-  });
+  };
+  await savePaymentLink(storedOrder);
+  orders.unshift(storedOrder);
   await writeDepositOrders(orders.slice(0, 200)).catch(() => {});
 
   return json.data;
@@ -205,6 +259,9 @@ export async function getOrderStatusForUser(
   orderId: string,
   userId: string,
 ): Promise<{ status: MxPayTxnStatus; utr?: string | undefined }> {
+  const saved = await readSavedOrder(orderRecordPath(orderId));
+  if (saved && saved.userId !== userId) throw new Error("Payment order not found.");
+  if (saved && saved.status !== "PENDING") return { status: saved.status, utr: saved.utr };
   const record = pendingOrders.get(orderId);
   if (record && record.userId === userId && record.status !== "PENDING") {
     return { status: record.status, utr: record.utr };
@@ -233,8 +290,7 @@ export async function getOrderStatusForUser(
 export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promise<{ ok: boolean }> {
   const orderId = payload?.data?.order_id ?? payload?.order_id;
   const txnStatus =
-    payload?.data?.txn_status ??
-    (typeof payload?.status === "string" ? payload.status : undefined);
+    payload?.data?.txn_status ?? (typeof payload?.status === "string" ? payload.status : undefined);
   const amount = payload?.data?.amount ?? payload?.amount;
   const utr = payload?.data?.utr ?? payload?.utr;
   const remark1 = payload?.data?.remark1 ?? payload?.remark1;
@@ -244,7 +300,6 @@ export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promis
   }
 
   const existing = pendingOrders.get(orderId);
-  const userId = existing?.userId ?? remark1;
 
   if (existing) {
     existing.status = txnStatus;
@@ -252,11 +307,16 @@ export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promis
   }
 
   const orders = await readDepositOrders();
-  const storedOrder = orders.find((o) => o.orderId === orderId);
+  const storedOrder =
+    orders.find((o) => o.orderId === orderId) ?? (await readSavedOrder(orderRecordPath(orderId)));
+  const userId = storedOrder?.userId ?? existing?.userId ?? remark1;
   if (storedOrder) {
     storedOrder.status = txnStatus;
     if (utr) storedOrder.utr = utr;
     storedOrder.updatedAt = new Date().toISOString();
+    const savedLink = await readPaymentLink(storedOrder.userId, storedOrder.amount);
+    if (!savedLink || savedLink.orderId === orderId) await savePaymentLink(storedOrder);
+    else await saveOrderRecord(storedOrder);
     await writeDepositOrders(orders).catch(() => {});
   }
 
@@ -297,4 +357,3 @@ export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promis
   if (error) failFrom(error);
   return { ok: true };
 }
-

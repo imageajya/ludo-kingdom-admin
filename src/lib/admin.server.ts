@@ -22,9 +22,6 @@ export async function adjustCoins(adminId: string, userId: string, amount: numbe
     _note: note,
   });
   if (error) failFrom(error);
-  if (winnerId) {
-    await creditReferralBonusOnWin({ adminId, betId, winnerId }).catch(() => {});
-  }
   return { ok: true };
 }
 
@@ -34,9 +31,6 @@ export async function setBlocked(userId: string, blocked: boolean) {
     .update({ is_blocked: blocked })
     .eq("id", userId);
   if (error) failFrom(error);
-  if (winnerId) {
-    await creditReferralBonusOnWin({ adminId, betId, winnerId }).catch(() => {});
-  }
   return { ok: true };
 }
 
@@ -51,9 +45,6 @@ export async function setAdminRole(adminId: string, userId: string, makeAdmin: b
         )
     : await supabaseAdmin.from("user_roles").delete().eq("user_id", userId).eq("role", "admin");
   if (error) failFrom(error);
-  if (winnerId) {
-    await creditReferralBonusOnWin({ adminId, betId, winnerId }).catch(() => {});
-  }
   return { ok: true };
 }
 
@@ -92,8 +83,5 @@ export async function updateSettings(input: SettingsInput) {
     })
     .eq("id", true);
   if (error) failFrom(error);
-  if (winnerId) {
-    await creditReferralBonusOnWin({ adminId, betId, winnerId }).catch(() => {});
-  }
   return { ok: true };
 }
