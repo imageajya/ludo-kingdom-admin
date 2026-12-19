@@ -16,6 +16,7 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedLeaderboardRouteImport } from './routes/_authenticated/leaderboard'
 import { Route as AuthenticatedLobbyRouteImport } from './routes/_authenticated/lobby'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
+import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminBetsRouteImport } from './routes/_authenticated/admin/bets'
 import { Route as AuthenticatedAdminPlayersRouteImport } from './routes/_authenticated/admin/players'
@@ -58,6 +59,11 @@ const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin_/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/lobby': typeof AuthenticatedLobbyRoute
   '/wallet': typeof AuthenticatedWalletRoute
+  '/admin/login': typeof AdminLoginRoute
   '/admin/bets': typeof AuthenticatedAdminBetsRoute
   '/admin/players': typeof AuthenticatedAdminPlayersRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/lobby': typeof AuthenticatedLobbyRoute
   '/wallet': typeof AuthenticatedWalletRoute
+  '/admin/login': typeof AdminLoginRoute
   '/admin/bets': typeof AuthenticatedAdminBetsRoute
   '/admin/players': typeof AuthenticatedAdminPlayersRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/_authenticated/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/_authenticated/lobby': typeof AuthenticatedLobbyRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
+  '/admin_/login': typeof AdminLoginRoute
   '/_authenticated/admin/bets': typeof AuthenticatedAdminBetsRoute
   '/_authenticated/admin/players': typeof AuthenticatedAdminPlayersRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/lobby'
     | '/wallet'
+    | '/admin/login'
     | '/admin/bets'
     | '/admin/players'
     | '/admin/settings'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/lobby'
     | '/wallet'
+    | '/admin/login'
     | '/admin/bets'
     | '/admin/players'
     | '/admin/settings'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/_authenticated/leaderboard'
     | '/_authenticated/lobby'
     | '/_authenticated/wallet'
+    | '/admin_/login'
     | '/_authenticated/admin/bets'
     | '/_authenticated/admin/players'
     | '/_authenticated/admin/settings'
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  AdminLoginRoute: typeof AdminLoginRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -236,6 +249,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/wallet'
       preLoaderRoute: typeof AuthenticatedWalletRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/admin_/login': {
+      id: '/admin_/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
@@ -327,6 +347,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  AdminLoginRoute: AdminLoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
