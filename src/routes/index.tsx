@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -14,6 +15,7 @@ import { Logo } from "@/components/Logo";
 import { RecentChallenges } from "@/components/RecentChallenges";
 import { FairPlayNotice } from "@/components/FairPlayNotice";
 import { recentChallengesQuery, publicContactQuery } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import {
   DropdownMenu,
@@ -49,6 +51,13 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const [isSignedIn, setIsSignedIn] = useState(false);
+
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data: sessionData }) => {
+      setIsSignedIn(Boolean(sessionData.session));
+    });
+  }, []);
   return (
     <div className="min-h-screen pb-24">
       <header className="bg-primary text-primary-foreground">
@@ -68,14 +77,17 @@ function Home() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link to="/auth">Player login</Link>
-              </DropdownMenuItem>
+              {isSignedIn ? (
+                <DropdownMenuItem asChild>
+                  <Link to="/profile">Your profile</Link>
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem asChild>
+                  <Link to="/auth">Player login</Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem asChild>
                 <Link to="/lobby">Challenges</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/admin/login">Admin login</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link to="/leaderboard">Rankings</Link>
