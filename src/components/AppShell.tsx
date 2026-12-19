@@ -40,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     enabled: !me.isAdmin && !isAdminRoute,
   });
 
-  if (!me.isAdmin && !isAdminRoute && !kycLoading && !kyc && pathname !== "/kyc") {
+  if (!me.isAdmin && !isAdminRoute && !kycLoading && kyc?.status !== "APPROVED" && pathname !== "/kyc") {
     return <Navigate to="/kyc" replace />;
   }
 
@@ -66,6 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 [
                   { to: "/admin", label: "Overview" },
                   { to: "/admin/players", label: "Users" },
+                  { to: "/admin/kyc", label: "KYC" },
                   { to: "/admin/bets", label: "Bets & disputes" },
                   { to: "/admin/withdrawals", label: "Withdrawals" },
                   { to: "/admin/transactions", label: "Coin history" },

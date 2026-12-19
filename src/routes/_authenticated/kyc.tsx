@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Clock, Loader2, ShieldCheck, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,7 @@ function KycPage() {
     return <p className="p-6 text-sm text-muted-foreground">Checking KYC status...</p>;
   }
 
-  if (existingKyc) {
+  if (existingKyc && existingKyc.status === "APPROVED") {
     return (
       <div className="mx-auto max-w-lg rounded-3xl border-2 border-border bg-card p-6">
         <div className="flex items-center gap-2 text-ludo-green">
@@ -69,6 +69,29 @@ function KycPage() {
     );
   }
 
+  if (existingKyc && existingKyc.status === "PENDING") {
+    return (
+      <div className="mx-auto max-w-lg rounded-3xl border-2 border-border bg-card p-6">
+        <div className="flex items-center gap-2 text-amber-600">
+          <Clock className="size-6 animate-pulse" />
+          <h1 className="text-2xl font-semibold">KYC Under Review</h1>
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Your KYC details have been submitted and are waiting for admin approval. You will be able
+          to access all pages and place bets once approved.
+        </p>
+        <div className="mt-4 space-y-1 rounded-xl border border-border bg-background p-3 text-sm">
+          <p>
+            Name: <strong>{existingKyc.fullName}</strong>
+          </p>
+          <p>
+            {existingKyc.idType}: <strong>{existingKyc.idNumber}</strong>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-lg">
       <div className="flex items-center gap-2">
@@ -79,6 +102,17 @@ function KycPage() {
         KYC is mandatory before placing bets or accessing other pages. Use your exact legal name as
         per your Bank / UPI account.
       </p>
+
+      {existingKyc?.status === "REJECTED" ? (
+        <div className="mt-4 flex items-start gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+          <XCircle className="mt-0.5 size-4 shrink-0" />
+          <div>
+            <p className="font-bold">Your previous KYC was rejected.</p>
+            {existingKyc.adminNote ? <p className="text-xs">{existingKyc.adminNote}</p> : null}
+            <p className="text-xs">Please submit accurate details below.</p>
+          </div>
+        </div>
+      ) : null}
 
       <form
         className="mt-6 space-y-5 rounded-3xl border-2 border-border bg-card p-6"
@@ -153,3 +187,4 @@ function KycPage() {
     </div>
   );
 }
+

@@ -1,0 +1,108 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import { getAllKycFn, reviewKycFn } from "@/lib/kyc.functions";
+import { formatDateTime } from "@/lib/format";
+
+export const Route = createFileRoute("/_authenticated/admin/kyc")({
+  head: () => ({
+    meta: [{ title: "KYC Verification — Ludo Royale admin" }],
+  }),
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+  component: AdminKycPage,
+});
+
+function AdminKycPage() {
+  const qc = useQueryClient();
+  const { data: records, isLoading } = useQuery({
+    queryKey: ["admin", "kyc"],
+    queryFn: () => getAllKycFn(),
+  });
+
+  const reviewMutation = useMutation({
+    mutationFn: (input: { userId: string; decision: "APPROVED" | "REJECTED" }) =>
+      reviewKycFn({ data: input }),
+    onSuccess: (_, vars) => {
+      toast.success(vars.decision === "APPROVED" ? "KYC approved" : "KYC rejected");
+      void qc.invalidateQueries({ queryKey: ["admin", "kyc"] });
+    },
+    onError: (e) => {
+      toast.error(e instanceof Error ? e.message : "Could not update KYC.");
+    },
+  });
+
+  const list = Object.values(records ?? {}).sort(
+    (a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime(),
+  );
+
+  return (
+    <div>
+      <h2 className="text-2xl font-semibold">KYC Verification</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Review user KYC details. Users can only place bets and browse after approval.
+      </p>
+
+      <div className="mt-5 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
+        {isLoading ? (
+          <p className="p-6 text-sm text-muted-foreground">Loading KYC submissions...</p>
+        ) : list.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">No KYC submissions yet.</p>
+        ) : (
+          list.map((item) => (
+            <div key={item.userId} className="flex flex-wrap items-center justify-between gap-4 p-4">
+              <div className="space-y-1">
+                <p className="font-bold">{item.fullName}</p>
+                <p className="text-sm text-muted-foreground">
+                  {item.idType}: {item.idNumber}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  User: {item.userId} • Submitted {formatDateTime(item.submittedAt)}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {item.status === "PENDING" ? (
+                  <>
+                    <Button
+                      size="sm"
+                      disabled={reviewMutation.isPending}
+                      onClick={() =>
+                        reviewMutation.mutate({ userId: item.userId, decision: "APPROVED" })
+                      }
+                    >
+                      Approve
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      disabled={reviewMutation.isPending}
+                      onClick={() =>
+                        reviewMutation.mutate({ userId: item.userId, decision: "REJECTED" })
+                      }
+                    >
+                      Reject
+                    </Button>
+                  </>
+                ) : (
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${
+                      item.status === "APPROVED"
+                        ? "bg-ludo-green/15 text-ludo-green"
+                        : "bg-destructive/15 text-destructive"
+                    }`}
+                  >
+                    {item.status}
+                  </span>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

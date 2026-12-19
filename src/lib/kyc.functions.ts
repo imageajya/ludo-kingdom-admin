@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./admin.server";
-import { getUserKyc, readAllKyc, saveUserKyc } from "./kyc.server";
+import { getUserKyc, readAllKyc, reviewUserKyc, saveUserKyc } from "./kyc.server";
 
 export const getMyKycFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -41,3 +41,21 @@ export const getAllKycFn = createServerFn({ method: "GET" })
     setResponseHeader("Cache-Control", "no-store");
     return readAllKyc();
   });
+
+export const reviewKycFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        userId: z.string().min(1),
+        decision: z.enum(["APPROVED", "REJECTED"]),
+        adminNote: z.string().trim().max(200).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+    return reviewUserKyc(data);
+  });
+
