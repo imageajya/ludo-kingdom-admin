@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Banknote, CheckCircle2, Clock, Landmark, Loader2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
+import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -86,7 +87,8 @@ function WithdrawPage() {
   });
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <AppShell>
+      <div className="mx-auto max-w-2xl">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold">Withdraw</h1>
         <Button variant="outline" size="sm" asChild>
@@ -257,6 +259,7 @@ function WithdrawPage() {
           ))
         )}
       </div>
-    </div>
+      </div>
+    </AppShell>
   );
 }

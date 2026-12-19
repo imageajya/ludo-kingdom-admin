@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Clock, Coins as CoinsIcon, ExternalLink, Loader2, XCircle } from "lucide-react";
 
+import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -112,7 +113,8 @@ function DepositPage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl">
+    <AppShell>
+      <div className="mx-auto max-w-xl">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold">Buy Coins</h1>
         <Button variant="outline" size="sm" asChild>
@@ -237,6 +239,7 @@ function DepositPage() {
           )}
         </div>
       )}
-    </div>
+      </div>
+    </AppShell>
   );
 }
