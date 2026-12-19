@@ -14,7 +14,15 @@ import { meQuery, myBetsQuery, openBetsQuery, settingsQuery } from "@/lib/querie
 import { timeAgo } from "@/lib/format";
 import { GameCatalog } from "@/components/GameCatalog";
 import { gameCategories } from "@/lib/game-types";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 export const Route = createFileRoute("/_authenticated/lobby")({
   loader: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
@@ -152,7 +160,9 @@ function Lobby() {
                 >
                   <div>
                     <Coins value={b.amount} />
-                    <p className="mt-2 text-sm font-semibold text-game-tag">{b.game_type ?? "Game type not specified"}</p>
+                    <p className="mt-2 text-sm font-semibold text-game-tag">
+                      {b.game_type ?? "Game type not specified"}
+                    </p>
                     <span className="ml-3 text-sm text-muted-foreground">
                       {b.opponent
                         ? `${b.creator?.display_name} vs ${b.opponent.display_name}`
@@ -176,7 +186,11 @@ function Lobby() {
             className="border border-border bg-card p-5"
             onSubmit={(e) => {
               e.preventDefault();
-              const parsed = betInputSchema.safeParse({ amount: Number(amount), roomCode: code, gameType });
+              const parsed = betInputSchema.safeParse({
+                amount: Number(amount),
+                roomCode: code,
+                gameType,
+              });
               if (!parsed.success) {
                 toast.error(parsed.error.issues[0]?.message ?? "Check your details");
                 return;
@@ -193,19 +207,31 @@ function Lobby() {
             </span>
             <h2 className="mt-4 font-sans text-xl font-extrabold">Create a challenge</h2>
             <p className="mt-2 text-sm text-muted-foreground">Set your amount and room code.</p>
-            <label className="mt-5 block text-sm font-bold" htmlFor="game-type">Game type</label>
+            <label className="mt-5 block text-sm font-bold" htmlFor="game-type">
+              Game type
+            </label>
             <Select value={gameType} onValueChange={setGameType} required>
-              <SelectTrigger id="game-type" className="mt-2" aria-label="Game type"><SelectValue placeholder="Select game type" /></SelectTrigger>
+              <SelectTrigger id="game-type" className="mt-2" aria-label="Game type">
+                <SelectValue placeholder="Select game type" />
+              </SelectTrigger>
               <SelectContent>
-                {gameCategories.filter((category) => category.id !== "team").map((category) => (
-                  <SelectGroup key={category.id}>
-                    <SelectLabel>{category.name}</SelectLabel>
-                    {category.games.map((game) => <SelectItem key={game.name} value={game.name}>{game.name}</SelectItem>)}
-                  </SelectGroup>
-                ))}
+                {gameCategories
+                  .filter((category) => category.id !== "team")
+                  .map((category) => (
+                    <SelectGroup key={category.id}>
+                      <SelectLabel>{category.name}</SelectLabel>
+                      {category.games.map((game) => (
+                        <SelectItem key={game.name} value={game.name}>
+                          {game.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  ))}
               </SelectContent>
             </Select>
-            <p className="mt-2 text-xs text-muted-foreground">Choose the variant you will play in your external app. Team game is list-only.</p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Choose the variant you will play in your external app. Team game is list-only.
+            </p>
             <label className="mt-5 block text-sm font-bold" htmlFor="bet-amount">
               Bet amount (free coins)
             </label>

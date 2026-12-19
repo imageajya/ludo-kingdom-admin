@@ -13,4 +13,4 @@
 - [x] Admin BlackSMS settings — sender ID, route, and encrypted write-only API key; no saved key is returned to the browser; desktop and phone controls checked with a temporary admin
 
 - [x] Reference-style compact home and challenge UI, with six game categories and 20 variants; Team game is list-only and matches stay 1v1
-- [ ] Select and persist game type during challenge creation; show it in lobby, details and admin lists; keep Team Ludo unavailable for matching
+- [x] Select and persist game type during challenge creation; show it in lobby, details and admin lists; keep Team Ludo unavailable for matching

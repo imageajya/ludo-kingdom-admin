@@ -4,7 +4,7 @@ export const gameCategories = [
   {
     id: "snake",
     name: "Snake & Ladder Games",
-    
+
     games: [
       { name: "Classic Snake & Ladder" },
       { name: "Classic Snake & Ladder Ulta", note: "Loser gets the win" },
@@ -18,7 +18,7 @@ export const gameCategories = [
   {
     id: "classic",
     name: "Classic Ludo Games",
-    
+
     games: [
       { name: "Classic Ludo Full" },
       { name: "1 Goti Ludo Classic" },
@@ -27,11 +27,11 @@ export const gameCategories = [
       { name: "Classic Ludo Full (No Auto)" },
     ],
   },
-  { id: "quick", name: "Quick Ludo Games",  games: [{ name: "Ludo Quick Game" }] },
+  { id: "quick", name: "Quick Ludo Games", games: [{ name: "Ludo Quick Game" }] },
   {
     id: "ulta",
     name: "Ulta Ludo Games",
-    
+
     games: [
       { name: "1 Goti Ludo Ulta" },
       { name: "2 Goti Ludo Ulta" },
@@ -42,7 +42,7 @@ export const gameCategories = [
   {
     id: "popular",
     name: "Popular Ludo Games",
-    
+
     games: [
       { name: "Popular Ludo Full" },
       { name: "1 Goti Ludo Popular" },
@@ -54,7 +54,7 @@ export const gameCategories = [
   {
     id: "team",
     name: "Team Ludo Games",
-    
+
     games: [
       {
         name: "Classic Team game 2 vs 2",
@@ -64,5 +64,9 @@ export const gameCategories = [
   },
 ];
 
-export const availableGameTypes = gameCategories.filter((category) => category.id !== "team").flatMap((category) => category.games.map((game) => game.name));
-export const gameTypeSchema = z.string().refine((value) => availableGameTypes.includes(value), "Select an available 1v1 game type");
+export const availableGameTypes = gameCategories
+  .filter((category) => category.id !== "team")
+  .flatMap((category) => category.games.map((game) => game.name));
+export const gameTypeSchema = z
+  .string()
+  .refine((value) => availableGameTypes.includes(value), "Select an available 1v1 game type");

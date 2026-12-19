@@ -4,8 +4,14 @@ import { betInputSchema, canAfford, minimumBet, winnerPrize } from "@/lib/bet-ru
 
 describe("Bet rules", () => {
   it("refuses a bet below 50 coins and allows 50", () => {
-    expect(betInputSchema.safeParse({ amount: 49, gameType: "Classic Ludo Full", roomCode: "12345678" }).success).toBe(false);
-    expect(betInputSchema.safeParse({ amount: 50, gameType: "Classic Ludo Full", roomCode: "12345678" }).success).toBe(true);
+    expect(
+      betInputSchema.safeParse({ amount: 49, gameType: "Classic Ludo Full", roomCode: "12345678" })
+        .success,
+    ).toBe(false);
+    expect(
+      betInputSchema.safeParse({ amount: 50, gameType: "Classic Ludo Full", roomCode: "12345678" })
+        .success,
+    ).toBe(true);
   });
 
   it("never lets the minimum bet drop below 50", () => {
@@ -15,8 +21,14 @@ describe("Bet rules", () => {
   });
 
   it("needs a room code to create a bet", () => {
-    expect(betInputSchema.safeParse({ amount: 100, gameType: "Classic Ludo Full", roomCode: "" }).success).toBe(false);
-    expect(betInputSchema.safeParse({ amount: 100, gameType: "Classic Ludo Full", roomCode: "abc" }).success).toBe(false);
+    expect(
+      betInputSchema.safeParse({ amount: 100, gameType: "Classic Ludo Full", roomCode: "" })
+        .success,
+    ).toBe(false);
+    expect(
+      betInputSchema.safeParse({ amount: 100, gameType: "Classic Ludo Full", roomCode: "abc" })
+        .success,
+    ).toBe(false);
   });
 
   it("needs the full bet amount in the wallet", () => {

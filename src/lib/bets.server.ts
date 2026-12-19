@@ -12,7 +12,12 @@ export function failFrom(error: DbError): never {
   throw new Error("Something went wrong. Please try again.");
 }
 
-export async function createBet(userId: string, amount: number, roomCode: string, gameType: string) {
+export async function createBet(
+  userId: string,
+  amount: number,
+  roomCode: string,
+  gameType: string,
+) {
   const { data, error } = await supabaseAdmin.rpc("create_typed_challenge", {
     _user: userId,
     _amount: amount,

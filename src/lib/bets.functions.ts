@@ -10,7 +10,9 @@ const betId = z.object({ betId: z.string().uuid() });
 export const createBetFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => betInputSchema.parse(d))
-  .handler(async ({ data, context }) => createBet(context.userId, data.amount, data.roomCode, data.gameType));
+  .handler(async ({ data, context }) =>
+    createBet(context.userId, data.amount, data.roomCode, data.gameType),
+  );
 
 export const acceptBetFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

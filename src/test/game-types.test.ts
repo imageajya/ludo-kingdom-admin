@@ -16,7 +16,9 @@ describe("Challenge game selection", () => {
   });
   it("keeps Team game list-only and rejects unknown game types", () => {
     const team = gameCategories.find((category) => category.id === "team")!;
-    expect(betInputSchema.safeParse({ ...input, gameType: team.games[0]!.name }).success).toBe(false);
+    expect(betInputSchema.safeParse({ ...input, gameType: team.games[0]!.name }).success).toBe(
+      false,
+    );
     expect(betInputSchema.safeParse({ ...input, gameType: "Invented game" }).success).toBe(false);
   });
 });

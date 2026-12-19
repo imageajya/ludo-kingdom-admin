@@ -72,7 +72,12 @@ function Bet() {
           <h1 className="text-3xl font-semibold">Your 1v1 challenge</h1>
           <BetStatus status={bet.status} />
         </div>
-        <p className="mt-4 inline-block rounded-sm bg-game-tag px-3 py-1.5 text-sm font-semibold text-game-tag-foreground" data-testid="challenge-game-type">{bet.game_type ?? "Game type not specified"}</p>
+        <p
+          className="mt-4 inline-block rounded-sm bg-game-tag px-3 py-1.5 text-sm font-semibold text-game-tag-foreground"
+          data-testid="challenge-game-type"
+        >
+          {bet.game_type ?? "Game type not specified"}
+        </p>
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 text-center">
           <div>
             <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-ludo-red-soft font-display text-2xl">
