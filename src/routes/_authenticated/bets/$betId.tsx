@@ -3,7 +3,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { MatchProof } from "@/components/MatchProof";
+
 import { toast } from "sonner";
 import { Copy, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -234,12 +234,6 @@ function Bet() {
             )}
           </div>
         ) : null}
-        {isPlayer && (
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <MatchProof path={bet.creator_proof} label="creator win screenshot" />
-            <MatchProof path={bet.opponent_proof} label="opponent win screenshot" />
-          </div>
-        )}
         {bet.status === "disputed" ? (
           <p className="mt-6 rounded-2xl bg-ludo-red-soft p-5 text-sm">
             This match needs admin verification. Your coins remain held until an admin reviews the
