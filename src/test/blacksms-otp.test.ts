@@ -48,7 +48,7 @@ describe("BlackSMS server-only OTP primitives", () => {
     expect(options?.method === "POST").toBe(true);
     expect(new Headers(options?.headers).get("Authorization") === config.apiKey).toBe(true);
     expect(options?.body === JSON.stringify({ sender_id: "TEST", variables_values: code, numbers: phone, route: 1 })).toBe(true);
-    expect(options?.redirect === "error").toBe(true);
+    expect(options?.redirect === "manual").toBe(true);
   });
   it("does not treat provider rejection as delivery", async () => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response('{"status":0,"message":"Rejected"}'));

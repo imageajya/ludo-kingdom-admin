@@ -79,7 +79,8 @@ export async function sendBlackSms(config: BlackSmsConfig, phone: string, code: 
       headers: { Authorization: config.apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({ sender_id: config.senderId, variables_values: otp, numbers, route }),
       signal: AbortSignal.timeout(10_000),
-      redirect: "error",
+      // The published server only supports "follow" and "manual"; "error" makes every send throw there.
+      redirect: "manual",
     });
   } catch {
     throw new Error("SMS delivery could not be confirmed. Please try again later.");
