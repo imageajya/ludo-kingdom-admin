@@ -12,6 +12,7 @@ import { createBetFn, acceptBetFn } from "@/lib/bets.functions";
 import { betInputSchema, minimumBet, winnerPrize } from "@/lib/bet-rules";
 import { meQuery, myBetsQuery, openBetsQuery, settingsQuery } from "@/lib/queries";
 import { timeAgo } from "@/lib/format";
+import { GameCatalog } from "@/components/GameCatalog";
 export const Route = createFileRoute("/_authenticated/lobby")({
   loader: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
@@ -67,26 +68,28 @@ function Lobby() {
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-primary">Hey, {me.displayName} 👋</p>
-          <h1 className="mt-2 text-4xl font-semibold">Ready for a rivalry?</h1>
-          <p className="mt-3 text-muted-foreground">
+          <h1 className="mt-1 font-sans text-2xl font-extrabold">Challenge lobby</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             Pick a challenge. Meet your rival. Play in your Ludo app.
           </p>
         </div>
-        <span className="hidden rounded-full bg-ludo-green-soft px-4 py-2 text-xs font-bold sm:block">
+        <span className="hidden rounded-sm bg-wallet-strip px-3 py-2 text-xs font-bold text-wallet-strip-foreground sm:block">
           1v1 · Free coins only
         </span>
       </div>
       {settings.announcement ? (
-        <p className="mt-5 rounded-2xl bg-ludo-yellow-soft p-4 text-sm">{settings.announcement}</p>
+        <p className="mt-4 bg-notice p-3 text-sm font-semibold text-notice-foreground">
+          {settings.announcement}
+        </p>
       ) : null}
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section>
-          <h2 className="text-xl font-semibold">
+          <h2 className="font-sans text-lg font-extrabold">
             Open challenges <span className="text-muted-foreground">({available.length})</span>
           </h2>
-          <div className="mt-4 grid gap-3">
+          <div className="mt-3 divide-y divide-border border-y border-border bg-card">
             {available.length === 0 ? (
-              <div className="rounded-3xl border-2 border-dashed border-border p-12 text-center">
+              <div className="p-8 text-center">
                 <Swords className="mx-auto size-10 text-muted-foreground" />
                 <h3 className="mt-4 text-xl">Be the first to challenge.</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -97,26 +100,30 @@ function Lobby() {
               available.map((b) => (
                 <article
                   key={b.id}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-2 border-border bg-card p-5"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-bold">
-                      {b.creator?.display_name ?? "Player"}{" "}
+                    <p className="text-sm leading-relaxed">
+                      <strong>{b.creator?.display_name ?? "Player"}</strong> has set a challenge{" "}
                       <span className="text-xs font-normal text-muted-foreground">
                         · {timeAgo(b.created_at)}
                       </span>
                     </p>
-                    <div className="mt-2 flex flex-wrap gap-4 text-sm">
-                      <span>
+                    <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                      <span className="rounded-sm bg-wallet-strip px-2 py-1 text-wallet-strip-foreground">
                         Entry <Coins value={b.amount} />
                       </span>
-                      <span className="text-muted-foreground">
+                      <span className="rounded-sm bg-game-tag px-2 py-1 text-game-tag-foreground">
+                        1v1 · External Ludo
+                      </span>
+                      <span className="self-center text-muted-foreground">
                         Winner <Coins value={winnerPrize(b.amount, settings.house_cut_percent)} />
                       </span>
                     </div>
                   </div>
                   <Button
-                    variant="pop"
+                    variant="default"
+                    className="rounded-sm"
                     disabled={me.isBlocked || me.coins < b.amount || accepted.isPending}
                     onClick={() => accepted.mutate({ data: { betId: b.id } })}
                   >
@@ -126,7 +133,7 @@ function Lobby() {
               ))
             )}
           </div>
-          <h2 className="mt-8 text-xl font-semibold">Your challenges</h2>
+          <h2 className="mt-6 font-sans text-lg font-extrabold">Your challenges</h2>
           <div className="mt-4 grid gap-3">
             {(mine ?? []).length === 0 ? (
               <p className="rounded-2xl bg-muted p-5 text-sm text-muted-foreground">
@@ -138,7 +145,7 @@ function Lobby() {
                   key={b.id}
                   to="/bets/$betId"
                   params={{ betId: b.id }}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-2 border-border bg-card p-4 hover:border-primary"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card p-4 hover:bg-accent"
                 >
                   <div>
                     <Coins value={b.amount} />
@@ -156,10 +163,13 @@ function Lobby() {
               ))
             )}
           </div>
+          <div className="mt-6">
+            <GameCatalog />
+          </div>
         </section>
         <aside>
           <form
-            className="rounded-3xl border-2 border-border bg-card p-6 shadow-card"
+            className="border border-border bg-card p-5"
             onSubmit={(e) => {
               e.preventDefault();
               const parsed = betInputSchema.safeParse({ amount: Number(amount), roomCode: code });
@@ -177,7 +187,7 @@ function Lobby() {
             <span className="flex size-11 items-center justify-center rounded-2xl bg-accent">
               <Plus />
             </span>
-            <h2 className="mt-4 text-2xl font-semibold">Create a challenge</h2>
+            <h2 className="mt-4 font-sans text-xl font-extrabold">Create a challenge</h2>
             <p className="mt-2 text-sm text-muted-foreground">Set your amount and room code.</p>
             <label className="mt-5 block text-sm font-bold" htmlFor="bet-amount">
               Bet amount (free coins)
@@ -229,9 +239,9 @@ function Lobby() {
               </p>
             </div>
             <Button
-              variant="pop"
+              variant="default"
               size="xl"
-              className="mt-5 w-full"
+              className="mt-5 w-full rounded-sm"
               disabled={created.isPending || me.isBlocked || me.coins < Number(amount)}
             >
               Create challenge <ArrowRight />

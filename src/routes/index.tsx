@@ -1,8 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Swords, Trophy, Users, ShieldCheck } from "lucide-react";
+import { ArrowRight, House, Menu, Swords, Trophy, Wallet, ShieldCheck } from "lucide-react";
 
 import { Logo } from "@/components/Logo";
-import { LudoBoard } from "@/components/ludo/LudoBoard";
+import { GameCatalog } from "@/components/GameCatalog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -25,152 +31,148 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   return (
-    <div className="min-h-screen">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-6">
-        <Link to="/">
-          <Logo />
-        </Link>
-        <div className="flex items-center gap-5">
-          <a
-            href="#how-it-works"
-            className="hidden text-sm font-bold text-muted-foreground sm:block"
-          >
-            How it works
-          </a>
-          <Button asChild variant="outline" className="rounded-full border-2 px-5">
-            <Link to="/auth">
-              Sign in <ArrowRight />
-            </Link>
-          </Button>
+    <div className="min-h-screen pb-24">
+      <header className="bg-primary text-primary-foreground">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
+          <Link to="/" aria-label="Ludo Royale home">
+            <Logo />
+          </Link>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Open menu"
+                className="text-primary-foreground hover:bg-primary-deep hover:text-primary-foreground"
+              >
+                <Menu />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link to="/auth">Player login</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/lobby">Challenges</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/admin/login">Admin login</Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
-      <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:grid-cols-2 md:pb-24 md:pt-20">
+      <div className="bg-notice px-4 py-2 text-center text-sm font-bold text-notice-foreground">
+        Welcome to Ludo Royale · Play fair. Have fun.
+      </div>
+      <div className="bg-wallet-strip px-4 py-2 text-center text-sm font-semibold text-wallet-strip-foreground">
+        Free coins only · No deposits or withdrawals
+      </div>
+      <main className="mx-auto max-w-5xl px-4 py-6">
+        <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_300px]">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-ludo-green bg-ludo-green-soft px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider">
-              <span className="size-2 rounded-full bg-ludo-green" /> Free coins. Real competition.
-            </span>
-            <h1 className="mt-6 text-5xl font-semibold leading-[1.08] sm:text-6xl lg:text-7xl">
-              Your next rival
-              <br /> <span className="text-primary">awaits.</span>
-            </h1>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-              A little luck. A lot of rivalry. Find your opponent, share a room code, and take on a
-              1v1 Ludo challenge.
-            </p>
-            <Button asChild variant="pop" size="xl" className="mt-8">
-              <Link to="/lobby">
-                Find a rival <ArrowRight />
-              </Link>
-            </Button>
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-bold text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Check className="size-4 text-ludo-green" /> No real money
-              </span>
-              <span className="flex items-center gap-1">
-                <Check className="size-4 text-ludo-green" /> 1v1 matches
-              </span>
-              <span className="flex items-center gap-1">
-                <Check className="size-4 text-ludo-green" /> Free to join
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-primary">
+                  Find your next rival
+                </p>
+                <h1 className="mt-1 font-sans text-2xl font-extrabold">Let’s play, Royale!</h1>
+              </div>
+              <span className="shrink-0 rounded-sm border border-border bg-card px-2 py-1 text-xs font-bold">
+                6 categories
               </span>
             </div>
+            <GameCatalog />
           </div>
-          <div className="relative rounded-[3rem] bg-hero px-10 py-12">
-            <span className="absolute -left-1 top-6 z-10 -rotate-6 rounded-2xl border-2 border-board-line bg-card px-4 py-2 font-display text-sm shadow-card">
-              Game on. 🎲
-            </span>
-            <div className="rotate-6">
-              <LudoBoard
-                tokens={{
-                  red: [8, -1, -1, -1],
-                  green: [4, -1, -1, -1],
-                  yellow: [13, -1, -1, -1],
-                  blue: [2, -1, -1, -1],
-                }}
-                className="w-full drop-shadow-xl"
-              />
-            </div>
-            <span className="absolute -bottom-1 right-0 -rotate-3 rounded-2xl border-2 border-board-line bg-ludo-yellow-soft px-5 py-3 font-display text-base shadow-card">
-              One rival. One winner.
-            </span>
-          </div>
-        </section>
-        <section id="how-it-works" className="border-y-2 border-border bg-card py-16">
-          <div className="mx-auto max-w-6xl px-5">
-            <div className="text-center">
-              <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
-                Less waiting. More playing.
-              </span>
-              <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">
-                Three steps to your next match
-              </h2>
-              <p className="mt-3 text-muted-foreground">
-                We connect the players. You play in your favourite Ludo app.
+          <aside className="space-y-5 md:sticky md:top-5">
+            <section className="border border-border bg-card p-4">
+              <h2 className="font-sans text-lg font-extrabold">Ready for a challenge?</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Create a room in your Ludo app, then find your opponent here.
               </p>
-            </div>
-            <div className="mt-10 grid gap-5 sm:grid-cols-3">
-              {[
-                {
-                  n: "01",
-                  title: "Set your challenge",
-                  text: "Choose an amount from 50 free coins and add your Ludo room code.",
-                  icon: Swords,
-                  color: "bg-ludo-yellow-soft",
-                },
-                {
-                  n: "02",
-                  title: "Meet your rival",
-                  text: "Another player accepts. Both players' coins are held safely for the match.",
-                  icon: Users,
-                  color: "bg-ludo-green-soft",
-                },
-                {
-                  n: "03",
-                  title: "Play. Report. Celebrate.",
-                  text: "Join the room in your Ludo app, play your match and submit the result here.",
-                  icon: Trophy,
-                  color: "bg-ludo-blue-soft",
-                },
-              ].map((step) => (
-                <article
-                  key={step.n}
-                  className="rounded-3xl border-2 border-border bg-background p-6"
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`flex size-12 items-center justify-center rounded-2xl ${step.color}`}
-                    >
-                      <step.icon className="size-6" />
-                    </span>
-                    <span className="font-display text-3xl text-border">{step.n}</span>
-                  </div>
-                  <h3 className="mt-5 text-xl font-semibold">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-        <section className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-5 py-14 text-center">
-          <ShieldCheck className="size-9 text-primary" />
-          <h2 className="text-3xl font-semibold">Just the fun. None of the stakes.</h2>
-          <p className="max-w-xl text-muted-foreground">
-            Our coins are completely free and have no cash value. No deposits, no withdrawals, no
-            real-money gambling. Just friendly competition.
-          </p>
-          <Button asChild variant="pop" size="xl">
-            <Link to="/auth">
-              Join Ludo Royale <ArrowRight />
+              <Button asChild className="mt-4 w-full rounded-sm">
+                <Link to="/lobby">
+                  <Swords /> Browse challenges <ArrowRight />
+                </Link>
+              </Button>
+              <p className="mt-3 text-center text-xs text-muted-foreground">
+                Minimum entry: 50 free coins
+              </p>
+            </section>
+            <section id="how-it-works" className="scroll-mt-4 border border-border bg-card p-4">
+              <h2 className="flex items-center gap-2 font-sans text-base font-extrabold">
+                <ShieldCheck className="size-5 text-primary" /> Play fair. Every time.
+              </h2>
+              <p className="mt-3 bg-notice px-2 py-1 text-sm font-bold text-notice-foreground">
+                Respect your opponent. No abusive language.
+              </p>
+              <ol className="mt-4 space-y-4 text-sm leading-relaxed">
+                <li>
+                  <strong className="text-primary">01 · Create</strong>
+                  <p className="text-muted-foreground">
+                    Set your amount and add your Ludo room code.
+                  </p>
+                </li>
+                <li>
+                  <strong className="text-primary">02 · Connect</strong>
+                  <p className="text-muted-foreground">
+                    Another player accepts. Both wallets need enough free coins.
+                  </p>
+                </li>
+                <li>
+                  <strong className="text-primary">03 · Play & report</strong>
+                  <p className="text-muted-foreground">
+                    Play in your Ludo app, then submit your result here.
+                  </p>
+                </li>
+              </ol>
+              <p className="mt-4 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+                No game runs on this website. Coins have no cash value. Current challenges are 1v1.
+              </p>
+            </section>
+            <Link
+              to="/auth"
+              className="block text-center text-sm font-bold text-primary underline underline-offset-4"
+            >
+              Register or sign in with your phone
             </Link>
-          </Button>
-        </section>
+          </aside>
+        </div>
+        <footer className="mt-7 border-t border-border pt-4 text-center text-xs text-muted-foreground">
+          Ludo Royale · Not affiliated with any Ludo app.
+        </footer>
       </main>
-      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t-2 border-border px-5 py-6">
-        <Logo className="text-base" />
-        <p className="text-xs text-muted-foreground">
-          Play fair. Have fun. · Ludo Royale is not affiliated with any Ludo app.
-        </p>
-      </footer>
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-30 bg-primary pb-[env(safe-area-inset-bottom)] text-primary-foreground"
+      >
+        <div className="mx-auto grid max-w-5xl grid-cols-4">
+          <Link
+            to="/"
+            className="flex flex-col items-center gap-1 bg-primary-deep px-2 py-3 text-xs font-bold"
+          >
+            <House className="size-5" /> Home
+          </Link>
+          <Link
+            to="/lobby"
+            className="flex flex-col items-center gap-1 px-2 py-3 text-xs font-bold hover:bg-primary-deep"
+          >
+            <Swords className="size-5" /> Challenges
+          </Link>
+          <Link
+            to="/wallet"
+            className="flex flex-col items-center gap-1 px-2 py-3 text-xs font-bold hover:bg-primary-deep"
+          >
+            <Wallet className="size-5" /> Wallet
+          </Link>
+          <Link
+            to="/leaderboard"
+            className="flex flex-col items-center gap-1 px-2 py-3 text-xs font-bold hover:bg-primary-deep"
+          >
+            <Trophy className="size-5" /> Rankings
+          </Link>
+        </div>
+      </nav>
     </div>
   );
 }
