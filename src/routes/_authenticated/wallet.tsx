@@ -38,6 +38,9 @@ function WalletPage() {
     queryKey: ["wallet-breakdown"],
     queryFn: () => getWalletBreakdownFn(),
   });
+  const withdrawableWallet = Math.min(me.coins, breakdown?.withdrawableWallet ?? 0);
+  const depositWallet = Math.max(0, me.coins - withdrawableWallet);
+
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-4xl font-semibold">Your wallet</h1>
@@ -48,11 +51,11 @@ function WalletPage() {
         <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-black/15 p-4">
           <div>
             <p className="text-xs opacity-80">Deposit Wallet</p>
-            <Coins value={breakdown?.depositWallet ?? me.coins} className="mt-1 text-xl font-bold" />
+            <Coins value={depositWallet} className="mt-1 text-xl font-bold" />
           </div>
           <div>
             <p className="text-xs opacity-80">Withdrawable Wallet</p>
-            <Coins value={breakdown?.withdrawableWallet ?? 0} className="mt-1 text-xl font-bold" />
+            <Coins value={withdrawableWallet} className="mt-1 text-xl font-bold" />
           </div>
         </div>
         <p className="mt-4 text-xs opacity-80">
