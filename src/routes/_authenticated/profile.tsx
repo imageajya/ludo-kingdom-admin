@@ -32,7 +32,7 @@ function ProfilePage() {
   });
 
   const referralUrl =
-    typeof window !== "undefined" ? `${window.location.origin}/auth?ref=${me.id}` : "";
+    typeof window !== "undefined" ? `${window.location.origin}/auth?invite=${me.id}&mode=register` : "";
   const whatsappText = encodeURIComponent(
     `Join me on Ludo Royale! Play Ludo & win coins: ${referralUrl}`,
   );

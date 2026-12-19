@@ -37,6 +37,17 @@ function Auth() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"login" | "register">("login");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const invite = params.get("invite") || params.get("ref");
+    if (invite) {
+      localStorage.setItem("ludo_ref", invite);
+      setMode("register");
+    } else if (params.get("mode") === "register") {
+      setMode("register");
+    }
+  }, []);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [sent, setSent] = useState<{ phone: string; challengeId: string; name?: string } | null>(

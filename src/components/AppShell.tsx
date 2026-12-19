@@ -9,7 +9,7 @@ import {
   Swords,
   Wallet,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { Coins } from "@/components/BetStatus";
 import { Logo } from "@/components/Logo";
@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyKycFn } from "@/lib/kyc.functions";
+import { claimReferralFn } from "@/lib/referrals.functions";
 import { meQuery } from "@/lib/queries";
 
 const linkClass =
@@ -33,6 +34,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdminRoute = pathname.startsWith("/admin");
+
+  useEffect(() => {
+    const ref = localStorage.getItem("ludo_ref");
+    if (ref && ref !== me.id) {
+      localStorage.removeItem("ludo_ref");
+      void claimReferralFn({ data: { referrerId: ref } }).catch(() => {});
+    }
+  }, [me.id]);
 
   const { data: kyc, isLoading: kycLoading } = useQuery({
     queryKey: ["my-kyc"],
