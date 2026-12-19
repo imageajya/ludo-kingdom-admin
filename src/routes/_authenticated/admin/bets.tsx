@@ -111,10 +111,22 @@ function Bets() {
                   Game: {b.game_type ?? "Not specified"}
                 </span>
                 <span>
-                  {b.creator?.display_name ?? "Creator"}: {b.creator_claim ?? "No result"}
+                  {b.creator?.display_name ?? "Creator"}:{" "}
+                  {b.creator_claim ??
+                    (b.status === "completed" && b.winner_id
+                      ? b.winner_id === b.creator_id
+                        ? "won"
+                        : "lost"
+                      : "No result")}
                 </span>
                 <span>
-                  {b.opponent?.display_name ?? "Opponent"}: {b.opponent_claim ?? "No result"}
+                  {b.opponent?.display_name ?? "Opponent"}:{" "}
+                  {b.opponent_claim ??
+                    (b.status === "completed" && b.winner_id
+                      ? b.winner_id === b.opponent_id
+                        ? "won"
+                        : "lost"
+                      : "No result")}
                 </span>
                 <span>Room: {b.challenge_room_codes?.room_code ?? "—"}</span>
                 {b.status === "completed" && b.winner_id ? (
