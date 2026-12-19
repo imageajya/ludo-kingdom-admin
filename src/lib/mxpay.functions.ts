@@ -5,7 +5,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./admin.server";
 import { mxPaySettingsSummary, saveMxPaySettings } from "./mxpay-config.server";
-import { createMxPayOrder, getPendingOrder } from "./mxpay.server";
+import { createMxPayOrder, getOrderStatusForUser } from "./mxpay.server";
 
 const createOrderSchema = z.object({
   amount: z.number().finite().positive().min(10, "Minimum purchase is ₹10").max(50000, "Maximum purchase is ₹50,000"),
@@ -70,12 +70,5 @@ export const getCoinOrderStatusFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => orderStatusSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const record = getPendingOrder(data.orderId, context.userId);
-    if (!record) {
-      return { status: "EXPIRED" as const, utr: undefined };
-    }
-    return {
-      status: record.status,
-      utr: record.utr,
-    };
+    return getOrderStatusForUser(data.orderId, context.userId);
   });

@@ -110,10 +110,33 @@ export async function createMxPayOrder(input: {
   return json.data;
 }
 
-export function getPendingOrder(orderId: string, userId: string): PendingOrderRecord | null {
+export async function getOrderStatusForUser(
+  orderId: string,
+  userId: string,
+): Promise<{ status: MxPayTxnStatus; utr?: string }> {
   const record = pendingOrders.get(orderId);
-  if (!record || record.userId !== userId) return null;
-  return record;
+  if (record && record.userId === userId && record.status !== "PENDING") {
+    return { status: record.status, utr: record.utr };
+  }
+
+  const { data: tx } = await supabaseAdmin
+    .from("coin_transactions")
+    .select("note")
+    .eq("user_id", userId)
+    .ilike("note", `%${orderId}%`)
+    .limit(1)
+    .maybeSingle();
+
+  if (tx) {
+    const utrMatch = tx.note?.match(/UTR:\s*([^)]+)/i);
+    return { status: "TXN_SUCCESS", utr: utrMatch?.[1]?.trim() };
+  }
+
+  if (record && record.userId === userId) {
+    return { status: record.status, utr: record.utr };
+  }
+
+  return { status: "PENDING" };
 }
 
 export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promise<{ ok: boolean }> {
