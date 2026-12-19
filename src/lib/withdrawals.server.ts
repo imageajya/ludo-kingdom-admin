@@ -11,7 +11,7 @@ export interface WithdrawalSettings {
 }
 
 export type WithdrawalMethod = "upi" | "bank";
-export type WithdrawalStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type WithdrawalStatus = "PENDING" | "PROCESSING" | "APPROVED" | "REJECTED";
 
 export interface WithdrawalRequest {
   id: string;
@@ -193,6 +193,18 @@ export async function createWithdrawalRequest(input: {
   return record;
 }
 
+export async function openWithdrawalForReview(id: string): Promise<WithdrawalRequest> {
+  const all = await readAllWithdrawals();
+  const target = all.find((r) => r.id === id);
+  if (!target) throw new Error("Withdrawal request not found.");
+  if (target.status === "PENDING") {
+    target.status = "PROCESSING";
+    target.updatedAt = new Date().toISOString();
+    await writeAllWithdrawals(all);
+  }
+  return target;
+}
+
 export async function reviewWithdrawalRequest(input: {
   adminId: string;
   id: string;
@@ -202,7 +214,7 @@ export async function reviewWithdrawalRequest(input: {
   const all = await readAllWithdrawals();
   const target = all.find((r) => r.id === input.id);
   if (!target) throw new Error("Withdrawal request not found.");
-  if (target.status !== "PENDING") {
+  if (target.status !== "PENDING" && target.status !== "PROCESSING") {
     throw new Error(`Request is already ${target.status.toLowerCase()}.`);
   }
 

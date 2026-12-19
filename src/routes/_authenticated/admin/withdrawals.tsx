@@ -1,10 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
-import { getAdminWithdrawalsFn, reviewWithdrawalFn } from "@/lib/withdrawals.functions";
+import { getAdminWithdrawalsFn } from "@/lib/withdrawals.functions";
 import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/withdrawals")({
@@ -17,33 +16,16 @@ export const Route = createFileRoute("/_authenticated/admin/withdrawals")({
 });
 
 function AdminWithdrawalsPage() {
-  const qc = useQueryClient();
   const { data: rows, isLoading } = useQuery({
     queryKey: ["admin", "withdrawals"],
     queryFn: () => getAdminWithdrawalsFn(),
-  });
-
-  const reviewMutation = useMutation({
-    mutationFn: (input: { id: string; decision: "APPROVED" | "REJECTED" }) =>
-      reviewWithdrawalFn({ data: input }),
-    onSuccess: (_, vars) => {
-      toast.success(
-        vars.decision === "APPROVED"
-          ? "Withdrawal marked as approved"
-          : "Withdrawal rejected and coins refunded",
-      );
-      void qc.invalidateQueries({ queryKey: ["admin", "withdrawals"] });
-    },
-    onError: (e) => {
-      toast.error(e instanceof Error ? e.message : "Could not update withdrawal.");
-    },
   });
 
   return (
     <div>
       <h2 className="text-2xl font-semibold">Payout requests</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Approve completed payouts or reject requests to automatically refund coins.
+        Click a request to review it. Opening a pending request moves it to Processing.
       </p>
 
       <div className="mt-5 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
@@ -72,35 +54,25 @@ function AdminWithdrawalsPage() {
               </div>
 
               <div className="flex items-center gap-2">
-                {item.status === "PENDING" ? (
-                  <>
-                    <Button
-                      size="sm"
-                      disabled={reviewMutation.isPending}
-                      onClick={() => reviewMutation.mutate({ id: item.id, decision: "APPROVED" })}
-                    >
-                      Approve
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      disabled={reviewMutation.isPending}
-                      onClick={() => reviewMutation.mutate({ id: item.id, decision: "REJECTED" })}
-                    >
-                      Reject & Refund
-                    </Button>
-                  </>
-                ) : (
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${
-                      item.status === "APPROVED"
-                        ? "bg-ludo-green/15 text-ludo-green"
-                        : "bg-destructive/15 text-destructive"
-                    }`}
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${
+                    item.status === "APPROVED"
+                      ? "bg-ludo-green/15 text-ludo-green"
+                      : item.status === "REJECTED"
+                        ? "bg-destructive/15 text-destructive"
+                        : "bg-amber-500/15 text-amber-600"
+                  }`}
+                >
+                  {item.status === "APPROVED" ? "SUCCESS" : item.status}
+                </span>
+                <Button size="sm" variant="outline" asChild>
+                  <Link
+                    to="/admin/withdrawals/$withdrawalId"
+                    params={{ withdrawalId: item.id }}
                   >
-                    {item.status}
-                  </span>
-                )}
+                    {item.status === "PENDING" || item.status === "PROCESSING" ? "Review" : "View"}
+                  </Link>
+                </Button>
               </div>
             </div>
           ))
@@ -109,4 +81,3 @@ function AdminWithdrawalsPage() {
     </div>
   );
 }
-

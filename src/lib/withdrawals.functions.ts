@@ -10,6 +10,7 @@ import {
   getWithdrawalSettings,
   listAllWithdrawals,
   listUserWithdrawals,
+  openWithdrawalForReview,
   reviewWithdrawalRequest,
   saveWithdrawalSettings,
 } from "./withdrawals.server";
@@ -93,6 +94,15 @@ export const getAdminWithdrawalsFn = createServerFn({ method: "GET" })
     await assertAdmin(context.supabase, context.userId);
     setResponseHeader("Cache-Control", "no-store");
     return listAllWithdrawals();
+  });
+
+export const openWithdrawalFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().min(1) }).parse(d))
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+    return openWithdrawalForReview(data.id);
   });
 
 export const reviewWithdrawalFn = createServerFn({ method: "POST" })

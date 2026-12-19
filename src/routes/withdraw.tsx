@@ -246,6 +246,11 @@ function WithdrawPage() {
                   {item.method === "upi" ? item.upiId : `${item.accountHolder} • ${item.accountNumber} (${item.ifsc})`}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(item.createdAt)}</p>
+                {item.status === "REJECTED" && item.adminNote ? (
+                  <p className="mt-1 text-xs font-medium text-destructive">
+                    Reason: {item.adminNote}
+                  </p>
+                ) : null}
               </div>
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
@@ -263,7 +268,7 @@ function WithdrawPage() {
                 ) : (
                   <Clock className="size-3.5" />
                 )}
-                {item.status}
+                {item.status === "APPROVED" ? "SUCCESS" : item.status}
               </span>
             </div>
           ))
