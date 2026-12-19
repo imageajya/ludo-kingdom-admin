@@ -19,4 +19,4 @@
 - [x] Recent challenges with public In progress status and private match evidence
 - [x] Fair-play notices (50/25 free-coin warnings only, no automatic deductions) and admin-editable WhatsApp contact
 
-- [ ] MXPay coin purchase at ₹1 = 1 coin — waiting for clarification of paid-coin use and legal eligibility if used as match stakes; minimum purchase amount and secure API key are not yet supplied. Provider status-check documentation confirmed; no payment flow enabled or real payment attempted.
+- [ ] MXPay coin purchase at ₹1 = 1 coin for existing 1v1 bets — paid-coin use confirmed; waiting for written legal eligibility review or applicable approval. Minimum purchase amount and secure API key are not yet supplied. Provider status-check documentation confirmed; no payment flow enabled or real payment attempted.
