@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestIP, setResponseHeader } from "@tanstack/react-start/server";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./admin.server";
 import { saveSmsSettings, smsSettingsSummary } from "./blacksms-config.server";
 import { requestBlackSmsOtp, verifyBlackSmsOtp } from "./blacksms.server";
+import { clientAddress } from "./request-address.server";
 
 const phone = z.string().trim().max(32).regex(/^(?:\+91)?[6-9]\d{9}$/);
 
@@ -42,8 +43,7 @@ export const sendBlackSmsOtpFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertActivePlayer(context.supabase, context.userId);
     setResponseHeader("Cache-Control", "no-store");
-    // Never trust caller-controlled X-Forwarded-For. Missing platform address shares a conservative bucket.
-    return requestBlackSmsOtp(context.userId, data.phone, getRequestIP({ xForwardedFor: false }) ?? "unknown-platform-address");
+    return requestBlackSmsOtp(context.userId, data.phone, clientAddress());
   });
 
 export const verifyBlackSmsOtpFn = createServerFn({ method: "POST" })

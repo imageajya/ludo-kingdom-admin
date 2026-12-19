@@ -44,6 +44,6 @@ export async function verifyBlackSmsOtp(ownerId: string, id: string, phoneInput:
   ]);
   const { data, error } = await supabaseAdmin.rpc("blacksms_verify_otp", { _id: id, _owner: ownerId, _phone: phoneDigest, _digest: digest });
   if (error) throw new Error("OTP verification is unavailable. Please try again later.");
-  // Verification is a one-use phone proof only, never a login token or role grant.
+  // A one-use phone proof only; phone-login.server.ts alone decides whether it becomes a player session.
   return z.object({ verified: z.boolean() }).parse(data);
 }

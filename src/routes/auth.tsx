@@ -1,9 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type FormEvent } from "react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { sendPhoneOtp, verifyPhoneOtp } from "@/lib/phone-auth";
+import { finishPhoneLogin, loginOtp, loginProblem, normalizePhone, registrationName } from "@/lib/phone-auth";
+import { completePhoneLoginFn, requestLoginOtpFn } from "@/lib/phone-login.functions";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -25,7 +27,10 @@ function Auth() {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [sentPhone, setSentPhone] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ phone: string; challengeId: string; name?: string } | null>(null);
+  const sentPhone = sent ? `+91 ${sent.phone}` : null;
+  const sendOtp = useServerFn(requestLoginOtpFn);
+  const completeLogin = useServerFn(completePhoneLoginFn);
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   useEffect(() => {
@@ -39,7 +44,15 @@ function Auth() {
     setBusy(true);
     setError("");
     try {
-      setSentPhone(await sendPhoneOtp(phone, mode === "register" ? name : undefined));
+      const number = sent ? sent.phone : normalizePhone(phone);
+      const registering = sent ? sent.name !== undefined : mode === "register";
+      const playerName = sent ? sent.name : registering ? registrationName(name) : undefined;
+      const result = await sendOtp({ data: { phone: number, registering } });
+      if (!result.sent) {
+        setError(loginProblem(result.reason, result.retryAfter));
+        return;
+      }
+      setSent({ phone: number, challengeId: result.challengeId, ...(playerName !== undefined ? { name: playerName } : {}) });
       setOtp("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "OTP nahi bhej paye. Dobara try karein.");
@@ -49,11 +62,18 @@ function Auth() {
   }
   async function verify(event: FormEvent) {
     event.preventDefault();
-    if (!sentPhone) return;
+    if (!sent) return;
     setBusy(true);
     setError("");
     try {
-      await verifyPhoneOtp(sentPhone, otp);
+      const result = await completeLogin({ data: {
+        phone: sent.phone, challengeId: sent.challengeId, code: loginOtp(otp), ...(sent.name !== undefined ? { name: sent.name } : {}),
+      } });
+      if (!result.ok) {
+        setError(loginProblem(result.reason));
+        return;
+      }
+      await finishPhoneLogin(result.tokenHash);
       await navigate({ to: "/lobby", replace: true });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "OTP verify nahi hua. Dobara try karein.");
@@ -87,18 +107,18 @@ function Auth() {
               <label className="grid gap-2 text-sm font-semibold" htmlFor="phone-number">Mobile number
                 <input id="phone-number" type="tel" autoComplete="tel" required disabled={busy} placeholder="9876543210" value={phone} onChange={(e) => setPhone(e.target.value)} aria-describedby="phone-help" className="h-12 w-full rounded-xl border-2 border-input bg-background px-3" />
               </label>
-              <p id="phone-help" className="text-xs text-muted-foreground">India: 10-digit number (+91 apne aap judega). Doosre desh: country code ke saath, jaise +44…</p>
+              <p id="phone-help" className="text-xs text-muted-foreground">Sirf Indian 10-digit mobile number. OTP SMS se aayega.</p>
               <Button type="submit" size="xl" disabled={!ready || busy}>{busy ? "OTP bhej rahe hain…" : "OTP bhejein"}</Button>
             </form>
           </>
         ) : (
           <form onSubmit={verify} className="mt-7 grid gap-4">
             <label className="grid gap-2 text-sm font-semibold" htmlFor="sms-otp">SMS OTP
-              <input id="sms-otp" type="text" inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{4,8}" minLength={4} maxLength={8} disabled={busy} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} className="h-12 w-full rounded-xl border-2 border-input bg-background px-3 text-center text-xl tracking-widest" />
+              <input id="sms-otp" type="text" inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6}" minLength={6} maxLength={6} disabled={busy} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} className="h-12 w-full rounded-xl border-2 border-input bg-background px-3 text-center text-xl tracking-widest" />
             </label>
             <Button type="submit" size="xl" disabled={busy}>{busy ? "Verify kar rahe hain…" : "OTP verify karke login karein"}</Button>
             <Button type="button" variant="outline" disabled={busy} onClick={() => void requestOtp()}>OTP dobara bhejein</Button>
-            <Button type="button" variant="ghost" disabled={busy} onClick={() => { setSentPhone(null); setOtp(""); setError(""); }}>Number badlein</Button>
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => { setSent(null); setOtp(""); setError(""); }}>Number badlein</Button>
           </form>
         )}
         {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Server-only primitives. No browser imports and no authentication-session minting.
+// Server-only primitives. No browser imports; sessions are issued only in phone-login.server.ts.
 export const OTP_LIFETIME_MS = 5 * 60 * 1000;
 const phoneSchema = z.string().trim().max(32).transform((value) => value.replace(/[\s()-]/g, ""))
   .transform((value) => value.startsWith("+91") ? value.slice(3) : value)

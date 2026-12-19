@@ -34,5 +34,5 @@ use the editor.
 - The website matches two players for external Ludo matches; the Ludo board is decorative, never an on-site game.
 - All bet and coin changes run atomically in server-only PostgreSQL functions; authenticated server handlers supply the verified caller, so clients cannot set winners, debit wallets or grant roles directly.
 - Admin handlers verify the caller's protected `user_roles` role before privileged work; no hardcoded credentials or client-side access flags.
-- BlackSMS OTP helpers stay server-only; verification must never mint or impersonate a Cloud Auth session, and provider responses must not be logged because they may echo sensitive data.
+- BlackSMS OTP helpers stay server-only and provider responses must not be logged because they may echo sensitive data. Player sign-in is the app's own backend OTP flow, not Cloud phone login: a session token is issued only in `phone-login.server.ts`, after that phone's single-use code is verified, because the owner requires BlackSMS, which Cloud Auth cannot call.
 - BlackSMS credentials configured by admins use AES-GCM encryption with an app-only secret; admin reads return configured status, never stored ciphertext or plaintext.

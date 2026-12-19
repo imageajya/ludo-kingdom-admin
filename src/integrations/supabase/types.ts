@@ -502,6 +502,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      phone_login_account: { Args: { _email: string }; Returns: string }
       set_room_code: {
         Args: { _challenge: string; _room_code: string; _user: string }
         Returns: undefined
