@@ -110,13 +110,23 @@ function Bets() {
                 <span className="font-semibold text-game-tag">
                   Game: {b.game_type ?? "Not specified"}
                 </span>
-                <span>Creator: {b.creator_claim ?? "No result"}</span>
-                <span>Opponent: {b.opponent_claim ?? "No result"}</span>
+                <span>
+                  {b.creator?.display_name ?? "Creator"}: {b.creator_claim ?? "No result"}
+                </span>
+                <span>
+                  {b.opponent?.display_name ?? "Opponent"}: {b.opponent_claim ?? "No result"}
+                </span>
                 <span>Room: {b.challenge_room_codes?.room_code ?? "—"}</span>
               </div>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <MatchProof path={b.creator_proof} label="creator win screenshot" />
-                <MatchProof path={b.opponent_proof} label="opponent win screenshot" />
+                <MatchProof
+                  path={b.creator_proof}
+                  label={`${b.creator?.display_name ?? "Creator"} win screenshot`}
+                />
+                <MatchProof
+                  path={b.opponent_proof}
+                  label={`${b.opponent?.display_name ?? "Opponent"} win screenshot`}
+                />
               </div>
               {b.status === "disputed" && (
                 <p className="mt-3 text-sm font-semibold text-destructive">
