@@ -1,4 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { gameCategories } from "@/lib/game-types";
+import { getGameCatalogFn } from "@/lib/game-types.functions";
 import { Dice5, Flame, Layers3, MoveDown, Rabbit, Users, Workflow } from "lucide-react";
 import {
   Accordion,
@@ -10,6 +12,12 @@ import {
 const icons = [Workflow, Dice5, Rabbit, MoveDown, Flame, Users];
 
 export function GameCatalog() {
+  const { data: categories } = useQuery({
+    queryKey: ["game-catalog"],
+    queryFn: () => getGameCatalogFn(),
+    initialData: gameCategories,
+  });
+
   return (
     <section aria-labelledby="game-types-title" className="border border-border bg-card">
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4">
@@ -29,7 +37,7 @@ export function GameCatalog() {
         </span>
       </div>
       <Accordion type="multiple" defaultValue={["classic", "quick"]}>
-        {gameCategories.map((category, index) => {
+        {categories.map((category, index) => {
           const Icon = icons[index] ?? Dice5;
           return (
             <AccordionItem key={category.id} value={category.id} className="last:border-b-0">
