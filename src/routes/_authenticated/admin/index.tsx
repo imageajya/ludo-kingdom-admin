@@ -118,6 +118,8 @@ function Overview() {
           >
             Review disputes →
           </Link>
+        </section>
+      </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl border-2 border-border bg-card p-6">
@@ -172,8 +174,6 @@ function Overview() {
             )}
           </div>
         </div>
-      </div>
-        </section>
       </div>
     </div>
   );
