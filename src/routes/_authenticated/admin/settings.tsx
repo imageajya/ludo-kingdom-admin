@@ -15,6 +15,8 @@ import {
 } from "@/lib/blacksms.functions";
 import { getMxPaySettingsFn, saveMxPaySettingsFn } from "@/lib/mxpay.functions";
 import { getTelegramKycSettingsFn, saveTelegramKycSettingsFn } from "@/lib/kyc.functions";
+import { getGameCatalogFn, saveGameCatalogFn } from "@/lib/game-types.functions";
+import { gameCategories } from "@/lib/game-types";
 import { getWithdrawalSettingsFn, saveWithdrawalSettingsFn } from "@/lib/withdrawals.functions";
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({
@@ -386,7 +388,124 @@ function BlackSmsSettings() {
       <MxPaySection />
       <WithdrawalFeeSection />
       <TelegramKycSection />
+      <GameCatalogSection />
     </section>
+  );
+}
+
+function GameCatalogSection() {
+  const qc = useQueryClient();
+  const [categoryId, setCategoryId] = useState("classic");
+  const [gameName, setGameName] = useState("");
+  const [gameNote, setGameNote] = useState("");
+
+  const { data: categories } = useQuery({
+    queryKey: ["game-catalog"],
+    queryFn: () => getGameCatalogFn(),
+    initialData: gameCategories,
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: (next: typeof categories) => saveGameCatalogFn({ data: { categories: next } }),
+    onSuccess: () => {
+      toast.success("Game catalog updated");
+      setGameName("");
+      setGameNote("");
+      void qc.invalidateQueries({ queryKey: ["game-catalog"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not update games."),
+  });
+
+  return (
+    <div className="mt-10">
+      <h2 className="text-2xl font-semibold">Game Catalog (Add / Remove)</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Add new games or remove existing games from the catalog.
+      </p>
+
+      <form
+        className="mt-5 grid gap-3 rounded-3xl border-2 border-border bg-card p-6 sm:grid-cols-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const trimmed = gameName.trim();
+          if (!trimmed) return;
+          const next = categories.map((cat) =>
+            cat.id === categoryId
+              ? {
+                  ...cat,
+                  games: [
+                    ...cat.games,
+                    { name: trimmed, ...(gameNote.trim() ? { note: gameNote.trim() } : {}) },
+                  ],
+                }
+              : cat,
+          );
+          saveMutation.mutate(next);
+        }}
+      >
+        <select
+          aria-label="Category"
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          className="rounded-xl border-2 border-border bg-background px-3 py-2 text-sm"
+        >
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <Input
+          value={gameName}
+          onChange={(e) => setGameName(e.target.value)}
+          placeholder="Game name"
+          required
+        />
+        <div className="flex gap-2">
+          <Input
+            value={gameNote}
+            onChange={(e) => setGameNote(e.target.value)}
+            placeholder="Note (optional)"
+          />
+          <Button type="submit" disabled={saveMutation.isPending}>
+            Add
+          </Button>
+        </div>
+      </form>
+
+      <div className="mt-4 space-y-3 rounded-3xl border-2 border-border bg-card p-6">
+        {categories.map((cat) => (
+          <div key={cat.id}>
+            <p className="text-sm font-bold">{cat.name}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {cat.games.map((g) => (
+                <span
+                  key={g.name}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-xs"
+                >
+                  {g.name}
+                  <button
+                    type="button"
+                    className="font-bold text-destructive hover:underline"
+                    disabled={saveMutation.isPending}
+                    onClick={() => {
+                      const next = categories.map((c) =>
+                        c.id === cat.id
+                          ? { ...c, games: c.games.filter((item) => item.name !== g.name) }
+                          : c,
+                      );
+                      saveMutation.mutate(next);
+                    }}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
