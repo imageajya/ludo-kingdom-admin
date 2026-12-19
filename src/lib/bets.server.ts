@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { proofExtension } from "./match-proof";
+import { creditReferralBonusOnWin } from "./referrals.server";
 
 interface DbError {
   code?: string;
@@ -101,6 +102,24 @@ export async function submitResult(
       if (removed.error) console.error("Failed to remove unused match proof");
     }
     failFrom(error);
+  }
+  if (claim === "lost") {
+    const { data: bet } = await supabaseAdmin
+      .from("challenges")
+      .select("creator_id,opponent_id,status")
+      .eq("id", betId)
+      .maybeSingle();
+    if (bet && bet.opponent_id && bet.status !== "completed" && bet.status !== "cancelled") {
+      const winnerId = bet.creator_id === userId ? bet.opponent_id : bet.creator_id;
+      const { error: settleErr } = await supabaseAdmin.rpc("settle_challenge", {
+        _challenge: betId,
+        _winner: winnerId,
+        _by: userId,
+      });
+      if (!settleErr) {
+        await creditReferralBonusOnWin({ adminId: userId, betId, winnerId }).catch(() => {});
+      }
+    }
   }
   return { ok: true };
 }
