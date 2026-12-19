@@ -1,0 +1,168 @@
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { failFrom } from "./bets.server";
+
+export type MxPayTxnStatus = "PENDING" | "TXN_SUCCESS" | "FAILED" | "EXPIRED";
+
+export interface MxPayOrderResponse {
+  order_id: string;
+  provider: string;
+  merchant_account_id: string;
+  account_label: string;
+  amount: number;
+  template: string;
+  payment_url: string;
+  link_token: string;
+  expires_at: string;
+}
+
+export interface MxPayCallbackPayload {
+  status: boolean;
+  data?: {
+    order_id: string;
+    provider?: string;
+    amount: number;
+    txn_status: MxPayTxnStatus;
+    utr?: string;
+    gateway_txn?: string;
+    paid_at?: string;
+    expires_at?: string;
+    payment_url?: string;
+    remark1?: string;
+  };
+}
+
+interface PendingOrderRecord {
+  userId: string;
+  amount: number;
+  status: MxPayTxnStatus;
+  utr?: string;
+  createdAt: number;
+}
+
+// In-memory store for active 10-minute payment links so status polling and
+// webhook callbacks can correlate order_id -> userId without a schema change.
+const pendingOrders = new Map<string, PendingOrderRecord>();
+
+const MXPAY_CREATE_URL = "https://mxpay.vip/api/public/v1/order/create";
+
+function getPayhubKey(): string {
+  const key = process.env.PAYHUB_KEY?.trim();
+  if (!key) {
+    throw new Error("Payment gateway is not configured (missing PAYHUB_KEY).");
+  }
+  return key;
+}
+
+export async function createMxPayOrder(input: {
+  userId: string;
+  amount: number;
+  customerMobile?: string;
+  redirectUrl?: string;
+  callbackUrl?: string;
+}): Promise<MxPayOrderResponse> {
+  if (!Number.isFinite(input.amount) || input.amount <= 0) {
+    throw new Error("Amount must be greater than 0.");
+  }
+
+  const body: Record<string, unknown> = {
+    amount: input.amount,
+    remark1: input.userId,
+    remark2: "Ludo Royale coin purchase",
+  };
+
+  if (input.customerMobile && /^\d{10}$/.test(input.customerMobile)) {
+    body.customer_mobile = input.customerMobile;
+  }
+  if (input.redirectUrl) {
+    body.redirect_url = input.redirectUrl;
+  }
+  if (input.callbackUrl) {
+    body.callback_url = input.callbackUrl;
+  }
+
+  const response = await fetch(MXPAY_CREATE_URL, {
+    method: "POST",
+    headers: {
+      "x-api-key": getPayhubKey(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Payment gateway error (${response.status}).`);
+  }
+
+  const json = (await response.json()) as { status?: boolean; data?: MxPayOrderResponse; message?: string };
+  if (!json.status || !json.data?.order_id || !json.data?.payment_url) {
+    throw new Error(json.message || "Could not create payment order.");
+  }
+
+  pendingOrders.set(json.data.order_id, {
+    userId: input.userId,
+    amount: json.data.amount,
+    status: "PENDING",
+    createdAt: Date.now(),
+  });
+
+  return json.data;
+}
+
+export function getPendingOrder(orderId: string, userId: string): PendingOrderRecord | null {
+  const record = pendingOrders.get(orderId);
+  if (!record || record.userId !== userId) return null;
+  return record;
+}
+
+export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promise<{ ok: boolean }> {
+  const data = payload?.data;
+  if (!payload?.status || !data?.order_id || !data?.txn_status) {
+    return { ok: false };
+  }
+
+  const existing = pendingOrders.get(data.order_id);
+  const userId = existing?.userId ?? data.remark1;
+
+  if (existing) {
+    existing.status = data.txn_status;
+    if (data.utr) existing.utr = data.utr;
+  }
+
+  if (data.txn_status !== "TXN_SUCCESS" || !userId) {
+    return { ok: true };
+  }
+
+  // Idempotency check: avoid double-crediting if the webhook is retried.
+  const { data: existingTx } = await supabaseAdmin
+    .from("coin_transactions")
+    .select("id")
+    .eq("user_id", userId)
+    .ilike("note", `%${data.order_id}%`)
+    .limit(1);
+
+  if (existingTx && existingTx.length > 0) {
+    return { ok: true };
+  }
+
+  const coinsToCredit = Math.floor(Number(data.amount));
+  if (!Number.isFinite(coinsToCredit) || coinsToCredit <= 0) {
+    return { ok: false };
+  }
+
+  const note = data.utr
+    ? `Coin purchase via UPI (${data.order_id}, UTR: ${data.utr})`
+    : `Coin purchase via UPI (${data.order_id})`;
+
+  const { error } = await supabaseAdmin.rpc("apply_coin_change", {
+    _user: userId,
+    _amount: coinsToCredit,
+    _reason: "admin_adjustment",
+    _challenge: null as unknown as string,
+    _by: userId,
+    _note: note,
+  });
+
+  if (error) failFrom(error);
+  return { ok: true };
+}
+
