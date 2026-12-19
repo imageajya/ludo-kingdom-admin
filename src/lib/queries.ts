@@ -187,7 +187,7 @@ export const adminPlayersQuery = (search: string, page: number) =>
       let query = supabase
         .from("profiles")
         .select(
-          "id, display_name, games_played, games_won, is_blocked, created_at, wallets(coins)",
+          "id, display_name, phone, games_played, games_won, is_blocked, created_at, wallets(coins)",
           {
             count: "exact",
           },
@@ -196,7 +196,7 @@ export const adminPlayersQuery = (search: string, page: number) =>
         .order("id")
         .range(from, to);
       const term = search.trim().replace(/[%_,()]/g, "");
-      if (term) query = query.ilike("display_name", `%${term}%`);
+      if (term) query = query.or(`display_name.ilike.%${term}%,phone.ilike.%${term}%`);
       const [players, admins] = await Promise.all([
         query,
         supabase.from("user_roles").select("user_id").eq("role", "admin"),
