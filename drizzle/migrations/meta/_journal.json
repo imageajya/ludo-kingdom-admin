@@ -57,6 +57,13 @@
       "when": 1797671104096,
       "tag": "0007_match_proof_review_and_recent_feed",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797673817836,
+      "tag": "0008_restrict_selected_read_policies",
+      "breakpoints": true
     }
   ]
 }

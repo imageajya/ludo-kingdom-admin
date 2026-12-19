@@ -503,6 +503,14 @@ export type Database = {
         Args: { _challenge: string; _user: string }
         Returns: undefined
       }
+      challenge_player_names: {
+        Args: { _challenge_ids: string[] }
+        Returns: {
+          challenge_id: string
+          creator_name: string
+          opponent_name: string
+        }[]
+      }
       create_challenge: {
         Args: { _amount: number; _room_code: string; _user: string }
         Returns: string
@@ -523,7 +531,30 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_legacy_game_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       phone_login_account: { Args: { _email: string }; Returns: string }
+      player_rankings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          display_name: string
+          games_played: number
+          games_won: number
+          id: string
+        }[]
+      }
+      player_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          admin_whatsapp: string
+          announcement: string
+          house_cut_percent: number
+          min_bet: number
+          signup_bonus: number
+        }[]
+      }
       public_contact: { Args: Record<PropertyKey, never>; Returns: string }
       recent_challenges: {
         Args: Record<PropertyKey, never>

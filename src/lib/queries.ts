@@ -20,7 +20,22 @@ function check<T>(result: { data: T; error: { message: string } | null }): T {
 }
 
 const BET_COLUMNS =
-  "id, amount, game_type, status, creator_id, opponent_id, creator_claim, opponent_claim, creator_proof, opponent_proof, winner_id, commission, created_at, matched_at, settled_at, creator:profiles!challenges_creator_id_fkey(display_name), opponent:profiles!challenges_opponent_id_fkey(display_name)";
+  "id, amount, game_type, status, creator_id, opponent_id, creator_claim, opponent_claim, creator_proof, opponent_proof, winner_id, commission, created_at, matched_at, settled_at";
+
+// Only display names for challenges the caller can see; never read rival profiles.
+async function withPlayerNames<T extends { id: string; opponent_id: string | null }>(rows: T[]) {
+  if (!rows.length) return [];
+  const names =
+    check(
+      await supabase.rpc("challenge_player_names", { _challenge_ids: rows.map((r) => r.id) }),
+    ) ?? [];
+  const byId = new Map(names.map((n) => [n.challenge_id, n]));
+  return rows.map((r) => ({
+    ...r,
+    creator: { display_name: byId.get(r.id)?.creator_name ?? "Player" },
+    opponent: r.opponent_id ? { display_name: byId.get(r.id)?.opponent_name ?? "Player" } : null,
+  }));
+}
 
 export const meQuery = queryOptions({
   queryKey: ["me"],
@@ -55,12 +70,7 @@ export const meQuery = queryOptions({
 export const settingsQuery = queryOptions({
   queryKey: ["settings"],
   queryFn: async () => {
-    const row = check(
-      await supabase
-        .from("app_settings")
-        .select("min_bet, house_cut_percent, signup_bonus, announcement, admin_whatsapp")
-        .single(),
-    );
+    const row = check(await supabase.rpc("player_settings"))?.[0];
     if (!row) throw new Error("Site settings are unavailable");
     return row;
   },
@@ -69,14 +79,16 @@ export const settingsQuery = queryOptions({
 export const openBetsQuery = queryOptions({
   queryKey: ["bets", "open"],
   queryFn: async () =>
-    check(
-      await supabase
-        .from("challenges")
-        .select(BET_COLUMNS)
-        .eq("status", "open")
-        .order("created_at", { ascending: false })
-        .order("id")
-        .limit(50),
+    withPlayerNames(
+      check(
+        await supabase
+          .from("challenges")
+          .select(BET_COLUMNS)
+          .eq("status", "open")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .limit(50),
+      ) ?? [],
     ),
   refetchInterval: 5000,
 });
@@ -85,14 +97,16 @@ export const myBetsQuery = (userId: string) =>
   queryOptions({
     queryKey: ["bets", "mine", userId],
     queryFn: async () =>
-      check(
-        await supabase
-          .from("challenges")
-          .select(BET_COLUMNS)
-          .or(`creator_id.eq.${userId},opponent_id.eq.${userId}`)
-          .order("created_at", { ascending: false })
-          .order("id")
-          .limit(30),
+      withPlayerNames(
+        check(
+          await supabase
+            .from("challenges")
+            .select(BET_COLUMNS)
+            .or(`creator_id.eq.${userId},opponent_id.eq.${userId}`)
+            .order("created_at", { ascending: false })
+            .order("id")
+            .limit(30),
+        ) ?? [],
       ),
     refetchInterval: 5000,
   });
@@ -111,23 +125,15 @@ export const betQuery = (betId: string) =>
       ]);
       const row = check(bet);
       if (!row) throw notFound();
-      return { ...row, roomCode: check(code)?.room_code ?? null };
+      const named = await withPlayerNames([row]);
+      return { ...row, ...named[0], roomCode: check(code)?.room_code ?? null };
     },
     refetchInterval: 8000,
   });
 
 export const leaderboardQuery = queryOptions({
   queryKey: ["leaderboard"],
-  queryFn: async () =>
-    check(
-      await supabase
-        .from("profiles")
-        .select("id, display_name, games_played, games_won")
-        .gt("games_played", 0)
-        .order("games_won", { ascending: false })
-        .order("id")
-        .limit(50),
-    ),
+  queryFn: async () => check(await supabase.rpc("player_rankings")),
 });
 
 export const myTransactionsQuery = (userId: string) =>
@@ -217,7 +223,7 @@ export const adminBetsQuery = (status: BetStatusValue | "all", page: number) =>
       if (status !== "all") query = query.eq("status", status);
       const result = await query;
       if (result.error) throw new Error(result.error.message);
-      return { rows: result.data, total: result.count ?? 0 };
+      return { rows: await withPlayerNames(result.data ?? []), total: result.count ?? 0 };
     },
   });
 
