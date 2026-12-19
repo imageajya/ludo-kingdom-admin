@@ -120,15 +120,13 @@ export async function createMxPayOrder(input: {
     throw new Error("Amount must be greater than 0.");
   }
 
-  const eightMinutesMs = 8 * 60 * 1000;
   const existingOrders = await readDepositOrders();
   const reusable = existingOrders.find(
     (o) =>
       o.userId === input.userId &&
       o.amount === input.amount &&
       o.status === "PENDING" &&
-      Boolean(o.paymentUrl) &&
-      Date.now() - new Date(o.createdAt).getTime() < eightMinutesMs,
+      Boolean(o.paymentUrl),
   );
   if (reusable && reusable.paymentUrl) {
     return {
