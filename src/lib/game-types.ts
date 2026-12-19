@@ -40,18 +40,6 @@ export const gameCategories = [
     ],
   },
   {
-    id: "popular",
-    name: "Popular Ludo Games",
-
-    games: [
-      { name: "Popular Ludo Full" },
-      { name: "1 Goti Ludo Popular" },
-      { name: "2 Goti Ludo Popular" },
-      { name: "3 Goti Ludo Popular" },
-      { name: "Popular Ulta Ludo", note: "Loser gets the win" },
-    ],
-  },
-  {
     id: "team",
     name: "Team Ludo Games",
 
