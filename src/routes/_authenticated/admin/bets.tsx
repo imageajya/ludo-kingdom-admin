@@ -117,6 +117,14 @@ function Bets() {
                   {b.opponent?.display_name ?? "Opponent"}: {b.opponent_claim ?? "No result"}
                 </span>
                 <span>Room: {b.challenge_room_codes?.room_code ?? "—"}</span>
+                {b.status === "completed" && b.winner_id ? (
+                  <span className="font-bold text-ludo-green">
+                    Winner:{" "}
+                    {b.winner_id === b.creator_id
+                      ? (b.creator?.display_name ?? "Creator")
+                      : (b.opponent?.display_name ?? "Opponent")}
+                  </span>
+                ) : null}
               </div>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <MatchProof
