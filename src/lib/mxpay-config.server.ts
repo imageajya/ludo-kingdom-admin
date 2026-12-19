@@ -94,6 +94,37 @@ export async function saveMxPaySettings(apiKey: string): Promise<{ ok: boolean }
   return { ok: true };
 }
 
+export async function appendCallbackLog(rawBody: string): Promise<void> {
+  try {
+    await ensureBucket();
+    let existing = "";
+    const { data } = await supabaseAdmin.storage.from(BUCKET).download("mxpay-callbacks.txt");
+    if (data) {
+      existing = await data.text();
+    }
+    const entry = `[${new Date().toISOString()}]\n${rawBody}\n---\n`;
+    const updated = existing + entry;
+    await supabaseAdmin.storage
+      .from(BUCKET)
+      .upload("mxpay-callbacks.txt", new Blob([updated], { type: "text/plain" }), {
+        upsert: true,
+        contentType: "text/plain",
+      });
+  } catch {
+    // Do not fail webhook processing if logging fails
+  }
+}
+
+export async function readCallbackLog(): Promise<string> {
+  try {
+    const { data, error } = await supabaseAdmin.storage.from(BUCKET).download("mxpay-callbacks.txt");
+    if (error || !data) return "No callbacks received yet.\n";
+    return await data.text();
+  } catch {
+    return "No callbacks received yet.\n";
+  }
+}
+
 export async function resolveMxPayApiKey(): Promise<string> {
   const stored = await readStoredCiphertext();
   if (stored) {

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { appendCallbackLog } from "@/lib/mxpay-config.server";
 import { handleMxPayCallback, type MxPayCallbackPayload } from "@/lib/mxpay.server";
 
 export const Route = createFileRoute("/api/mxpay/callback")({
@@ -6,7 +7,9 @@ export const Route = createFileRoute("/api/mxpay/callback")({
     handlers: {
       POST: async ({ request }) => {
         try {
-          const payload = (await request.json()) as MxPayCallbackPayload;
+          const rawBody = await request.text();
+          await appendCallbackLog(rawBody);
+          const payload = JSON.parse(rawBody) as MxPayCallbackPayload;
           const result = await handleMxPayCallback(payload);
           return new Response(JSON.stringify(result), {
             status: result.ok ? 200 : 400,
@@ -22,4 +25,3 @@ export const Route = createFileRoute("/api/mxpay/callback")({
     },
   },
 });
-
