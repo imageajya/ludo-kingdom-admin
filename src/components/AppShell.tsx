@@ -124,6 +124,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem asChild>
+                <Link to="/profile">Your profile</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
                 <Link to="/">Recent challenges</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
