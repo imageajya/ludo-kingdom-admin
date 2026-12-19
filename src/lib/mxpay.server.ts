@@ -59,6 +59,8 @@ export interface DepositOrderRecord {
   userId: string;
   amount: number;
   status: MxPayTxnStatus;
+  paymentUrl?: string;
+  expiresAt?: string;
   utr?: string;
   createdAt: string;
   updatedAt: string;
@@ -118,6 +120,30 @@ export async function createMxPayOrder(input: {
     throw new Error("Amount must be greater than 0.");
   }
 
+  const eightMinutesMs = 8 * 60 * 1000;
+  const existingOrders = await readDepositOrders();
+  const reusable = existingOrders.find(
+    (o) =>
+      o.userId === input.userId &&
+      o.amount === input.amount &&
+      o.status === "PENDING" &&
+      Boolean(o.paymentUrl) &&
+      Date.now() - new Date(o.createdAt).getTime() < eightMinutesMs,
+  );
+  if (reusable && reusable.paymentUrl) {
+    return {
+      order_id: reusable.orderId,
+      provider: "UPI",
+      merchant_account_id: "",
+      account_label: "",
+      amount: reusable.amount,
+      template: "",
+      payment_url: reusable.paymentUrl,
+      link_token: "",
+      expires_at: reusable.expiresAt ?? "",
+    };
+  }
+
   const body: Record<string, unknown> = {
     amount: input.amount,
     remark1: input.userId,
@@ -167,6 +193,8 @@ export async function createMxPayOrder(input: {
     userId: input.userId,
     amount: json.data.amount,
     status: "PENDING",
+    paymentUrl: json.data.payment_url,
+    expiresAt: json.data.expires_at,
     createdAt: now,
     updatedAt: now,
   });

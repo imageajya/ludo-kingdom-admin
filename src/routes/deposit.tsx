@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Clock, Coins as CoinsIcon, ExternalLink, Loader2, XCircle } from "lucide-react";
 
@@ -40,6 +40,7 @@ interface ActiveOrder {
 
 function DepositPage() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [amount, setAmount] = useState<string>("100");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +71,8 @@ function DepositPage() {
           if (res.status === "TXN_SUCCESS") {
             await queryClient.invalidateQueries({ queryKey: ["me"] });
             await queryClient.invalidateQueries({ queryKey: ["transactions"] });
+            await queryClient.invalidateQueries({ queryKey: ["my-deposit-orders"] });
+            void navigate({ to: "/wallet", replace: true });
           }
         }
       } catch {
@@ -98,6 +101,10 @@ function DepositPage() {
           origin: window.location.origin,
         },
       });
+      if (created.paymentUrl) {
+        window.location.href = created.paymentUrl;
+        return;
+      }
       setOrder({
         orderId: created.orderId,
         amount: created.amount,
