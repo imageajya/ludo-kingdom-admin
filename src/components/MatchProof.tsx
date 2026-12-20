@@ -1,15 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 export function MatchProof({ path, label }: { path: string | null; label: string }) {
   const view = useMutation({
     mutationFn: async () => {
       if (!path) throw new Error("No screenshot submitted");
-      const result = await supabase.storage.from("match-proofs").createSignedUrl(path, 300);
+      const result = await supabase.storage.from("match-proofs").download(path);
       if (result.error) throw new Error("Could not open screenshot. Please try again.");
-      return result.data.signedUrl;
+      return URL.createObjectURL(result.data);
     },
   });
+  useEffect(() => {
+    const url = view.data;
+    return () => { if (url) URL.revokeObjectURL(url); };
+  }, [view.data]);
   if (!path) return <p className="text-xs text-muted-foreground">{label}: no screenshot</p>;
   return (
     <div className="mt-3">

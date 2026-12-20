@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { paymentDestinations } from "./payment-destinations";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -66,7 +67,6 @@ export const createCoinOrderFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => createOrderSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const base = data.origin?.replace(/\/$/, "");
     let customerMobile = data.customerMobile || undefined;
     if (!customerMobile) {
       const { data: account } = await supabaseAdmin.auth.admin.getUserById(context.userId);
@@ -84,8 +84,7 @@ export const createCoinOrderFn = createServerFn({ method: "POST" })
       userId: context.userId,
       amount: data.amount,
       customerMobile,
-      redirectUrl: base ? `${base}/deposit` : undefined,
-      callbackUrl: base ? `${base}/api/mxpay/callback` : undefined,
+      ...paymentDestinations(),
     });
     return {
       orderId: order.order_id,

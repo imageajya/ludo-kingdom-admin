@@ -1,8 +1,9 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ download: vi.fn(), upload: vi.fn(), list: vi.fn(), remove: vi.fn(), key: vi.fn() }));
+const mocks = vi.hoisted(() => ({ download: vi.fn(), upload: vi.fn(), list: vi.fn(), remove: vi.fn(), key: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
+    rpc: mocks.rpc,
     storage: {
       getBucket: async () => ({ data: {} }),
       from: () => ({ download: mocks.download, upload: mocks.upload, list: mocks.list, remove: mocks.remove }),
@@ -45,6 +46,7 @@ beforeEach(() => {
     return { error: null };
   });
   mocks.key.mockResolvedValue("synthetic-test-key");
+  mocks.rpc.mockResolvedValue({ error: null, data: true });
   mocks.list.mockImplementation(async (_folder: string, opts: { offset: number; limit: number }) => ({
     error: null,
     data: [...files.keys()].filter((p) => p.startsWith("order-records/")).sort().slice(opts.offset, opts.offset + opts.limit).map((p) => ({ name: p.slice("order-records/".length) })),
@@ -69,6 +71,44 @@ beforeEach(() => {
   vi.stubGlobal("fetch", request);
 });
 afterEach(() => vi.unstubAllGlobals());
+
+function gatewayStatus(status: string, amount = 100, orderId = original.orderId) {
+  request.mockResolvedValueOnce({ ok: true, json: async () => ({
+    status: true, data: { order_id: orderId, amount, txn_status: status },
+  }) });
+}
+
+describe("untrusted payment notifications", () => {
+  it("rejects a made-up order without trusting a supplied owner or amount", async () => {
+    expect(await handleMxPayCallback({ order_id: "fake", status: "TXN_SUCCESS", amount: 50000, remark1: "victim" })).toEqual({ ok: false });
+    expect(request).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it("ignores a forged success when the authenticated gateway says pending", async () => {
+    gatewayStatus("PENDING");
+    expect(await handleMxPayCallback({ order_id: original.orderId, status: "TXN_SUCCESS", amount: 50000, remark1: "victim" })).toEqual({ ok: true });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(files.get("deposit-orders.json")).toMatchObject([{ status: "PENDING" }]);
+  });
+  it("credits only the saved owner and purchased coins after gateway verification", async () => {
+    gatewayStatus("TXN_SUCCESS");
+    await handleMxPayCallback({ order_id: original.orderId, amount: 50000, remark1: "victim" });
+    expect(mocks.rpc).toHaveBeenCalledWith("credit_verified_payment", {
+      _order_id: original.orderId, _user: "player-a", _coins: 100, _utr: "",
+    });
+    expect(request).toHaveBeenCalledWith("https://mxpay.vip/api/public/v1/order/status", expect.objectContaining({
+      headers: { "x-api-key": "synthetic-test-key", "Content-Type": "application/json" },
+      body: JSON.stringify({ order_id: original.orderId }), redirect: "manual",
+    }));
+  });
+  it.each(["amount", "order", "unavailable"])("rejects %s verification failures without changing history", async (kind) => {
+    if (kind === "unavailable") request.mockResolvedValueOnce({ ok: false });
+    else gatewayStatus("TXN_SUCCESS", kind === "amount" ? 101 : 100, kind === "order" ? "another" : original.orderId);
+    expect(await handleMxPayCallback({ order_id: original.orderId, status: "TXN_SUCCESS" })).toEqual({ ok: false });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(files.get("deposit-orders.json")).toEqual([original]);
+  });
+});
 
 describe("same-player pending MXPay link reuse", () => {
   it("clears only failed, expired and cancelled orders, preserving pending/successful links", async () => {
@@ -163,10 +203,11 @@ describe("same-player pending MXPay link reuse", () => {
     files.set("deposit-orders.json", [{ ...original, requestedAmount: 99, amount: 100 }]);
     await createMxPayOrder({ userId: "player-a", amount: 99 });
     files.set("deposit-orders.json", []);
+    gatewayStatus("FAILED");
     await handleMxPayCallback({ order_id: original.orderId, status: "FAILED" });
     expect(files.get("pending-links/player-a/99.json")).toMatchObject({ status: "FAILED" });
     await createMxPayOrder({ userId: "player-a", amount: 99 });
-    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(2);
   });
   it.each(["TXN_SUCCESS", "FAILED", "EXPIRED"] as const)(
     "does not reuse a %s order",
@@ -195,15 +236,17 @@ describe("same-player pending MXPay link reuse", () => {
   });
   it("updates the reusable record when a failure callback arrives", async () => {
     await createMxPayOrder({ userId: "player-a", amount: 100 });
+    gatewayStatus("FAILED");
     await handleMxPayCallback({ order_id: original.orderId, status: "FAILED" });
     await createMxPayOrder({ userId: "player-a", amount: 100 });
-    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(2);
   });
   it("updates a pending link even after the history entry is removed", async () => {
     await createMxPayOrder({ userId: "player-a", amount: 100 });
     files.set("deposit-orders.json", []);
+    gatewayStatus("EXPIRED");
     await handleMxPayCallback({ order_id: original.orderId, status: "EXPIRED" });
     await createMxPayOrder({ userId: "player-a", amount: 100 });
-    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(2);
   });
 });

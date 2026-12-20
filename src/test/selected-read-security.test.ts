@@ -17,6 +17,7 @@ describe.skipIf(!url || !adminKey || !publicKey)("Selected read-policy security 
   const gameId = randomUUID();
   const matchedId = randomUUID();
   const openId = randomUUID();
+  const receiptOrder = `security-test-${randomUUID()}`;
 
   function checked<T>(result: { data: T; error: { message: string } | null }): NonNullable<T> {
     if (result.error) throw new Error(result.error.message);
@@ -100,6 +101,8 @@ describe.skipIf(!url || !adminKey || !publicKey)("Selected read-policy security 
   }, 60000);
 
   afterAll(async () => {
+    const receipts = await privileged.from("verified_payment_receipts").delete().eq("order_id", receiptOrder);
+    if (receipts.error) throw receipts.error;
     const challenges = await privileged.from("challenges").delete().in("id", [matchedId, openId]);
     if (challenges.error) throw challenges.error;
     const games = await privileged.from("games").delete().eq("id", gameId);
@@ -120,6 +123,25 @@ describe.skipIf(!url || !adminKey || !publicKey)("Selected read-policy security 
       expect(rows.map((r) => r.id)).toEqual([ids[index]]);
     }
     expect(checked(await admin().from("profiles").select("id").in("id", ids))).toHaveLength(4);
+  });
+
+  it("does not let players probe another user's role but preserves self and admin checks", async () => {
+    expect(checked(await outsider().rpc("has_role", { _user_id: ids[3]!, _role: "admin" }))).toBe(false);
+    expect(checked(await admin().rpc("has_role", { _user_id: ids[3]!, _role: "admin" }))).toBe(true);
+    expect(checked(await outsider().rpc("has_role", { _user_id: ids[2]!, _role: "user" }))).toBe(true);
+    expect(checked(await admin().rpc("has_role", { _user_id: ids[2]!, _role: "user" }))).toBe(true);
+    expect((await anonymous.rpc("has_role", { _user_id: ids[3]!, _role: "admin" })).error).not.toBeNull();
+  });
+
+  it("credits a verified payment once, even for simultaneous callbacks", async () => {
+    const before = checked(await privileged.from("wallets").select("coins").eq("user_id", ids[0]!).single()).coins;
+    const args = { _order_id: receiptOrder, _user: ids[0]!, _coins: 10, _utr: "synthetic-receipt" };
+    const results = await Promise.all([privileged.rpc("credit_verified_payment", args), privileged.rpc("credit_verified_payment", args)]);
+    results.forEach(checked);
+    expect(checked(await privileged.from("wallets").select("coins").eq("user_id", ids[0]!).single()).coins).toBe(before + 10);
+    expect((await owner().rpc("credit_verified_payment", args)).error).not.toBeNull();
+    expect((await anonymous.rpc("credit_verified_payment", args)).error).not.toBeNull();
+    expect((await privileged.rpc("credit_verified_payment", { ...args, _user: ids[1]! })).error).not.toBeNull();
   });
 
   it("legacy games are hidden from outsiders but visible to hosts, participants and admins", async () => {

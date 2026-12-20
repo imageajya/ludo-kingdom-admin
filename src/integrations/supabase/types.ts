@@ -433,6 +433,36 @@ export type Database = {
         }
         Relationships: []
       }
+      verified_payment_receipts: {
+        Row: {
+          coins: number
+          created_at: string
+          order_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          coins: number
+          created_at?: string
+          order_id: string
+          user_id: string
+        }
+        Update: {
+          coins?: number
+          created_at?: string
+          order_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verified_payment_receipts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wallets: {
         Row: {
           coins: number
@@ -532,6 +562,10 @@ export type Database = {
           _user: string
         }
         Returns: string
+      }
+      credit_verified_payment: {
+        Args: { _coins: number; _order_id: string; _user: string; _utr: string }
+        Returns: boolean
       }
       has_role: {
         Args: {

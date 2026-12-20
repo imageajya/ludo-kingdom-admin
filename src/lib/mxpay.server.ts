@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { failFrom } from "./bets.server";
 import { resolveMxPayApiKey } from "./mxpay-config.server";
+import { z } from "zod";
 
 export type MxPayTxnStatus = "PENDING" | "TXN_SUCCESS" | "FAILED" | "EXPIRED" | "CANCELLED";
 
@@ -349,74 +350,54 @@ export async function getOrderStatusForUser(
 
 export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promise<{ ok: boolean }> {
   const orderId = payload?.data?.order_id ?? payload?.order_id;
-  const txnStatus =
-    payload?.data?.txn_status ?? (typeof payload?.status === "string" ? payload.status : undefined);
-  const amount = payload?.data?.amount ?? payload?.amount;
-  const utr = payload?.data?.utr ?? payload?.utr;
-  const remark1 = payload?.data?.remark1 ?? payload?.remark1;
-
-  if (!orderId || !txnStatus) {
+  if (!z.string().min(1).max(200).regex(/^[A-Za-z0-9_-]+$/).safeParse(orderId).success || !orderId) {
     return { ok: false };
   }
-
-  const existing = pendingOrders.get(orderId);
-
-  if (existing) {
-    existing.status = txnStatus;
-    if (utr) existing.utr = utr;
-  }
-
   const orders = await readDepositOrders();
   const storedOrder =
-    orders.find((o) => o.orderId === orderId) ?? (await readSavedOrder(orderRecordPath(orderId)));
-  const userId = storedOrder?.userId ?? existing?.userId ?? remark1;
-  if (storedOrder) {
-    storedOrder.status = txnStatus;
-    if (utr) storedOrder.utr = utr;
-    storedOrder.updatedAt = new Date().toISOString();
-    const savedLink = await readPaymentLink(
-      storedOrder.userId,
-      storedOrder.requestedAmount ?? storedOrder.amount,
-    );
-    if (!savedLink || savedLink.orderId === orderId) await savePaymentLink(storedOrder);
-    else await saveOrderRecord(storedOrder);
-    await writeDepositOrders(orders).catch(() => {});
-  }
-
-  if (txnStatus !== "TXN_SUCCESS" || !userId) {
-    return { ok: true };
-  }
-
-  // Idempotency check: avoid double-crediting if the webhook is retried.
-  const { data: existingTx } = await supabaseAdmin
-    .from("coin_transactions")
-    .select("id")
-    .eq("user_id", userId)
-    .ilike("note", `%${orderId}%`)
-    .limit(1);
-
-  if (existingTx && existingTx.length > 0) {
-    return { ok: true };
-  }
-
-  const coinsToCredit = Math.floor(Number(amount));
-  if (!Number.isFinite(coinsToCredit) || coinsToCredit <= 0) {
-    return { ok: false };
-  }
-
-  const note = utr
-    ? `Coin purchase via UPI (${orderId}, UTR: ${utr})`
-    : `Coin purchase via UPI (${orderId})`;
-
-  const { error } = await supabaseAdmin.rpc("apply_coin_change", {
-    _user: userId,
-    _amount: coinsToCredit,
-    _reason: "admin_adjustment",
-    _challenge: null as unknown as string,
-    _by: userId,
-    _note: note,
+    (await readSavedOrder(orderRecordPath(orderId))) ?? orders.find((o) => o.orderId === orderId);
+  // A callback is only a notification, never proof of payment or ownership.
+  if (!storedOrder || storedOrder.orderId !== orderId) return { ok: false };
+  const response = await fetch("https://mxpay.vip/api/public/v1/order/status", {
+    method: "POST",
+    headers: { "x-api-key": await resolveMxPayApiKey(), "Content-Type": "application/json" },
+    body: JSON.stringify({ order_id: orderId }),
+    redirect: "manual",
   });
-
-  if (error) failFrom(error);
+  if (!response.ok) return { ok: false };
+  const verified = z.object({
+    status: z.literal(true),
+    data: z.object({
+      order_id: z.literal(orderId),
+      amount: z.number().finite().positive(),
+      txn_status: z.enum(["PENDING", "TXN_SUCCESS", "FAILED", "EXPIRED", "CANCELLED"]),
+      utr: z.string().max(100).optional(),
+    }),
+  }).safeParse(await response.json());
+  if (!verified.success || Math.round(verified.data.data.amount * 100) !== Math.round(storedOrder.amount * 100))
+    return { ok: false };
+  const { txn_status: txnStatus, utr } = verified.data.data;
+  if (txnStatus === "TXN_SUCCESS") {
+    const coins = Math.floor(storedOrder.requestedAmount ?? storedOrder.amount);
+    const { error } = await supabaseAdmin.rpc("credit_verified_payment", {
+      _order_id: orderId, _user: storedOrder.userId, _coins: coins, _utr: utr ?? "",
+    });
+    if (error) failFrom(error);
+  }
+  // Never let stale notifications regress an already successful order.
+  if (storedOrder.status === "TXN_SUCCESS" && txnStatus !== "TXN_SUCCESS") return { ok: true };
+  storedOrder.status = txnStatus;
+  if (utr) storedOrder.utr = utr;
+  storedOrder.updatedAt = new Date().toISOString();
+  const savedLink = await readPaymentLink(storedOrder.userId, storedOrder.requestedAmount ?? storedOrder.amount);
+  if (!savedLink || savedLink.orderId === orderId) await savePaymentLink(storedOrder);
+  else await saveOrderRecord(storedOrder);
+  const index = orders.findIndex((o) => o.orderId === orderId);
+  if (index >= 0) orders[index] = storedOrder;
+  await writeDepositOrders(orders);
+  pendingOrders.set(orderId, {
+    userId: storedOrder.userId, amount: storedOrder.amount, status: txnStatus,
+    createdAt: Date.parse(storedOrder.createdAt), ...(utr ? { utr } : {}),
+  });
   return { ok: true };
 }
