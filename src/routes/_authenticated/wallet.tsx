@@ -16,9 +16,9 @@ export const Route = createFileRoute("/_authenticated/wallet")({
   head: () => ({
     meta: [
       { title: "Wallet — Ludo Royale" },
-      { name: "description", content: "Your free coins and coin history." },
+      { name: "description", content: "Your wallet balance and transaction history." },
       { property: "og:title", content: "Ludo Royale wallet" },
-      { property: "og:description", content: "Your free coins." },
+      { property: "og:description", content: "Your wallet balance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

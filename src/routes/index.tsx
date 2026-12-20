@@ -32,10 +32,10 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Find a rival for a 1v1 Ludo match. Create a challenge, share your room code and compete with free coins.",
+          "Find a rival for a 1v1 Ludo match. Create a challenge, share your room code and compete for real money.",
       },
       { property: "og:title", content: "Ludo Royale — Your next rival awaits" },
-      { property: "og:description", content: "1v1 Ludo challenges. Free coins. Real competition." },
+      { property: "og:description", content: "1v1 Ludo challenges. Real money. Real competition." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -119,7 +119,7 @@ function Home() {
                 <h1 className="mt-1 font-sans text-2xl font-extrabold">Let’s play, Royale!</h1>
               </div>
               <span className="shrink-0 rounded-sm border border-border bg-card px-2 py-1 text-xs font-bold">
-                1v1 · Free coins
+                1v1 · Real money
               </span>
             </div>
             <RecentChallenges />
@@ -137,7 +137,7 @@ function Home() {
                 </Link>
               </Button>
               <p className="mt-3 text-center text-xs text-muted-foreground">
-                Minimum entry: 50 free coins
+                Minimum entry: ₹50
               </p>
             </section>
             <section id="how-it-works" className="scroll-mt-4 border border-border bg-card p-4">
@@ -157,7 +157,7 @@ function Home() {
                 <li>
                   <strong className="text-primary">02 · Connect</strong>
                   <p className="text-muted-foreground">
-                    Another player accepts. Both wallets need enough free coins.
+                    Another player accepts. Both wallets need enough balance.
                   </p>
                 </li>
                 <li>

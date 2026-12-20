@@ -93,7 +93,7 @@ function Lobby() {
           </p>
         </div>
         <span className="hidden rounded-sm bg-wallet-strip px-3 py-2 text-xs font-bold text-wallet-strip-foreground sm:block">
-          1v1 · Free coins only
+          1v1 · Real money matches
         </span>
       </div>
       {settings.announcement ? (
@@ -242,7 +242,7 @@ function Lobby() {
               Choose the variant you will play in your external app. Team game is list-only.
             </p>
             <label className="mt-5 block text-sm font-bold" htmlFor="bet-amount">
-              Bet amount (free coins)
+              Bet amount (₹)
             </label>
             <Input
               id="bet-amount"
@@ -300,7 +300,7 @@ function Lobby() {
             </Button>
             {me.coins < Number(amount) ? (
               <p className="mt-3 text-xs text-destructive">
-                Not enough coins. Ask an admin for free coins.
+                Not enough balance. Deposit money to play.
               </p>
             ) : null}
           </form>

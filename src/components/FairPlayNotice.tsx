@@ -9,7 +9,7 @@ export function FairPlayNotice() {
     >
       <p className="font-extrabold">Heavy penalty on abusive language ⚠️</p>
       <p className="mt-2">
-        50 free coins penalty warning for a wrong update · 25 free coins for not updating a loss.
+        ₹50 penalty warning for a wrong update · ₹25 for not updating a loss.
         Admin review required; no automatic deduction.
       </p>
       <p className="mt-3">
