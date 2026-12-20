@@ -190,9 +190,9 @@ function Lobby() {
             <FairPlayNotice />
           </div>
         </section>
-        <aside>
+        <aside className="order-first lg:order-last">
           <form
-            className="order-first border border-border bg-card p-5 lg:order-last"
+            className="border border-border bg-card p-5"
             onSubmit={(e) => {
               e.preventDefault();
               const parsed = betInputSchema.safeParse({
