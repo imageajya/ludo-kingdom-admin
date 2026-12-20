@@ -16,6 +16,7 @@ const permissionEnum = z.enum([
   "players",
   "kyc",
   "bets",
+  "deposits",
   "withdrawals",
   "transactions",
   "settings",
