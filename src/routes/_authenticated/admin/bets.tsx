@@ -3,6 +3,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { BetStatus, Coins, type BetStatusValue } from "@/components/BetStatus";
 import { Pagination } from "@/components/Pagination";
@@ -17,13 +18,18 @@ function statusValue(s: string | undefined): BetStatusValue | "all" {
   return statuses.find((x) => x === s) ?? "all";
 }
 export const Route = createFileRoute("/_authenticated/admin/bets")({
-  validateSearch: z.object({ status: z.string().optional(), page: z.number().default(1).catch(1) }),
+  validateSearch: z.object({
+    status: z.string().optional(),
+    page: z.number().default(1).catch(1),
+    roomCode: z.string().optional(),
+  }),
   loaderDeps: ({ search }) => ({
     status: statusValue(search.status),
     page: Math.max(1, search.page),
+    roomCode: search.roomCode ?? "",
   }),
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(adminBetsQuery(deps.status, deps.page));
+    await context.queryClient.ensureQueryData(adminBetsQuery(deps.status, deps.page, deps.roomCode));
   },
   head: () => ({
     meta: [
@@ -43,7 +49,8 @@ function Bets() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const page = Math.max(1, search.page);
-  const { data } = useSuspenseQuery(adminBetsQuery(statusValue(search.status), page));
+  const roomCode = search.roomCode ?? "";
+  const { data } = useSuspenseQuery(adminBetsQuery(statusValue(search.status), page, roomCode));
   const qc = useQueryClient();
   const settle = useServerFn(settleBetFn);
   const cleanup = useServerFn(cleanupCancelledChallengesFn);
@@ -65,20 +72,48 @@ function Bets() {
   });
   return (
     <div>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-semibold">Bets & disputes</h2>
-        <select
-          aria-label="Filter bets"
-          className="rounded-xl border-2 border-border bg-card px-3 py-2 text-sm"
-          value={statusValue(search.status)}
-          onChange={(e) => void navigate({ search: { status: e.target.value, page: 1 } })}
-        >
-          {statuses.map((s) => (
-            <option key={s} value={s}>
-              {s === "all" ? "All challenges" : s}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const val = new FormData(e.currentTarget).get("roomCode");
+              void navigate({
+                search: {
+                  status: statusValue(search.status),
+                  page: 1,
+                  roomCode: String(val ?? "").trim() || undefined,
+                },
+              });
+            }}
+            className="flex gap-2"
+          >
+            <Input
+              name="roomCode"
+              defaultValue={roomCode}
+              placeholder="Search by room code"
+              className="w-44"
+            />
+            <Button type="submit" variant="outline" size="sm">
+              Find
+            </Button>
+          </form>
+          <select
+            aria-label="Filter bets"
+            className="rounded-xl border-2 border-border bg-card px-3 py-2 text-sm"
+            value={statusValue(search.status)}
+            onChange={(e) =>
+              void navigate({ search: { status: e.target.value, page: 1, roomCode: roomCode || undefined } })
+            }
+          >
+            {statuses.map((s) => (
+              <option key={s} value={s}>
+                {s === "all" ? "All challenges" : s}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Button variant="destructive" disabled={cleanupMutation.isPending || mutation.isPending} onClick={() => {

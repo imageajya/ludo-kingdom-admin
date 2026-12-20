@@ -205,11 +205,24 @@ export const adminPlayersQuery = (search: string, page: number) =>
     },
   });
 
-export const adminBetsQuery = (status: BetStatusValue | "all", page: number) =>
+export const adminBetsQuery = (status: BetStatusValue | "all", page: number, roomCode = "") =>
   queryOptions({
-    queryKey: ["admin", "bets", status, page],
+    queryKey: ["admin", "bets", status, page, roomCode],
     queryFn: async () => {
       const [from, to] = pageRange(page);
+      const cleanRoom = roomCode.trim().replace(/[%_,()]/g, "");
+      let matchingIds: string[] | null = null;
+      if (cleanRoom) {
+        const { data: roomRows } = await supabase
+          .from("challenge_room_codes")
+          .select("challenge_id")
+          .ilike("room_code", `%${cleanRoom}%`)
+          .limit(50);
+        matchingIds = (roomRows ?? []).map((r) => r.challenge_id);
+        if (matchingIds.length === 0) {
+          return { rows: [], total: 0 };
+        }
+      }
       let query = supabase
         .from("challenges")
         .select(`${BET_COLUMNS}, challenge_room_codes(room_code)`, { count: "exact" })
@@ -217,6 +230,7 @@ export const adminBetsQuery = (status: BetStatusValue | "all", page: number) =>
         .order("id")
         .range(from, to);
       if (status !== "all") query = query.eq("status", status);
+      if (matchingIds) query = query.in("id", matchingIds);
       const result = await query;
       if (result.error) throw new Error(result.error.message);
       return { rows: await withPlayerNames(result.data ?? []), total: result.count ?? 0 };
