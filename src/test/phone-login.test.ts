@@ -67,4 +67,22 @@ describe("Backend BlackSMS OTP login (synthetic fixtures, no SMS)", () => {
     expect(await completePhoneLogin("9876543210", id, "123456", undefined, d)).toEqual({ ok: false, reason: "blocked" });
     expect(d.mintToken).not.toHaveBeenCalled();
   });
+  it("registration cannot send an OTP to an existing suspended account", async () => {
+    const d = deps({ isBlocked: vi.fn(async () => true) });
+    expect(await requestLoginOtp("9876543210", true, "ip", d)).toEqual({ sent: false, reason: "blocked" });
+    expect(d.sendOtp).not.toHaveBeenCalled();
+    expect(d.createAccount).not.toHaveBeenCalled();
+  });
+  it("resending checks suspension again before sending another OTP", async () => {
+    const blocked = vi.fn(async () => false).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const d = deps({ isBlocked: blocked });
+    expect((await requestLoginOtp("9876543210", false, "ip", d)).sent).toBe(true);
+    expect(await requestLoginOtp("9876543210", false, "ip", d)).toEqual({ sent: false, reason: "blocked" });
+    expect(d.sendOtp).toHaveBeenCalledTimes(1);
+  });
+  it("does not send an OTP or falsely report suspension when status lookup fails", async () => {
+    const d = deps({ isBlocked: vi.fn(async () => { throw new Error("Lookup failed"); }) });
+    expect(await requestLoginOtp("9876543210", false, "ip", d)).toEqual({ sent: false, reason: "unavailable" });
+    expect(d.sendOtp).not.toHaveBeenCalled();
+  });
 });

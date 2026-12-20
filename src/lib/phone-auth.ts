@@ -25,7 +25,7 @@ export function loginOtp(input: string): string {
 
 export function loginProblem(reason: string, retryAfter?: number): string {
   if (reason === "not_registered") return "This number is not registered. Register first.";
-  if (reason === "blocked") return "This account is blocked. Contact the site owner.";
+  if (reason === "blocked") return "Your account is suspended. Contact the admin for help. No OTP will be sent while your account is suspended.";
   if (reason === "wait") {
     const wait =
       retryAfter && retryAfter > 90

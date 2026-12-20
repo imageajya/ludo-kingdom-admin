@@ -32,4 +32,7 @@ describe("Phone registration and OTP login form rules", () => {
     await expect(finishPhoneLogin("hash")).resolves.toBeUndefined();
     expect(auth.verifyOtp).toHaveBeenLastCalledWith({ token_hash: "hash", type: "email" });
   });
+  it("explains suspension and that no OTP will be sent", () => {
+    expect(loginProblem("blocked")).toBe("Your account is suspended. Contact the admin for help. No OTP will be sent while your account is suspended.");
+  });
 });

@@ -35,7 +35,8 @@ const liveDeps: LoginDeps = {
   findAccount,
   async isBlocked(userId) {
     const { data, error } = await supabaseAdmin.from("profiles").select("is_blocked").eq("id", userId).maybeSingle();
-    return Boolean(error) || !data || data.is_blocked;
+    if (error || !data) throw new Error("Account status lookup failed.");
+    return data.is_blocked;
   },
   async sendOtp(phone, address) {
     const result = await requestBlackSmsOtp(LOGIN_OWNER, phone, address);
