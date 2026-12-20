@@ -1,0 +1,106 @@
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import { getAdminDepositOrdersFn, manualApproveDepositFn } from "@/lib/mxpay.functions";
+import { formatDateTime } from "@/lib/format";
+
+export const Route = createFileRoute("/_authenticated/admin/deposits")({
+  head: () => ({
+    meta: [{ title: "Deposit Requests — Ludo Royale admin" }],
+  }),
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+  component: AdminDepositsPage,
+});
+
+function AdminDepositsPage() {
+  const qc = useQueryClient();
+  const [utrByOrder, setUtrByOrder] = useState<Record<string, string>>({});
+
+  const { data: rows, isLoading } = useQuery({
+    queryKey: ["admin", "deposit-orders"],
+    queryFn: () => getAdminDepositOrdersFn(),
+  });
+
+  const approveMutation = useMutation({
+    mutationFn: (input: { orderId: string; utr: string }) =>
+      manualApproveDepositFn({ data: input }),
+    onSuccess: () => {
+      toast.success("Deposit manually approved & coins credited");
+      void qc.invalidateQueries({ queryKey: ["admin", "deposit-orders"] });
+      void qc.invalidateQueries({ queryKey: ["admin", "today-payments"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not approve deposit."),
+  });
+
+  return (
+    <div>
+      <h2 className="text-2xl font-semibold">Deposit Requests</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        All UPI deposit requests. Enter a UTR number to manually approve a pending request (prevents
+        duplicate credit from webhook).
+      </p>
+
+      <div className="mt-5 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
+        {isLoading ? (
+          <p className="p-6 text-sm text-muted-foreground">Loading deposit requests...</p>
+        ) : (rows ?? []).length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">No deposit requests yet.</p>
+        ) : (
+          (rows ?? []).map((order) => (
+            <div key={order.orderId} className="flex flex-wrap items-center justify-between gap-4 p-4">
+              <div className="space-y-1">
+                <p className="font-bold">
+                  {order.orderId} • ₹{order.amount}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  User: {order.userId} • {formatDateTime(order.createdAt)}
+                  {order.utr ? ` • UTR: ${order.utr}` : ""}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {order.status !== "TXN_SUCCESS" ? (
+                  <form
+                    className="flex items-center gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const utr = (utrByOrder[order.orderId] ?? "").trim();
+                      if (!utr) {
+                        toast.error("Please enter UTR number.");
+                        return;
+                      }
+                      approveMutation.mutate({ orderId: order.orderId, utr });
+                    }}
+                  >
+                    <Input
+                      value={utrByOrder[order.orderId] ?? ""}
+                      onChange={(e) =>
+                        setUtrByOrder((prev) => ({ ...prev, [order.orderId]: e.target.value }))
+                      }
+                      placeholder="Enter UTR"
+                      className="w-40"
+                      required
+                    />
+                    <Button type="submit" size="sm" disabled={approveMutation.isPending}>
+                      Approve
+                    </Button>
+                  </form>
+                ) : (
+                  <span className="rounded-full bg-ludo-green/15 px-3 py-1 text-xs font-bold text-ludo-green">
+                    SUCCESS
+                  </span>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

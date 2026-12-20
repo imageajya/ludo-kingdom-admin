@@ -205,6 +205,65 @@ export async function listUserDepositOrders(userId: string): Promise<DepositOrde
   return all.filter((r) => r.userId === userId).slice(0, 25);
 }
 
+export async function listAllDepositOrders(): Promise<DepositOrderRecord[]> {
+  return readDepositOrders();
+}
+
+export async function manualApproveDepositOrder(input: {
+  adminId: string;
+  orderId: string;
+  utr: string;
+}): Promise<DepositOrderRecord> {
+  const cleanUtr = input.utr.trim();
+  if (!cleanUtr) throw new Error("UTR is required to approve a deposit.");
+
+  const orders = await readDepositOrders();
+  const target = orders.find((o) => o.orderId === input.orderId);
+  if (!target) throw new Error("Deposit order not found.");
+  if (target.status === "TXN_SUCCESS") {
+    throw new Error("This deposit order is already approved.");
+  }
+
+  const { data: existingByOrder } = await supabaseAdmin
+    .from("coin_transactions")
+    .select("id")
+    .ilike("note", `%${input.orderId}%`)
+    .limit(1);
+  if (existingByOrder && existingByOrder.length > 0) {
+    throw new Error("Coins for this order have already been credited.");
+  }
+
+  const { data: existingByUtr } = await supabaseAdmin
+    .from("coin_transactions")
+    .select("id")
+    .ilike("note", `%UTR: ${cleanUtr}%`)
+    .limit(1);
+  if (existingByUtr && existingByUtr.length > 0) {
+    throw new Error("This UTR has already been used to credit coins.");
+  }
+
+  const coinsToCredit = Math.floor(Number(target.amount));
+  if (!Number.isFinite(coinsToCredit) || coinsToCredit <= 0) {
+    throw new Error("Invalid deposit amount.");
+  }
+
+  const { error } = await supabaseAdmin.rpc("apply_coin_change", {
+    _user: target.userId,
+    _amount: coinsToCredit,
+    _reason: "admin_adjustment",
+    _challenge: null as unknown as string,
+    _by: input.adminId,
+    _note: `Coin purchase via UPI (${target.orderId}, UTR: ${cleanUtr})`,
+  });
+  if (error) failFrom(error);
+
+  target.status = "TXN_SUCCESS";
+  target.utr = cleanUtr;
+  target.updatedAt = new Date().toISOString();
+  await writeDepositOrders(orders);
+  return target;
+}
+
 const MXPAY_CREATE_URL = "https://mxpay.vip/api/public/v1/order/create";
 
 function getPayhubKey(): string {

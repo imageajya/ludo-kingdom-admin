@@ -3,6 +3,7 @@ export const ADMIN_PERMISSIONS = [
   { key: "players", label: "Users", to: "/admin/players" },
   { key: "kyc", label: "KYC", to: "/admin/kyc" },
   { key: "bets", label: "Bets & disputes", to: "/admin/bets" },
+  { key: "deposits", label: "Deposits", to: "/admin/deposits" },
   { key: "withdrawals", label: "Withdrawals", to: "/admin/withdrawals" },
   { key: "transactions", label: "Coin history", to: "/admin/transactions" },
   { key: "settings", label: "Settings", to: "/admin/settings" },
