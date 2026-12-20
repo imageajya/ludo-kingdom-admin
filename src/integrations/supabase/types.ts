@@ -469,6 +469,10 @@ export type Database = {
         Args: { _challenge: string; _user: string }
         Returns: undefined
       }
+      admin_search_players: {
+        Args: { _page?: number; _search?: string }
+        Returns: Json
+      }
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       apply_coin_change: {
         Args: {

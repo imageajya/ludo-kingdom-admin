@@ -79,7 +79,8 @@ function Players() {
           <Input
             name="q"
             aria-label="Search players"
-            placeholder="Search by name"
+            placeholder="Search by name or mobile number"
+            maxLength={100}
             defaultValue={search.q ?? ""}
           />
           <Button variant="outline">Search</Button>
@@ -103,6 +104,9 @@ function Players() {
                   {p.is_blocked ? (
                     <span className="ml-2 text-xs text-destructive">Blocked</span>
                   ) : null}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Mobile: {p.phone || "Not linked"}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {p.games_won} wins · {p.games_played} matches

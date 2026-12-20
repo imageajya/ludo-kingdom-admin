@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
+import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -183,30 +184,24 @@ export const adminPlayersQuery = (search: string, page: number) =>
   queryOptions({
     queryKey: ["admin", "players", search, page],
     queryFn: async () => {
-      const [from, to] = pageRange(page);
-      let query = supabase
-        .from("profiles")
-        .select(
-          "id, display_name, games_played, games_won, is_blocked, created_at, wallets(coins)",
-          {
-            count: "exact",
-          },
-        )
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(from, to);
-      const term = search.trim().replace(/[%_,()]/g, "");
-      if (term) query = query.ilike("display_name", `%${term}%`);
-      const [players, admins] = await Promise.all([
-        query,
-        supabase.from("user_roles").select("user_id").eq("role", "admin"),
-      ]);
-      if (players.error) throw new Error(players.error.message);
-      return {
-        rows: players.data,
-        total: players.count ?? 0,
-        adminIds: (check(admins) ?? []).map((r) => r.user_id),
-      };
+      const result = await supabase.rpc("admin_search_players", {
+        _search: search.trim(),
+        _page: Math.max(1, Math.floor(page)),
+      });
+      return z.object({
+        rows: z.array(z.object({
+          id: z.string(),
+          display_name: z.string(),
+          phone: z.string(),
+          games_played: z.number(),
+          games_won: z.number(),
+          is_blocked: z.boolean(),
+          created_at: z.string(),
+          wallets: z.object({ coins: z.number() }),
+        })),
+        total: z.number(),
+        adminIds: z.array(z.string()),
+      }).parse(check(result));
     },
   });
 
