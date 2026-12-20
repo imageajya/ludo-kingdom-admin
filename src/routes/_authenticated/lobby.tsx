@@ -192,7 +192,7 @@ function Lobby() {
         </section>
         <aside>
           <form
-            className="border border-border bg-card p-5"
+            className="order-first border border-border bg-card p-5 lg:order-last"
             onSubmit={(e) => {
               e.preventDefault();
               const parsed = betInputSchema.safeParse({
