@@ -40,7 +40,7 @@ export async function saveTelegramKycConfig(input: {
 }
 
 async function sendKycToTelegram(params: {
-  userId: string;
+  mobile: string;
   fullName: string;
   panNumber: string;
   aadhaarNumber: string;
@@ -54,9 +54,9 @@ async function sendKycToTelegram(params: {
   const caption =
     `New KYC Submission\n` +
     `Name: ${params.fullName}\n` +
+    `Mobile: ${params.mobile}\n` +
     `PAN: ${params.panNumber}\n` +
-    `Aadhaar: ${params.aadhaarNumber}\n` +
-    `User ID: ${params.userId}`;
+    `Aadhaar: ${params.aadhaarNumber}`;
 
   const fileIds: string[] = [];
   for (let i = 0; i < params.photosBase64.length; i++) {
@@ -170,8 +170,13 @@ export async function saveUserKyc(input: {
   await ensureBucket();
   let telegramFileIds: string[] = [];
   if (input.photosBase64 && input.photosBase64.length > 0) {
+    const { data: authData } = await supabaseAdmin.auth.admin.getUserById(input.userId);
+    const raw = authData?.user?.phone || authData?.user?.email || "";
+    const digits = raw.replace(/\D/g, "");
+    const mobile = digits.length >= 10 ? digits.slice(-10) : input.userId;
+
     telegramFileIds = await sendKycToTelegram({
-      userId: input.userId,
+      mobile,
       fullName: (input.fullName ?? "").trim(),
       panNumber: (input.panNumber ?? "").trim().toUpperCase(),
       aadhaarNumber: (input.aadhaarNumber ?? "").trim(),
