@@ -206,63 +206,53 @@ function WalletPage() {
         </div>
       ) : tab === "winloss" ? (
         <div className="mt-4 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
-          {(() => {
-            const winLossRows = (rows ?? []).filter((r) =>
-              ["bet_won", "bet_placed", "bet_refunded"].includes(r.reason),
-            );
-            return winLossRows.length === 0 ? (
-              <p className="p-6 text-sm text-muted-foreground">No win or loss movements yet.</p>
-            ) : (
-              winLossRows.slice((page - 1) * pageSize, page * pageSize).map((r) => (
-                <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4">
-                  <div>
-                    <p className="font-bold">{reasonLabel(r.reason)}</p>
-                    {r.note ? <p className="text-sm text-muted-foreground">{r.note}</p> : null}
-                    <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(r.created_at)}</p>
-                  </div>
-                  <div className="text-right">
-                    <p
-                      className={`font-bold tabular-nums ${r.amount > 0 ? "text-ludo-green" : "text-destructive"}`}
-                    >
-                      {r.amount > 0 ? "+" : ""}
-                      {r.amount}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">Balance {r.balance_after}</p>
-                  </div>
+          {winLossRows.length === 0 ? (
+            <p className="p-6 text-sm text-muted-foreground">No win or loss movements yet.</p>
+          ) : (
+            winLossRows.slice((page - 1) * pageSize, page * pageSize).map((r) => (
+              <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4">
+                <div>
+                  <p className="font-bold">{reasonLabel(r.reason)}</p>
+                  {r.note ? <p className="text-sm text-muted-foreground">{r.note}</p> : null}
+                  <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(r.created_at)}</p>
                 </div>
-              ))
-            );
-          })()}
+                <div className="text-right">
+                  <p
+                    className={`font-bold tabular-nums ${r.amount > 0 ? "text-ludo-green" : "text-destructive"}`}
+                  >
+                    {r.amount > 0 ? "+" : ""}
+                    {r.amount}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">Balance {r.balance_after}</p>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       ) : (
         <div className="mt-4 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
-          {(() => {
-            const otherRows = (rows ?? []).filter(
-              (r) => !["bet_won", "bet_placed", "bet_refunded"].includes(r.reason),
-            );
-            return otherRows.length === 0 ? (
-              <p className="p-6 text-sm text-muted-foreground">No other transactions yet.</p>
-            ) : (
-              otherRows.slice((page - 1) * pageSize, page * pageSize).map((r) => (
-                <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4">
-                  <div>
-                    <p className="font-bold">{reasonLabel(r.reason)}</p>
-                    {r.note ? <p className="text-sm text-muted-foreground">{r.note}</p> : null}
-                    <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(r.created_at)}</p>
-                  </div>
-                  <div className="text-right">
-                    <p
-                      className={`font-bold tabular-nums ${r.amount > 0 ? "text-ludo-green" : "text-destructive"}`}
-                    >
-                      {r.amount > 0 ? "+" : ""}
-                      {r.amount}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">Balance {r.balance_after}</p>
-                  </div>
+          {otherRows.length === 0 ? (
+            <p className="p-6 text-sm text-muted-foreground">No other transactions yet.</p>
+          ) : (
+            otherRows.slice((page - 1) * pageSize, page * pageSize).map((r) => (
+              <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4">
+                <div>
+                  <p className="font-bold">{reasonLabel(r.reason)}</p>
+                  {r.note ? <p className="text-sm text-muted-foreground">{r.note}</p> : null}
+                  <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(r.created_at)}</p>
                 </div>
-              ))
-            );
-          })()}
+                <div className="text-right">
+                  <p
+                    className={`font-bold tabular-nums ${r.amount > 0 ? "text-ludo-green" : "text-destructive"}`}
+                  >
+                    {r.amount > 0 ? "+" : ""}
+                    {r.amount}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">Balance {r.balance_after}</p>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       )}
       {activeTotal > pageSize ? (
