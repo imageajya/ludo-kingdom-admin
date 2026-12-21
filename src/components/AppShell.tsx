@@ -38,6 +38,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isAdminRoute = pathname.startsWith("/admin");
 
   useEffect(() => {
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    const lastActive = Number(localStorage.getItem("ludo_last_active") || "0");
+    if (lastActive > 0 && Date.now() - lastActive > sevenDaysMs) {
+      localStorage.removeItem("ludo_last_active");
+      void handleSignOut();
+      return;
+    }
+    localStorage.setItem("ludo_last_active", String(Date.now()));
+
     const ref = localStorage.getItem("ludo_ref");
     if (ref && ref !== me.id) {
       localStorage.removeItem("ludo_ref");
