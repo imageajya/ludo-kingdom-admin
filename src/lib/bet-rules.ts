@@ -37,6 +37,7 @@ export const betInputSchema = z.object({
     .number()
     .int("Use a whole number of coins")
     .min(MIN_BET, `Minimum bet is ${MIN_BET} coins`)
+    .refine((n) => n % 50 === 0, "Bet amount must be a multiple of 50 (e.g. 50, 100, 150)")
     .max(MAX_BET, "That bet is too large"),
   roomCode: roomCodeSchema,
 });
