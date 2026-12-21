@@ -50,10 +50,10 @@ function WalletPage() {
   const depositWallet = Math.max(0, me.coins - withdrawableWallet);
 
   const winLossRows = (rows ?? []).filter((r) =>
-    ["bet_won", "bet_placed", "bet_refunded"].includes(r.reason),
+    ["bet_won", "bet_placed", "bet_refund", "bet_refunded"].includes(r.reason),
   );
   const otherRows = (rows ?? []).filter(
-    (r) => !["bet_won", "bet_placed", "bet_refunded"].includes(r.reason),
+    (r) => !["bet_won", "bet_placed", "bet_refund", "bet_refunded"].includes(r.reason),
   );
   const activeTotal =
     tab === "deposit"
