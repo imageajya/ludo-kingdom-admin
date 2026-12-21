@@ -141,6 +141,25 @@ export async function createWithdrawalRequest(input: {
   ifsc?: string | undefined;
   bankName?: string | undefined;
 }): Promise<WithdrawalRequest> {
+  const nowDate = new Date();
+  const istMinutes = (nowDate.getUTCHours() * 60 + nowDate.getUTCMinutes() + 330) % 1440;
+  const istHour = Math.floor(istMinutes / 60);
+  if (istHour >= 0 && istHour < 8) {
+    throw new Error("Withdrawals are closed from 12:00 AM to 8:00 AM IST.");
+  }
+
+  const allExisting = await readAllWithdrawals();
+  const sixHoursMs = 6 * 60 * 60 * 1000;
+  const recent = allExisting.find(
+    (w) =>
+      w.userId === input.userId &&
+      w.status !== "REJECTED" &&
+      nowDate.getTime() - new Date(w.createdAt).getTime() < sixHoursMs,
+  );
+  if (recent) {
+    throw new Error("You can only request 1 withdrawal every 6 hours.");
+  }
+
   const settings = await getWithdrawalSettings();
   const amount = Math.floor(Number(input.amount));
   if (!Number.isFinite(amount) || amount < settings.minWithdraw) {
