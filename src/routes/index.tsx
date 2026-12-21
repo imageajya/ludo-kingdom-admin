@@ -103,8 +103,15 @@ function Home() {
           </DropdownMenu>
         </div>
       </header>
-      <div className="bg-notice px-4 py-2 text-center text-sm font-bold text-notice-foreground">
-        Welcome to Ludo Royale · Play fair. Have fun.
+      <div className="bg-notice overflow-hidden py-2 text-sm font-bold text-notice-foreground">
+        <style>{`@keyframes ludoTicker{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}`}</style>
+        <div
+          className="whitespace-nowrap"
+          style={{ animation: "ludoTicker 22s linear infinite" }}
+        >
+          Sabko Ludo khelne ke liye Refer Karo Or Lifetime refferal Bonus Banao❤️‍🔥 Refer Bonus is
+          Lifetime Bonus kyc bonus also available🔥Contact admin for any help.
+        </div>
       </div>
       <div className="bg-wallet-strip px-4 py-2 text-center text-sm font-semibold text-wallet-strip-foreground">
 
