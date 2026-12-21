@@ -21,6 +21,8 @@ export const Route = createFileRoute("/_authenticated/admin/deposits")({
 function AdminDepositsPage() {
   const qc = useQueryClient();
   const [utrByOrder, setUtrByOrder] = useState<Record<string, string>>({});
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
 
   const { data: rows, isLoading } = useQuery({
     queryKey: ["admin", "deposit-orders"],
@@ -52,7 +54,7 @@ function AdminDepositsPage() {
         ) : (rows ?? []).length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">No deposit requests yet.</p>
         ) : (
-          (rows ?? []).map((order) => (
+          (rows ?? []).slice((page - 1) * pageSize, page * pageSize).map((order) => (
             <div key={order.orderId} className="flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="space-y-1">
                 <p className="font-bold">
@@ -101,6 +103,29 @@ function AdminDepositsPage() {
           ))
         )}
       </div>
+      {(rows ?? []).length > pageSize ? (
+        <div className="mt-4 flex items-center justify-between text-sm">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            Previous
+          </Button>
+          <span className="text-muted-foreground">
+            Page {page} of {Math.ceil((rows ?? []).length / pageSize)}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page * pageSize >= (rows ?? []).length}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

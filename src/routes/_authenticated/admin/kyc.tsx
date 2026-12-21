@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/_authenticated/admin/kyc")({
 
 function AdminKycPage() {
   const qc = useQueryClient();
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
   const { data: records, isLoading } = useQuery({
     queryKey: ["admin", "kyc"],
     queryFn: () => getAllKycFn(),
@@ -63,7 +66,7 @@ function AdminKycPage() {
         ) : list.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">No KYC submissions yet.</p>
         ) : (
-          list.map((item) => (
+          list.slice((page - 1) * pageSize, page * pageSize).map((item) => (
             <div key={item.userId} className="flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="space-y-1">
                 <p className="font-bold">{item.fullName}</p>
@@ -161,6 +164,29 @@ function AdminKycPage() {
           ))
         )}
       </div>
+      {list.length > pageSize ? (
+        <div className="mt-4 flex items-center justify-between text-sm">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            Previous
+          </Button>
+          <span className="text-muted-foreground">
+            Page {page} of {Math.ceil(list.length / pageSize)}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page * pageSize >= list.length}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
