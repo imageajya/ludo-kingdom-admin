@@ -275,7 +275,8 @@ function Lobby() {
               inputMode="numeric"
               placeholder="Code from your Ludo app"
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              maxLength={8}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 8))}
               required
             />
             <p className="mt-2 text-xs text-muted-foreground">
