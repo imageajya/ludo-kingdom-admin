@@ -20,10 +20,12 @@ function KycPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
-  const [idType, setIdType] = useState<"PAN" | "AADHAAR">("PAN");
-  const [idNumber, setIdNumber] = useState("");
-  const [frontPhoto, setFrontPhoto] = useState<string | null>(null);
-  const [backPhoto, setBackPhoto] = useState<string | null>(null);
+  const [panNumber, setPanNumber] = useState("");
+  const [aadhaarNumber, setAadhaarNumber] = useState("");
+  const [panFront, setPanFront] = useState<string | null>(null);
+  const [panBack, setPanBack] = useState<string | null>(null);
+  const [aadhaarFront, setAadhaarFront] = useState<string | null>(null);
+  const [aadhaarBack, setAadhaarBack] = useState<string | null>(null);
 
   function readImageFile(file: File | undefined, setter: (v: string | null) => void) {
     if (!file) {
@@ -42,11 +44,15 @@ function KycPage() {
 
   const mutation = useMutation({
     mutationFn: () => {
-      const photos = [frontPhoto, backPhoto].filter((p): p is string => Boolean(p));
-      if (photos.length === 0) {
-        throw new Error("Please upload your ID photo.");
+      const photos = [panFront, panBack, aadhaarFront, aadhaarBack].filter(
+        (p): p is string => Boolean(p),
+      );
+      if (photos.length < 4) {
+        throw new Error("Please upload PAN Front, PAN Back, Aadhaar Front, and Aadhaar Back photos.");
       }
-      return submitKycFn({ data: { fullName, idType, idNumber, photosBase64: photos } });
+      return submitKycFn({
+        data: { fullName, panNumber, aadhaarNumber, photosBase64: photos },
+      });
     },
     onSuccess: async () => {
       toast.success("KYC completed! You can now play and deposit.");
@@ -153,60 +159,81 @@ function KycPage() {
         </div>
 
         <div>
-          <Label>ID Type</Label>
-          <div className="mt-2 grid grid-cols-2 gap-3">
-            <Button
-              type="button"
-              variant={idType === "PAN" ? "default" : "outline"}
-              onClick={() => setIdType("PAN")}
-            >
-              PAN Card
-            </Button>
-            <Button
-              type="button"
-              variant={idType === "AADHAAR" ? "default" : "outline"}
-              onClick={() => setIdType("AADHAAR")}
-            >
-              Aadhaar Card
-            </Button>
+          <Label htmlFor="pan-number">PAN Number</Label>
+          <Input
+            id="pan-number"
+            value={panNumber}
+            onChange={(e) => setPanNumber(e.target.value.toUpperCase())}
+            placeholder="ABCDE1234F"
+            minLength={10}
+            maxLength={10}
+            required
+            className="mt-1.5"
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="pan-front">PAN Front Photo</Label>
+            <Input
+              id="pan-front"
+              type="file"
+              accept="image/*"
+              required
+              onChange={(e) => readImageFile(e.target.files?.[0], setPanFront)}
+              className="mt-1.5"
+            />
+          </div>
+          <div>
+            <Label htmlFor="pan-back">PAN Back Photo</Label>
+            <Input
+              id="pan-back"
+              type="file"
+              accept="image/*"
+              required
+              onChange={(e) => readImageFile(e.target.files?.[0], setPanBack)}
+              className="mt-1.5"
+            />
           </div>
         </div>
 
         <div>
-          <Label htmlFor="kyc-id">{idType === "PAN" ? "PAN Number" : "Aadhaar Number"}</Label>
+          <Label htmlFor="aadhaar-number">Aadhaar Number</Label>
           <Input
-            id="kyc-id"
-            value={idNumber}
-            onChange={(e) => setIdNumber(e.target.value.toUpperCase())}
-            placeholder={idType === "PAN" ? "ABCDE1234F" : "12-digit Aadhaar number"}
-            minLength={8}
-            maxLength={20}
+            id="aadhaar-number"
+            value={aadhaarNumber}
+            onChange={(e) => setAadhaarNumber(e.target.value.replace(/\D/g, ""))}
+            placeholder="12-digit Aadhaar number"
+            minLength={12}
+            maxLength={12}
             required
             className="mt-1.5"
           />
         </div>
 
-        <div>
-          <Label htmlFor="kyc-front">ID Front Photo</Label>
-          <Input
-            id="kyc-front"
-            type="file"
-            accept="image/*"
-            required
-            onChange={(e) => readImageFile(e.target.files?.[0], setFrontPhoto)}
-            className="mt-1.5"
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="kyc-back">ID Back / Selfie Photo (optional)</Label>
-          <Input
-            id="kyc-back"
-            type="file"
-            accept="image/*"
-            onChange={(e) => readImageFile(e.target.files?.[0], setBackPhoto)}
-            className="mt-1.5"
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="aadhaar-front">Aadhaar Front Photo</Label>
+            <Input
+              id="aadhaar-front"
+              type="file"
+              accept="image/*"
+              required
+              onChange={(e) => readImageFile(e.target.files?.[0], setAadhaarFront)}
+              className="mt-1.5"
+            />
+          </div>
+          <div>
+            <Label htmlFor="aadhaar-back">Aadhaar Back Photo</Label>
+            <Input
+              id="aadhaar-back"
+              type="file"
+              accept="image/*"
+              required
+              onChange={(e) => readImageFile(e.target.files?.[0], setAadhaarBack)}
+              className="mt-1.5"
+            />
+          </div>
         </div>
 
         <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">

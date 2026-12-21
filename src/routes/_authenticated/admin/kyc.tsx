@@ -68,7 +68,9 @@ function AdminKycPage() {
               <div className="space-y-1">
                 <p className="font-bold">{item.fullName}</p>
                 <p className="text-sm text-muted-foreground">
-                  {item.idType}: {item.idNumber}
+                  {item.panNumber || item.aadhaarNumber
+                    ? `PAN: ${item.panNumber ?? "—"} • Aadhaar: ${item.aadhaarNumber ?? "—"}`
+                    : `${item.idType}: ${item.idNumber}`}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   User: {item.userId} • Submitted {formatDateTime(item.submittedAt)}

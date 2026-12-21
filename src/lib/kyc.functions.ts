@@ -27,9 +27,9 @@ export const submitKycFn = createServerFn({ method: "POST" })
     z
       .object({
         fullName: z.string().trim().min(3, "Enter your full legal name").max(100),
-        idType: z.enum(["PAN", "AADHAAR"]),
-        idNumber: z.string().trim().min(8, "Enter a valid ID number").max(20),
-        photosBase64: z.array(z.string()).min(1, "Upload at least 1 ID photo").max(2),
+        panNumber: z.string().trim().min(10, "Enter a valid PAN number").max(10),
+        aadhaarNumber: z.string().trim().min(12, "Enter a valid 12-digit Aadhaar number").max(12),
+        photosBase64: z.array(z.string()).min(4, "Upload PAN and Aadhaar front & back photos").max(4),
       })
       .parse(d),
   )
@@ -38,8 +38,8 @@ export const submitKycFn = createServerFn({ method: "POST" })
     return saveUserKyc({
       userId: context.userId,
       fullName: data.fullName,
-      idType: data.idType,
-      idNumber: data.idNumber,
+      panNumber: data.panNumber,
+      aadhaarNumber: data.aadhaarNumber,
       photosBase64: data.photosBase64,
     });
   });
