@@ -122,7 +122,7 @@ export const manualApproveDepositFn = createServerFn({ method: "POST" })
     z
       .object({
         orderId: z.string().min(1),
-        utr: z.string().trim().min(4, "Enter a valid UTR number").max(64),
+        utr: z.string().trim().regex(/^\d{12}$/, "Enter a valid 12-digit UTR number"),
       })
       .parse(d),
   )

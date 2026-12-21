@@ -28,7 +28,7 @@ export const submitKycFn = createServerFn({ method: "POST" })
       .object({
         fullName: z.string().trim().min(3, "Enter your full legal name").max(100),
         panNumber: z.string().trim().min(10, "Enter a valid PAN number").max(10),
-        aadhaarNumber: z.string().trim().min(12, "Enter a valid 12-digit Aadhaar number").max(12),
+        aadhaarNumber: z.string().trim().regex(/^\d{12}$/, "Enter a valid 12-digit Aadhaar number"),
         photosBase64: z.array(z.string()).min(4, "Upload PAN and Aadhaar front & back photos").max(4),
       })
       .parse(d),

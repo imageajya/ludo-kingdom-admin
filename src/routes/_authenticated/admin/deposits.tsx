@@ -85,7 +85,9 @@ function AdminDepositsPage() {
                       onChange={(e) =>
                         setUtrByOrder((prev) => ({ ...prev, [order.orderId]: e.target.value }))
                       }
-                      placeholder="Enter UTR"
+                      placeholder="12-digit UTR"
+                      minLength={12}
+                      maxLength={12}
                       className="w-40"
                       required
                     />
