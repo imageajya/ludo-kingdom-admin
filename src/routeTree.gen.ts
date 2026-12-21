@@ -23,6 +23,7 @@ import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminBetsRouteImport } from './routes/_authenticated/admin/bets'
+import { Route as AuthenticatedAdminDepositsRouteImport } from './routes/_authenticated/admin/deposits'
 import { Route as AuthenticatedAdminKycRouteImport } from './routes/_authenticated/admin/kyc'
 import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenticated/admin/orders'
 import { Route as AuthenticatedAdminPlayersRouteImport } from './routes/_authenticated/admin/players'
@@ -32,6 +33,7 @@ import { Route as AuthenticatedAdminWithdrawalsRouteImport } from './routes/_aut
 import { Route as AuthenticatedBetsBetIdRouteImport } from './routes/_authenticated/bets/$betId'
 import { Route as ApiMxpayCallbackRouteImport } from './routes/api/mxpay/callback'
 import { Route as ApiMxpayCallbackLogRouteImport } from './routes/api/mxpay/callback-log'
+import { Route as AuthenticatedAdminPlayersPlayerIdRouteImport } from './routes/_authenticated/admin/players_.$playerId'
 import { Route as AuthenticatedAdminWithdrawalsWithdrawalIdRouteImport } from './routes/_authenticated/admin/withdrawals_.$withdrawalId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -104,6 +106,12 @@ const AuthenticatedAdminBetsRoute = AuthenticatedAdminBetsRouteImport.update({
   path: '/bets',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminDepositsRoute =
+  AuthenticatedAdminDepositsRouteImport.update({
+    id: '/deposits',
+    path: '/deposits',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminKycRoute = AuthenticatedAdminKycRouteImport.update({
   id: '/kyc',
   path: '/kyc',
@@ -154,6 +162,12 @@ const ApiMxpayCallbackLogRoute = ApiMxpayCallbackLogRouteImport.update({
   path: '/api/mxpay/callback-log',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminPlayersPlayerIdRoute =
+  AuthenticatedAdminPlayersPlayerIdRouteImport.update({
+    id: '/players_/$playerId',
+    path: '/players/$playerId',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminWithdrawalsWithdrawalIdRoute =
   AuthenticatedAdminWithdrawalsWithdrawalIdRouteImport.update({
     id: '/withdrawals_/$withdrawalId',
@@ -174,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof AuthenticatedWalletRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/bets': typeof AuthenticatedAdminBetsRoute
+  '/admin/deposits': typeof AuthenticatedAdminDepositsRoute
   '/admin/kyc': typeof AuthenticatedAdminKycRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/admin/players': typeof AuthenticatedAdminPlayersRoute
@@ -184,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/api/mxpay/callback': typeof ApiMxpayCallbackRoute
   '/api/mxpay/callback-log': typeof ApiMxpayCallbackLogRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/admin/players/$playerId': typeof AuthenticatedAdminPlayersPlayerIdRoute
   '/admin/withdrawals/$withdrawalId': typeof AuthenticatedAdminWithdrawalsWithdrawalIdRoute
 }
 export interface FileRoutesByTo {
@@ -198,6 +214,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof AuthenticatedWalletRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/bets': typeof AuthenticatedAdminBetsRoute
+  '/admin/deposits': typeof AuthenticatedAdminDepositsRoute
   '/admin/kyc': typeof AuthenticatedAdminKycRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/admin/players': typeof AuthenticatedAdminPlayersRoute
@@ -208,6 +225,7 @@ export interface FileRoutesByTo {
   '/api/mxpay/callback': typeof ApiMxpayCallbackRoute
   '/api/mxpay/callback-log': typeof ApiMxpayCallbackLogRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/admin/players/$playerId': typeof AuthenticatedAdminPlayersPlayerIdRoute
   '/admin/withdrawals/$withdrawalId': typeof AuthenticatedAdminWithdrawalsWithdrawalIdRoute
 }
 export interface FileRoutesById {
@@ -225,6 +243,7 @@ export interface FileRoutesById {
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/admin_/login': typeof AdminLoginRoute
   '/_authenticated/admin/bets': typeof AuthenticatedAdminBetsRoute
+  '/_authenticated/admin/deposits': typeof AuthenticatedAdminDepositsRoute
   '/_authenticated/admin/kyc': typeof AuthenticatedAdminKycRoute
   '/_authenticated/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/_authenticated/admin/players': typeof AuthenticatedAdminPlayersRoute
@@ -235,6 +254,7 @@ export interface FileRoutesById {
   '/api/mxpay/callback': typeof ApiMxpayCallbackRoute
   '/api/mxpay/callback-log': typeof ApiMxpayCallbackLogRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/admin/players_/$playerId': typeof AuthenticatedAdminPlayersPlayerIdRoute
   '/_authenticated/admin/withdrawals_/$withdrawalId': typeof AuthenticatedAdminWithdrawalsWithdrawalIdRoute
 }
 export interface FileRouteTypes {
@@ -252,6 +272,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/admin/login'
     | '/admin/bets'
+    | '/admin/deposits'
     | '/admin/kyc'
     | '/admin/orders'
     | '/admin/players'
@@ -262,6 +283,7 @@ export interface FileRouteTypes {
     | '/api/mxpay/callback'
     | '/api/mxpay/callback-log'
     | '/admin/'
+    | '/admin/players/$playerId'
     | '/admin/withdrawals/$withdrawalId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -276,6 +298,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/admin/login'
     | '/admin/bets'
+    | '/admin/deposits'
     | '/admin/kyc'
     | '/admin/orders'
     | '/admin/players'
@@ -286,6 +309,7 @@ export interface FileRouteTypes {
     | '/api/mxpay/callback'
     | '/api/mxpay/callback-log'
     | '/admin'
+    | '/admin/players/$playerId'
     | '/admin/withdrawals/$withdrawalId'
   id:
     | '__root__'
@@ -302,6 +326,7 @@ export interface FileRouteTypes {
     | '/_authenticated/wallet'
     | '/admin_/login'
     | '/_authenticated/admin/bets'
+    | '/_authenticated/admin/deposits'
     | '/_authenticated/admin/kyc'
     | '/_authenticated/admin/orders'
     | '/_authenticated/admin/players'
@@ -312,6 +337,7 @@ export interface FileRouteTypes {
     | '/api/mxpay/callback'
     | '/api/mxpay/callback-log'
     | '/_authenticated/admin/'
+    | '/_authenticated/admin/players_/$playerId'
     | '/_authenticated/admin/withdrawals_/$withdrawalId'
   fileRoutesById: FileRoutesById
 }
@@ -426,6 +452,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBetsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/deposits': {
+      id: '/_authenticated/admin/deposits'
+      path: '/deposits'
+      fullPath: '/admin/deposits'
+      preLoaderRoute: typeof AuthenticatedAdminDepositsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/kyc': {
       id: '/_authenticated/admin/kyc'
       path: '/kyc'
@@ -489,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMxpayCallbackLogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/players_/$playerId': {
+      id: '/_authenticated/admin/players_/$playerId'
+      path: '/players/$playerId'
+      fullPath: '/admin/players/$playerId'
+      preLoaderRoute: typeof AuthenticatedAdminPlayersPlayerIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/withdrawals_/$withdrawalId': {
       id: '/_authenticated/admin/withdrawals_/$withdrawalId'
       path: '/withdrawals/$withdrawalId'
@@ -501,6 +541,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminBetsRoute: typeof AuthenticatedAdminBetsRoute
+  AuthenticatedAdminDepositsRoute: typeof AuthenticatedAdminDepositsRoute
   AuthenticatedAdminKycRoute: typeof AuthenticatedAdminKycRoute
   AuthenticatedAdminOrdersRoute: typeof AuthenticatedAdminOrdersRoute
   AuthenticatedAdminPlayersRoute: typeof AuthenticatedAdminPlayersRoute
@@ -508,12 +549,14 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminTransactionsRoute: typeof AuthenticatedAdminTransactionsRoute
   AuthenticatedAdminWithdrawalsRoute: typeof AuthenticatedAdminWithdrawalsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminPlayersPlayerIdRoute: typeof AuthenticatedAdminPlayersPlayerIdRoute
   AuthenticatedAdminWithdrawalsWithdrawalIdRoute: typeof AuthenticatedAdminWithdrawalsWithdrawalIdRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
     AuthenticatedAdminBetsRoute: AuthenticatedAdminBetsRoute,
+    AuthenticatedAdminDepositsRoute: AuthenticatedAdminDepositsRoute,
     AuthenticatedAdminKycRoute: AuthenticatedAdminKycRoute,
     AuthenticatedAdminOrdersRoute: AuthenticatedAdminOrdersRoute,
     AuthenticatedAdminPlayersRoute: AuthenticatedAdminPlayersRoute,
@@ -521,6 +564,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminTransactionsRoute: AuthenticatedAdminTransactionsRoute,
     AuthenticatedAdminWithdrawalsRoute: AuthenticatedAdminWithdrawalsRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+    AuthenticatedAdminPlayersPlayerIdRoute:
+      AuthenticatedAdminPlayersPlayerIdRoute,
     AuthenticatedAdminWithdrawalsWithdrawalIdRoute:
       AuthenticatedAdminWithdrawalsWithdrawalIdRoute,
   }

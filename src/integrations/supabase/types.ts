@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_player_view_logs: {
+        Row: {
+          admin_id: string
+          id: string
+          player_id: string
+          viewed_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id: string
+          id?: string
+          player_id: string
+          viewed_at?: string
+        }
+        Update: {
+          admin_id?: string
+          id?: string
+          player_id?: string
+          viewed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_player_view_logs_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_player_view_logs_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           admin_whatsapp: string
@@ -498,6 +535,16 @@ export type Database = {
       accept_challenge: {
         Args: { _challenge: string; _user: string }
         Returns: undefined
+      }
+      admin_player_report: {
+        Args: {
+          _by: string
+          _outcome?: string
+          _page?: number
+          _player: string
+          _view?: boolean
+        }
+        Returns: Json
       }
       admin_search_players: {
         Args: { _page?: number; _search?: string }

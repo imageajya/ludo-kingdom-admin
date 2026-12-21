@@ -1,0 +1,1 @@
+ALTER POLICY "Admins read player-view audit" ON public.admin_player_view_logs USING ((SELECT public.has_role((SELECT auth.uid()),'admin')));

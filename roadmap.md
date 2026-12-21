@@ -27,3 +27,5 @@
 - [x] Fix only the four selected broad-read security findings for profiles, settings, legacy games and seats; scoped access tests pass, player/admin screens checked with temporary fixtures, and selected findings resolved by the security re-scan.
 
 - [x] Admin bulk cleanup of failed payment orders and cancelled challenges, preserving active records and wallet history; rule tests and temporary-admin confirmation screens checked
+
+- [ ] Admin player detail: profile, existing KYC, paginated credit/debit and win/loss history, plus audited read-only View as Player preserving the admin session.

@@ -11,7 +11,6 @@ import {
   createMxPayOrder,
   getOrderStatusForUser,
   listUserDepositOrders,
-  listAdminDepositOrders,
   cleanupFailedDepositOrders,
   listAllDepositOrders,
   manualApproveDepositOrder,
@@ -31,14 +30,6 @@ const createOrderSchema = z.object({
 const orderStatusSchema = z.object({
   orderId: z.string().min(1),
 });
-
-export const getAdminDepositOrdersFn = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    await assertAdmin(context.supabase, context.userId);
-    setResponseHeader("Cache-Control", "no-store");
-    return listAdminDepositOrders();
-  });
 
 export const cleanupFailedOrdersFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

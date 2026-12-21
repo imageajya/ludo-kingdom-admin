@@ -92,6 +92,20 @@
       "when": 1797772683498,
       "tag": "0012_selected_role_and_payment_security",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797833636928,
+      "tag": "0013_admin_player_detail_and_view_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797833664708,
+      "tag": "0014_optimize_player_view_audit_policy",
+      "breakpoints": true
     }
   ]
 }

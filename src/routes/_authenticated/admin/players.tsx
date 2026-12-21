@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -114,6 +114,12 @@ function Players() {
                 <Coins className="mt-2" value={p.wallets?.coins ?? 0} />
               </div>
               <div className="flex flex-wrap gap-2">
+                <Button asChild variant="outline">
+                  <Link to="/admin/players/$playerId" params={{ playerId: p.id }}>View full profile</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/admin/players/$playerId" params={{ playerId: p.id }} search={{ view: true }}>View as player</Link>
+                </Button>
                 <Button
                   variant="outline"
                   disabled={coins.isPending}
