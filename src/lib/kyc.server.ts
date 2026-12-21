@@ -108,10 +108,14 @@ export async function fetchTelegramPhoto(fileId: string): Promise<Response> {
 
   const fileRes = await fetch(`https://api.telegram.org/file/bot${botToken}/${filePath}`);
   if (!fileRes.ok) return new Response("Could not load photo", { status: 502 });
+  const ext = filePath.split(".").pop()?.toLowerCase();
+  const contentType =
+    ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
   return new Response(fileRes.body, {
     status: 200,
     headers: {
-      "Content-Type": fileRes.headers.get("Content-Type") || "image/jpeg",
+      "Content-Type": contentType,
+      "Content-Disposition": "inline",
       "Cache-Control": "private, max-age=300",
     },
   });
