@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
@@ -28,6 +29,8 @@ export const Route = createFileRoute("/_authenticated/wallet")({
   component: WalletPage,
 });
 function WalletPage() {
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
   const { data: me } = useSuspenseQuery(meQuery);
   const { data: rows } = useSuspenseQuery(myTransactionsQuery(me.id));
   const { data: depositOrders } = useQuery({
@@ -107,7 +110,7 @@ function WalletPage() {
         {(rows ?? []).length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">No coin movements yet.</p>
         ) : (
-          (rows ?? []).map((r) => (
+          (rows ?? []).slice((page - 1) * pageSize, page * pageSize).map((r) => (
             <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4">
               <div>
                 <p className="font-bold">{reasonLabel(r.reason)}</p>
@@ -127,6 +130,29 @@ function WalletPage() {
           ))
         )}
       </div>
+      {(rows ?? []).length > pageSize ? (
+        <div className="mt-4 flex items-center justify-between text-sm">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            Previous
+          </Button>
+          <span className="text-muted-foreground">
+            Page {page} of {Math.ceil((rows ?? []).length / pageSize)}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page * pageSize >= (rows ?? []).length}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
