@@ -109,6 +109,57 @@ function Home() {
 
       </div>
       <main className="mx-auto max-w-5xl px-4 py-6">
+        <section className="mb-8 grid items-center gap-8 rounded-3xl border-2 border-border bg-card p-6 md:grid-cols-2 md:p-10">
+          <div>
+            <h1 className="font-sans text-3xl font-extrabold tracking-tight md:text-4xl">
+              PLAY LUDO ONLINE / LUDO KING
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              If you already have an account please click on login button Or if you are a new user,
+              click on register button.
+            </p>
+            <Button asChild className="mt-6 rounded-sm px-6 font-bold">
+              <Link to={isSignedIn ? "/lobby" : "/auth"}>
+                {isSignedIn ? "GO TO DASHBOARD" : "LOGIN / REGISTER"}
+              </Link>
+            </Button>
+          </div>
+          <div className="flex justify-center">
+            <svg
+              viewBox="0 0 240 180"
+              className="w-full max-w-xs drop-shadow-sm"
+              aria-label="Ludo board"
+            >
+              <g transform="translate(120,90) scale(1,0.58) rotate(45)">
+                <rect x="-70" y="-70" width="140" height="140" fill="#fff" stroke="#111" strokeWidth="4" />
+                <rect x="-66" y="-66" width="54" height="54" fill="#ef4444" stroke="#111" strokeWidth="3" />
+                <rect x="12" y="-66" width="54" height="54" fill="#3b82f6" stroke="#111" strokeWidth="3" />
+                <rect x="-66" y="12" width="54" height="54" fill="#eab308" stroke="#111" strokeWidth="3" />
+                <rect x="12" y="12" width="54" height="54" fill="#22c55e" stroke="#111" strokeWidth="3" />
+                <polygon points="-12,-12 12,-12 0,0" fill="#3b82f6" stroke="#111" strokeWidth="2" />
+                <polygon points="12,-12 12,12 0,0" fill="#22c55e" stroke="#111" strokeWidth="2" />
+                <polygon points="12,12 -12,12 0,0" fill="#eab308" stroke="#111" strokeWidth="2" />
+                <polygon points="-12,12 -12,-12 0,0" fill="#ef4444" stroke="#111" strokeWidth="2" />
+                <circle cx="-48" cy="-48" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="-30" cy="-48" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="-48" cy="-30" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="-30" cy="-30" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="30" cy="-48" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="48" cy="-48" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="30" cy="-30" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="48" cy="-30" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="-48" cy="30" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="-30" cy="30" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="-48" cy="48" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="-30" cy="48" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="30" cy="30" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="48" cy="30" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="30" cy="48" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+                <circle cx="48" cy="48" r="6" fill="#fff" stroke="#111" strokeWidth="2" />
+              </g>
+            </svg>
+          </div>
+        </section>
         <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_300px]">
           <div>
             <div className="mb-5 flex items-center justify-between gap-3">
