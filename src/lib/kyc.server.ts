@@ -159,17 +159,29 @@ export async function getUserKyc(userId: string): Promise<KycRecord | null> {
 export async function saveUserKyc(input: {
   userId: string;
   fullName: string;
-  idType: "PAN" | "AADHAAR";
-  idNumber: string;
+  panNumber: string;
+  aadhaarNumber: string;
   photosBase64?: string[];
 }): Promise<KycRecord> {
   await ensureBucket();
+  let telegramFileIds: string[] = [];
+  if (input.photosBase64 && input.photosBase64.length > 0) {
+    telegramFileIds = await sendKycToTelegram({
+      userId: input.userId,
+      fullName: (input.fullName ?? "").trim(),
+      panNumber: (input.panNumber ?? "").trim().toUpperCase(),
+      aadhaarNumber: (input.aadhaarNumber ?? "").trim(),
+      photosBase64: input.photosBase64,
+    });
+  }
+
   const all = await readAllKyc();
   const record: KycRecord = {
     userId: input.userId,
-    fullName: input.fullName.trim(),
-    idType: input.idType,
-    idNumber: input.idNumber.trim().toUpperCase(),
+    fullName: (input.fullName ?? "").trim(),
+    panNumber: (input.panNumber ?? "").trim().toUpperCase(),
+    aadhaarNumber: (input.aadhaarNumber ?? "").trim(),
+    telegramFileIds,
     status: "PENDING",
     submittedAt: new Date().toISOString(),
   };
@@ -184,16 +196,6 @@ export async function saveUserKyc(input: {
 
   if (error) {
     throw new Error(`Could not save KYC: ${error.message}`);
-  }
-
-  if (input.photosBase64 && input.photosBase64.length > 0) {
-    await sendKycToTelegram({
-      userId: input.userId,
-      fullName: record.fullName,
-      idType: record.idType,
-      idNumber: record.idNumber,
-      photosBase64: input.photosBase64,
-    });
   }
 
   return record;
