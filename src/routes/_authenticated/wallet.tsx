@@ -49,6 +49,21 @@ function WalletPage() {
   const withdrawableWallet = Math.min(me.coins, breakdown?.withdrawableWallet ?? 0);
   const depositWallet = Math.max(0, me.coins - withdrawableWallet);
 
+  const winLossRows = (rows ?? []).filter((r) =>
+    ["bet_won", "bet_placed", "bet_refunded"].includes(r.reason),
+  );
+  const otherRows = (rows ?? []).filter(
+    (r) => !["bet_won", "bet_placed", "bet_refunded"].includes(r.reason),
+  );
+  const activeTotal =
+    tab === "deposit"
+      ? (depositOrders ?? []).length
+      : tab === "withdraw"
+        ? (withdrawals ?? []).length
+        : tab === "winloss"
+          ? winLossRows.length
+          : otherRows.length;
+
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-4xl font-semibold">Your wallet</h1>
@@ -250,7 +265,7 @@ function WalletPage() {
           })()}
         </div>
       )}
-      {(rows ?? []).length > pageSize ? (
+      {activeTotal > pageSize ? (
         <div className="mt-4 flex items-center justify-between text-sm">
           <Button
             size="sm"
@@ -261,12 +276,12 @@ function WalletPage() {
             Previous
           </Button>
           <span className="text-muted-foreground">
-            Page {page} of {Math.ceil((rows ?? []).length / pageSize)}
+            Page {page} of {Math.ceil(activeTotal / pageSize)}
           </span>
           <Button
             size="sm"
             variant="outline"
-            disabled={page * pageSize >= (rows ?? []).length}
+            disabled={page * pageSize >= activeTotal}
             onClick={() => setPage((p) => p + 1)}
           >
             Next
