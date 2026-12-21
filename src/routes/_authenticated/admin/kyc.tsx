@@ -75,6 +75,25 @@ function AdminKycPage() {
                 <p className="text-xs text-muted-foreground">
                   User: {item.userId} • Submitted {formatDateTime(item.submittedAt)}
                 </p>
+                {item.telegramFileIds && item.telegramFileIds.length > 0 ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {item.telegramFileIds.map((fileId, idx) => (
+                      <a
+                        key={fileId}
+                        href={`/api/kyc-photo?fileId=${encodeURIComponent(fileId)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="overflow-hidden rounded-lg border border-border"
+                      >
+                        <img
+                          src={`/api/kyc-photo?fileId=${encodeURIComponent(fileId)}`}
+                          alt={`KYC ${idx + 1}`}
+                          className="h-16 w-24 object-cover"
+                        />
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
