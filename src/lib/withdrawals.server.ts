@@ -153,6 +153,7 @@ export async function createWithdrawalRequest(input: {
   const recent = allExisting.find(
     (w) =>
       w.userId === input.userId &&
+      w.status !== "REJECTED" &&
       nowDate.getTime() - new Date(w.createdAt).getTime() < sixHoursMs,
   );
   if (recent) {
