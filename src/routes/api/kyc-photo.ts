@@ -15,3 +15,4 @@ export const Route = createFileRoute("/api/kyc-photo")({
     },
   },
 });
+
