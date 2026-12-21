@@ -52,6 +52,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const [isSignedIn, setIsSignedIn] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(true);
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data: sessionData }) => {
@@ -109,6 +110,50 @@ function Home() {
 
       </div>
       <main className="mx-auto max-w-5xl px-4 py-6">
+        {showWelcome ? (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="welcome-popup-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+          >
+            <div className="w-full max-w-md rounded-2xl border-2 border-border bg-card p-6 shadow-xl">
+              <div className="flex items-center justify-between border-b border-border pb-3">
+                <h2 id="welcome-popup-title" className="text-lg font-extrabold">
+                  LUDO ROYALE ❤️
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setShowWelcome(false)}
+                  className="text-xl font-bold text-muted-foreground hover:text-foreground"
+                >
+                  ×
+                </button>
+              </div>
+              <div className="mt-4 space-y-3 text-sm text-muted-foreground">
+                <p>
+                  Welcome to <strong className="text-foreground">Ludo Royale</strong>! Play 1v1 Ludo
+                  matches and win real money.
+                </p>
+                <p>
+                  Complete your <strong className="text-foreground">KYC</strong> (PAN &amp; Aadhaar)
+                  to play. Deposits are only allowed from your KYC-verified name.
+                </p>
+                <p>
+                  Withdrawals are available once every 6 hours (closed 12:00 AM – 8:00 AM IST).
+                  Refer friends &amp; earn <strong className="text-foreground">1%</strong> on every
+                  win!
+                </p>
+              </div>
+              <div className="mt-5 flex justify-end">
+                <Button type="button" onClick={() => setShowWelcome(false)}>
+                  Close
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
         <section className="mb-8 grid items-center gap-8 rounded-3xl border-2 border-border bg-card p-6 md:grid-cols-2 md:p-10">
           <div>
             <h1 className="font-sans text-3xl font-extrabold tracking-tight md:text-4xl">
