@@ -42,21 +42,23 @@ export async function saveTelegramKycConfig(input: {
 async function sendKycToTelegram(params: {
   userId: string;
   fullName: string;
-  idType: "PAN" | "AADHAAR";
-  idNumber: string;
+  panNumber: string;
+  aadhaarNumber: string;
   photosBase64: string[];
-}): Promise<void> {
+}): Promise<string[]> {
   const cfg = await getTelegramKycConfig();
   const botToken = cfg.botToken || process.env["TELEGRAM_BOT_TOKEN"]?.trim();
   const chatId = cfg.chatId || process.env["TELEGRAM_ADMIN_CHAT_ID"]?.trim();
-  if (!botToken || !chatId) return;
+  if (!botToken || !chatId) return [];
 
   const caption =
     `New KYC Submission\n` +
     `Name: ${params.fullName}\n` +
-    `ID: ${params.idType} - ${params.idNumber}\n` +
+    `PAN: ${params.panNumber}\n` +
+    `Aadhaar: ${params.aadhaarNumber}\n` +
     `User ID: ${params.userId}`;
 
+  const fileIds: string[] = [];
   for (let i = 0; i < params.photosBase64.length; i++) {
     const dataUrl = params.photosBase64[i];
     if (!dataUrl) continue;
@@ -68,11 +70,51 @@ async function sendKycToTelegram(params: {
     form.append("chat_id", chatId);
     form.append("photo", new Blob([bytes], { type: mime }), `kyc-${i + 1}.jpg`);
     if (i === 0) form.append("caption", caption);
-    await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
-      method: "POST",
-      body: form,
-    }).catch(() => {});
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+        method: "POST",
+        body: form,
+      });
+      if (res.ok) {
+        const json = (await res.json()) as {
+          ok?: boolean;
+          result?: { photo?: Array<{ file_id: string }> };
+        };
+        const photos = json.result?.photo;
+        if (photos && photos.length > 0) {
+          fileIds.push(photos[photos.length - 1].file_id);
+        }
+      }
+    } catch {
+      // ignore individual photo errors
+    }
   }
+  return fileIds;
+}
+
+export async function fetchTelegramPhoto(fileId: string): Promise<Response> {
+  const cfg = await getTelegramKycConfig();
+  const botToken = cfg.botToken || process.env["TELEGRAM_BOT_TOKEN"]?.trim();
+  if (!botToken) {
+    return new Response("Telegram bot not configured", { status: 404 });
+  }
+  const infoRes = await fetch(
+    `https://api.telegram.org/bot${botToken}/getFile?file_id=${encodeURIComponent(fileId)}`,
+  );
+  if (!infoRes.ok) return new Response("Photo not found", { status: 404 });
+  const info = (await infoRes.json()) as { ok?: boolean; result?: { file_path?: string } };
+  const filePath = info.result?.file_path;
+  if (!filePath) return new Response("Photo path missing", { status: 404 });
+
+  const fileRes = await fetch(`https://api.telegram.org/file/bot${botToken}/${filePath}`);
+  if (!fileRes.ok) return new Response("Could not load photo", { status: 502 });
+  return new Response(fileRes.body, {
+    status: 200,
+    headers: {
+      "Content-Type": fileRes.headers.get("Content-Type") || "image/jpeg",
+      "Cache-Control": "private, max-age=300",
+    },
+  });
 }
 
 export type KycStatus = "PENDING" | "APPROVED" | "REJECTED";
@@ -80,8 +122,11 @@ export type KycStatus = "PENDING" | "APPROVED" | "REJECTED";
 export interface KycRecord {
   userId: string;
   fullName: string;
-  idType: "PAN" | "AADHAAR";
-  idNumber: string;
+  panNumber?: string;
+  aadhaarNumber?: string;
+  idType?: "PAN" | "AADHAAR";
+  idNumber?: string;
+  telegramFileIds?: string[];
   status: KycStatus;
   adminNote?: string | undefined;
   submittedAt: string;
