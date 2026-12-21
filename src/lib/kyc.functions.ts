@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./admin.server";
 import {
+  deleteUserKyc,
   getTelegramKycConfig,
   getUserKyc,
   readAllKyc,
@@ -94,5 +95,14 @@ export const reviewKycFn = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     setResponseHeader("Cache-Control", "no-store");
     return reviewUserKyc(data);
+  });
+
+export const deleteKycFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ userId: z.string().min(1) }).parse(d))
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+    return deleteUserKyc(data.userId);
   });
 

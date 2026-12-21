@@ -185,3 +185,20 @@ export async function reviewUserKyc(input: {
   return updated;
 }
 
+export async function deleteUserKyc(userId: string): Promise<{ ok: boolean }> {
+  await ensureBucket();
+  const all = await readAllKyc();
+  if (!all[userId]) return { ok: true };
+  delete all[userId];
+  const { error } = await supabaseAdmin.storage
+    .from(BUCKET)
+    .upload(KYC_PATH, new Blob([JSON.stringify(all)], { type: "application/json" }), {
+      upsert: true,
+      contentType: "application/json",
+    });
+  if (error) {
+    throw new Error(`Could not delete KYC: ${error.message}`);
+  }
+  return { ok: true };
+}
+

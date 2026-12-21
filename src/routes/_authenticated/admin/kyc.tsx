@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
-import { getAllKycFn, reviewKycFn } from "@/lib/kyc.functions";
+import { deleteKycFn, getAllKycFn, reviewKycFn } from "@/lib/kyc.functions";
 import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/kyc")({
@@ -32,6 +32,17 @@ function AdminKycPage() {
     },
     onError: (e) => {
       toast.error(e instanceof Error ? e.message : "Could not update KYC.");
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (userId: string) => deleteKycFn({ data: { userId } }),
+    onSuccess: () => {
+      toast.success("KYC deleted");
+      void qc.invalidateQueries({ queryKey: ["admin", "kyc"] });
+    },
+    onError: (e) => {
+      toast.error(e instanceof Error ? e.message : "Could not delete KYC.");
     },
   });
 
@@ -64,12 +75,12 @@ function AdminKycPage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {item.status === "PENDING" ? (
                   <>
                     <Button
                       size="sm"
-                      disabled={reviewMutation.isPending}
+                      disabled={reviewMutation.isPending || deleteMutation.isPending}
                       onClick={() =>
                         reviewMutation.mutate({ userId: item.userId, decision: "APPROVED" })
                       }
@@ -79,7 +90,7 @@ function AdminKycPage() {
                     <Button
                       size="sm"
                       variant="destructive"
-                      disabled={reviewMutation.isPending}
+                      disabled={reviewMutation.isPending || deleteMutation.isPending}
                       onClick={() =>
                         reviewMutation.mutate({ userId: item.userId, decision: "REJECTED" })
                       }
@@ -88,16 +99,42 @@ function AdminKycPage() {
                     </Button>
                   </>
                 ) : (
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${
-                      item.status === "APPROVED"
-                        ? "bg-ludo-green/15 text-ludo-green"
-                        : "bg-destructive/15 text-destructive"
-                    }`}
-                  >
-                    {item.status}
-                  </span>
+                  <>
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${
+                        item.status === "APPROVED"
+                          ? "bg-ludo-green/15 text-ludo-green"
+                          : "bg-destructive/15 text-destructive"
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+                    {item.status === "APPROVED" ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={reviewMutation.isPending || deleteMutation.isPending}
+                        onClick={() =>
+                          reviewMutation.mutate({ userId: item.userId, decision: "REJECTED" })
+                        }
+                      >
+                        Disapprove
+                      </Button>
+                    ) : null}
+                  </>
                 )}
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  disabled={reviewMutation.isPending || deleteMutation.isPending}
+                  onClick={() => {
+                    if (window.confirm(`Delete KYC record for ${item.fullName}?`)) {
+                      deleteMutation.mutate(item.userId);
+                    }
+                  }}
+                >
+                  Delete
+                </Button>
               </div>
             </div>
           ))
