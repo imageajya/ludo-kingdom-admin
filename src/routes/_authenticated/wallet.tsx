@@ -6,7 +6,7 @@ import { Coins } from "@/components/BetStatus";
 import { Button } from "@/components/ui/button";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { getMyDepositOrdersFn } from "@/lib/mxpay.functions";
-import { getWalletBreakdownFn } from "@/lib/withdrawals.functions";
+import { getMyWithdrawalsFn, getWalletBreakdownFn } from "@/lib/withdrawals.functions";
 import { meQuery, myTransactionsQuery } from "@/lib/queries";
 import { formatDateTime, reasonLabel } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/wallet")({
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/_authenticated/wallet")({
 });
 function WalletPage() {
   const [page, setPage] = useState(1);
+  const [tab, setTab] = useState<"deposit" | "withdraw" | "winloss">("deposit");
   const pageSize = 20;
   const { data: me } = useSuspenseQuery(meQuery);
   const { data: rows } = useSuspenseQuery(myTransactionsQuery(me.id));
@@ -40,6 +41,10 @@ function WalletPage() {
   const { data: breakdown } = useQuery({
     queryKey: ["wallet-breakdown"],
     queryFn: () => getWalletBreakdownFn(),
+  });
+  const { data: withdrawals } = useQuery({
+    queryKey: ["my-withdrawals"],
+    queryFn: () => getMyWithdrawalsFn(),
   });
   const withdrawableWallet = Math.min(me.coins, breakdown?.withdrawableWallet ?? 0);
   const depositWallet = Math.max(0, me.coins - withdrawableWallet);
@@ -77,59 +82,129 @@ function WalletPage() {
         Coins are free and have no cash value. Need more? Ask an admin. There are no deposits or
         withdrawals.
       </p>
-      <h2 className="mt-8 text-2xl font-semibold">Coin history</h2>
-      <p className="mt-1 text-xs text-muted-foreground">Your latest 50 transactions</p>
-      {(depositOrders ?? []).length > 0 ? (
-        <div className="mt-4 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
-          {(depositOrders ?? []).map((order) => (
-            <div key={order.orderId} className="flex flex-wrap items-center justify-between gap-3 p-4">
-              <div>
-                <p className="font-bold">Deposit Request • ₹{order.amount}</p>
-                <p className="text-xs text-muted-foreground">
-                  {order.orderId}
-                  {order.utr ? ` • UTR: ${order.utr}` : ""}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(order.createdAt)}</p>
-              </div>
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-bold ${
-                  order.status === "TXN_SUCCESS"
-                    ? "bg-ludo-green/15 text-ludo-green"
-                    : order.status === "PENDING"
-                      ? "bg-amber-500/15 text-amber-600"
-                      : "bg-destructive/15 text-destructive"
-                }`}
-              >
-                {order.status === "TXN_SUCCESS" ? "SUCCESS" : order.status}
-              </span>
-            </div>
-          ))}
-        </div>
-      ) : null}
-      <div className="mt-4 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
-        {(rows ?? []).length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">No coin movements yet.</p>
-        ) : (
-          (rows ?? []).slice((page - 1) * pageSize, page * pageSize).map((r) => (
-            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4">
-              <div>
-                <p className="font-bold">{reasonLabel(r.reason)}</p>
-                {r.note ? <p className="text-sm text-muted-foreground">{r.note}</p> : null}
-                <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(r.created_at)}</p>
-              </div>
-              <div className="text-right">
-                <p
-                  className={`font-bold tabular-nums ${r.amount > 0 ? "text-ludo-green" : "text-destructive"}`}
-                >
-                  {r.amount > 0 ? "+" : ""}
-                  {r.amount}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">Balance {r.balance_after}</p>
-              </div>
-            </div>
-          ))
-        )}
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant={tab === "deposit" ? "default" : "outline"}
+          onClick={() => {
+            setTab("deposit");
+            setPage(1);
+          }}
+        >
+          Deposit
+        </Button>
+        <Button
+          type="button"
+          variant={tab === "withdraw" ? "default" : "outline"}
+          onClick={() => {
+            setTab("withdraw");
+            setPage(1);
+          }}
+        >
+          Withdraw
+        </Button>
+        <Button
+          type="button"
+          variant={tab === "winloss" ? "default" : "outline"}
+          onClick={() => {
+            setTab("winloss");
+            setPage(1);
+          }}
+        >
+          Win &amp; Loss
+        </Button>
       </div>
+
+      {tab === "deposit" ? (
+        <div className="mt-4 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
+          {(depositOrders ?? []).length === 0 ? (
+            <p className="p-6 text-sm text-muted-foreground">No deposit requests yet.</p>
+          ) : (
+            (depositOrders ?? []).slice((page - 1) * pageSize, page * pageSize).map((order) => (
+              <div key={order.orderId} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="font-bold">Deposit • ₹{order.amount}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {order.orderId}
+                    {order.utr ? ` • UTR: ${order.utr}` : ""}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(order.createdAt)}</p>
+                </div>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${
+                    order.status === "TXN_SUCCESS"
+                      ? "bg-ludo-green/15 text-ludo-green"
+                      : order.status === "PENDING"
+                        ? "bg-amber-500/15 text-amber-600"
+                        : "bg-destructive/15 text-destructive"
+                  }`}
+                >
+                  {order.status === "TXN_SUCCESS" ? "SUCCESS" : order.status}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      ) : tab === "withdraw" ? (
+        <div className="mt-4 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
+          {(withdrawals ?? []).length === 0 ? (
+            <p className="p-6 text-sm text-muted-foreground">No withdrawal requests yet.</p>
+          ) : (
+            (withdrawals ?? []).slice((page - 1) * pageSize, page * pageSize).map((w) => (
+              <div key={w.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="font-bold">
+                    {w.amount} coins → ₹{w.netAmount} ({w.method.toUpperCase()})
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {w.method === "upi" ? w.upiId : `${w.accountHolder} • ${w.accountNumber} (${w.ifsc})`}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(w.createdAt)}</p>
+                  {w.status === "REJECTED" && w.adminNote ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">Reason: {w.adminNote}</p>
+                  ) : null}
+                </div>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${
+                    w.status === "APPROVED"
+                      ? "bg-ludo-green/15 text-ludo-green"
+                      : w.status === "REJECTED"
+                        ? "bg-destructive/15 text-destructive"
+                        : "bg-amber-500/15 text-amber-600"
+                  }`}
+                >
+                  {w.status === "APPROVED" ? "SUCCESS" : w.status}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      ) : (
+        <div className="mt-4 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
+          {(rows ?? []).length === 0 ? (
+            <p className="p-6 text-sm text-muted-foreground">No win or loss movements yet.</p>
+          ) : (
+            (rows ?? []).slice((page - 1) * pageSize, page * pageSize).map((r) => (
+              <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4">
+                <div>
+                  <p className="font-bold">{reasonLabel(r.reason)}</p>
+                  {r.note ? <p className="text-sm text-muted-foreground">{r.note}</p> : null}
+                  <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(r.created_at)}</p>
+                </div>
+                <div className="text-right">
+                  <p
+                    className={`font-bold tabular-nums ${r.amount > 0 ? "text-ludo-green" : "text-destructive"}`}
+                  >
+                    {r.amount > 0 ? "+" : ""}
+                    {r.amount}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">Balance {r.balance_after}</p>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
       {(rows ?? []).length > pageSize ? (
         <div className="mt-4 flex items-center justify-between text-sm">
           <Button
