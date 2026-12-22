@@ -90,7 +90,13 @@ function Players() {
         {data.rows.length === 0 ? (
           <p className="rounded-2xl bg-muted p-6">No players found.</p>
         ) : (
-          data.rows.map((p) => (
+          [...data.rows]
+            .sort((a, b) => {
+              const aAdmin = data.adminIds.includes(a.id) ? 0 : 1;
+              const bAdmin = data.adminIds.includes(b.id) ? 0 : 1;
+              return aAdmin - bAdmin;
+            })
+            .map((p) => (
             <article
               key={p.id}
               className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-border bg-card p-5"

@@ -205,8 +205,26 @@ export async function listUserDepositOrders(userId: string): Promise<DepositOrde
   return all.filter((r) => r.userId === userId).slice(0, 25);
 }
 
-export async function listAllDepositOrders(): Promise<DepositOrderRecord[]> {
-  return readDepositOrders();
+export async function listAllDepositOrders(): Promise<
+  Array<DepositOrderRecord & { userMobile?: string }>
+> {
+  const orders = await readDepositOrders();
+  const uniqueUserIds = [...new Set(orders.map((o) => o.userId))];
+  const mobileMap = new Map<string, string>();
+  await Promise.all(
+    uniqueUserIds.map(async (uid) => {
+      const { data } = await supabaseAdmin.auth.admin.getUserById(uid).catch(() => ({ data: null }));
+      const raw = data?.user?.phone || data?.user?.email || "";
+      const digits = raw.replace(/\D/g, "");
+      if (digits.length >= 10) {
+        mobileMap.set(uid, digits.slice(-10));
+      }
+    }),
+  );
+  return orders.map((o) => ({
+    ...o,
+    userMobile: mobileMap.get(o.userId),
+  }));
 }
 
 export async function manualApproveDepositOrder(input: {

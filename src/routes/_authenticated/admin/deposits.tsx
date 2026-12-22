@@ -21,12 +21,23 @@ export const Route = createFileRoute("/_authenticated/admin/deposits")({
 function AdminDepositsPage() {
   const qc = useQueryClient();
   const [utrByOrder, setUtrByOrder] = useState<Record<string, string>>({});
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 20;
 
   const { data: rows, isLoading } = useQuery({
     queryKey: ["admin", "deposit-orders"],
     queryFn: () => getAdminDepositOrdersFn(),
+  });
+
+  const cleanSearch = search.trim().toLowerCase();
+  const filteredRows = (rows ?? []).filter((o) => {
+    if (!cleanSearch) return true;
+    return (
+      o.orderId.toLowerCase().includes(cleanSearch) ||
+      (o.utr ?? "").toLowerCase().includes(cleanSearch) ||
+      (o.userMobile ?? "").toLowerCase().includes(cleanSearch)
+    );
   });
 
   const approveMutation = useMutation({
@@ -42,26 +53,40 @@ function AdminDepositsPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold">Deposit Requests</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        All UPI deposit requests. Enter a UTR number to manually approve a pending request (prevents
-        duplicate credit from webhook).
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-semibold">Deposit Requests</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            All UPI deposit requests. Enter a UTR number to manually approve a pending request
+            (prevents duplicate credit from webhook).
+          </p>
+        </div>
+        <Input
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          placeholder="Search by UTR, Order ID, or Mobile"
+          className="w-64"
+        />
+      </div>
 
       <div className="mt-5 divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-card">
         {isLoading ? (
           <p className="p-6 text-sm text-muted-foreground">Loading deposit requests...</p>
-        ) : (rows ?? []).length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">No deposit requests yet.</p>
+        ) : filteredRows.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">No deposit requests found.</p>
         ) : (
-          (rows ?? []).slice((page - 1) * pageSize, page * pageSize).map((order) => (
+          filteredRows.slice((page - 1) * pageSize, page * pageSize).map((order) => (
             <div key={order.orderId} className="flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="space-y-1">
                 <p className="font-bold">
                   {order.orderId} • ₹{order.amount}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  User: {order.userId} • {formatDateTime(order.createdAt)}
+                  {order.userMobile ? `Mobile: ${order.userMobile}` : `User: ${order.userId}`} •{" "}
+                  {formatDateTime(order.createdAt)}
                   {order.utr ? ` • UTR: ${order.utr}` : ""}
                 </p>
               </div>
@@ -105,7 +130,7 @@ function AdminDepositsPage() {
           ))
         )}
       </div>
-      {(rows ?? []).length > pageSize ? (
+      {filteredRows.length > pageSize ? (
         <div className="mt-4 flex items-center justify-between text-sm">
           <Button
             size="sm"
@@ -116,12 +141,12 @@ function AdminDepositsPage() {
             Previous
           </Button>
           <span className="text-muted-foreground">
-            Page {page} of {Math.ceil((rows ?? []).length / pageSize)}
+            Page {page} of {Math.ceil(filteredRows.length / pageSize)}
           </span>
           <Button
             size="sm"
             variant="outline"
-            disabled={page * pageSize >= (rows ?? []).length}
+            disabled={page * pageSize >= filteredRows.length}
             onClick={() => setPage((p) => p + 1)}
           >
             Next
