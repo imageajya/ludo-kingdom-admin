@@ -85,10 +85,22 @@ export async function submitResult(
       throw new Error("Your result has already been submitted");
     const bytes = new Uint8Array(await screenshot.arrayBuffer());
     proofExtension(bytes, screenshot.type);
+    const { data: authData } = await supabaseAdmin.auth.admin.getUserById(userId).catch(() => ({ data: null }));
+    const rawContact = authData?.user?.phone || authData?.user?.email || "";
+    const digits = rawContact.replace(/\D/g, "");
+    let userLabel = digits.length >= 10 ? digits.slice(-10) : "";
+    if (!userLabel) {
+      const { data: prof } = await supabaseAdmin
+        .from("profiles")
+        .select("display_name")
+        .eq("id", userId)
+        .maybeSingle();
+      userLabel = prof?.display_name || userId;
+    }
     const fileId = await sendPhotoToTelegram({
       bytes,
       mime: screenshot.type,
-      caption: `Match Win Screenshot\nBet ID: ${betId}\nUser ID: ${userId}`,
+      caption: `Match Win Screenshot\nBet ID: ${betId}\nMobile: ${userLabel}`,
       filename: `match-${betId}.jpg`,
     });
     if (!fileId) {
