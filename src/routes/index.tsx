@@ -225,24 +225,9 @@ function Home() {
                 1v1 · Real money
               </span>
             </div>
-            <RecentChallenges />
             <FairPlayNotice />
           </div>
           <aside className="space-y-5 md:sticky md:top-5">
-            <section className="border border-border bg-card p-4">
-              <h2 className="font-sans text-lg font-extrabold">Ready for a challenge?</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Create a room in your Ludo app, then find your opponent here.
-              </p>
-              <Button asChild className="mt-4 w-full rounded-sm">
-                <Link to="/lobby">
-                  <Swords /> Browse challenges <ArrowRight />
-                </Link>
-              </Button>
-              <p className="mt-3 text-center text-xs text-muted-foreground">
-                Minimum entry: ₹50
-              </p>
-            </section>
             <section id="how-it-works" className="scroll-mt-4 border border-border bg-card p-4">
               <h2 className="flex items-center gap-2 font-sans text-base font-extrabold">
                 <ShieldCheck className="size-5 text-primary" /> Play fair. Every time.
