@@ -465,6 +465,35 @@ export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promis
     (await readSavedOrder(orderRecordPath(orderId))) ?? orders.find((o) => o.orderId === orderId);
   // A callback is only a notification, never proof of payment or ownership.
   if (!storedOrder || storedOrder.orderId !== orderId) return { ok: false };
+  const incomingStatus =
+    payload?.data?.txn_status ??
+    (typeof payload?.status === "string" ? payload.status : undefined);
+  if (
+    incomingStatus &&
+    ["FAILED", "EXPIRED", "CANCELLED"].includes(incomingStatus) &&
+    storedOrder.status !== "TXN_SUCCESS"
+  ) {
+    storedOrder.status = "FAILED";
+    storedOrder.updatedAt = new Date().toISOString();
+    const savedLink = await readPaymentLink(
+      storedOrder.userId,
+      storedOrder.requestedAmount ?? storedOrder.amount,
+    );
+    if (!savedLink || savedLink.orderId === orderId) await savePaymentLink(storedOrder);
+    else await saveOrderRecord(storedOrder);
+    const index = orders.findIndex((o) => o.orderId === orderId);
+    if (index >= 0) orders[index] = storedOrder;
+    else orders.unshift(storedOrder);
+    await writeDepositOrders(orders);
+    pendingOrders.set(orderId, {
+      userId: storedOrder.userId,
+      amount: storedOrder.amount,
+      status: "FAILED",
+      createdAt: Date.parse(storedOrder.createdAt),
+    });
+    return { ok: true };
+  }
+
   const response = await fetch("https://mxpay.vip/api/public/v1/order/status", {
     method: "POST",
     headers: { "x-api-key": await resolveMxPayApiKey(), "Content-Type": "application/json" },
