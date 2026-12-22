@@ -16,6 +16,7 @@ export type WithdrawalStatus = "PENDING" | "PROCESSING" | "APPROVED" | "REJECTED
 export interface WithdrawalRequest {
   id: string;
   userId: string;
+  userMobile?: string;
   amount: number;
   feePercent: number;
   feeAmount: number;
@@ -96,8 +97,30 @@ export async function listUserWithdrawals(userId: string): Promise<WithdrawalReq
   return all.filter((r) => r.userId === userId);
 }
 
+async function resolveUserMobile(uid: string): Promise<string | undefined> {
+  const { data } = await supabaseAdmin.auth.admin.getUserById(uid).catch(() => ({ data: null }));
+  const raw = data?.user?.phone || data?.user?.email || "";
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length >= 10) return digits.slice(-10);
+  const { data: prof } = await supabaseAdmin
+    .from("profiles")
+    .select("display_name")
+    .eq("id", uid)
+    .maybeSingle();
+  return prof?.display_name || undefined;
+}
+
 export async function listAllWithdrawals(): Promise<WithdrawalRequest[]> {
-  return readAllWithdrawals();
+  const all = await readAllWithdrawals();
+  const uniqueIds = [...new Set(all.map((w) => w.userId))];
+  const map = new Map<string, string>();
+  await Promise.all(
+    uniqueIds.map(async (uid) => {
+      const m = await resolveUserMobile(uid);
+      if (m) map.set(uid, m);
+    }),
+  );
+  return all.map((w) => ({ ...w, userMobile: map.get(w.userId) }));
 }
 
 export async function getWalletBreakdown(userId: string): Promise<{
@@ -221,7 +244,8 @@ export async function openWithdrawalForReview(id: string): Promise<WithdrawalReq
     target.updatedAt = new Date().toISOString();
     await writeAllWithdrawals(all);
   }
-  return target;
+  const userMobile = await resolveUserMobile(target.userId);
+  return { ...target, userMobile };
 }
 
 export async function reviewWithdrawalRequest(input: {

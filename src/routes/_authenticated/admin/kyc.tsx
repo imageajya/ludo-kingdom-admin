@@ -76,7 +76,8 @@ function AdminKycPage() {
                     : `${item.idType}: ${item.idNumber}`}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  User: {item.userId} • Submitted {formatDateTime(item.submittedAt)}
+                  {item.userMobile ? `Mobile: ${item.userMobile}` : `User: ${item.userId}`} • Submitted{" "}
+                  {formatDateTime(item.submittedAt)}
                 </p>
                 {item.telegramFileIds && item.telegramFileIds.length > 0 ? (
                   <div className="mt-2 flex flex-wrap gap-2">

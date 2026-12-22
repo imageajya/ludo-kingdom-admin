@@ -126,6 +126,7 @@ export type KycStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 export interface KycRecord {
   userId: string;
+  userMobile?: string;
   fullName: string;
   panNumber?: string;
   aadhaarNumber?: string;

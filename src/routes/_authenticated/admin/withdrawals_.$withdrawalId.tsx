@@ -106,7 +106,8 @@ function AdminWithdrawalDetailPage() {
             </p>
           )}
           <p className="text-xs text-muted-foreground">
-            User ID: {item.userId} • Requested: {formatDateTime(item.createdAt)}
+            {item.userMobile ? `Mobile: ${item.userMobile}` : `User ID: ${item.userId}`} •
+            Requested: {formatDateTime(item.createdAt)}
           </p>
           {item.adminNote ? (
             <p className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">

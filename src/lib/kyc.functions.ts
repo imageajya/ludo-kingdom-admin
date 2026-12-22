@@ -77,7 +77,27 @@ export const getAllKycFn = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
     setResponseHeader("Cache-Control", "no-store");
-    return readAllKyc();
+    const all = await readAllKyc();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const entries = Object.entries(all);
+    await Promise.all(
+      entries.map(async ([uid, rec]) => {
+        const { data } = await supabaseAdmin.auth.admin.getUserById(uid).catch(() => ({ data: null }));
+        const raw = data?.user?.phone || data?.user?.email || "";
+        const digits = raw.replace(/\D/g, "");
+        if (digits.length >= 10) {
+          rec.userMobile = digits.slice(-10);
+        } else {
+          const { data: prof } = await supabaseAdmin
+            .from("profiles")
+            .select("display_name")
+            .eq("id", uid)
+            .maybeSingle();
+          if (prof?.display_name) rec.userMobile = prof.display_name;
+        }
+      }),
+    );
+    return all;
   });
 
 export const reviewKycFn = createServerFn({ method: "POST" })

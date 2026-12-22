@@ -52,7 +52,8 @@ function AdminWithdrawalsPage() {
                     : `Bank: ${item.accountHolder} • ${item.accountNumber} • IFSC ${item.ifsc}${item.bankName ? ` (${item.bankName})` : ""}`}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  User: {item.userId} • {formatDateTime(item.createdAt)}
+                  {item.userMobile ? `Mobile: ${item.userMobile}` : `User: ${item.userId}`} •{" "}
+                  {formatDateTime(item.createdAt)}
                 </p>
               </div>
 
