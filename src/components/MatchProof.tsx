@@ -16,8 +16,10 @@ export function MatchProof({ path, label }: { path: string | null; label: string
     return () => { if (url) URL.revokeObjectURL(url); };
   }, [view.data]);
   if (!path) return <p className="text-xs text-muted-foreground">{label}: no screenshot</p>;
-  if (path.startsWith("tg:")) {
-    const fileId = path.slice(3);
+  if (path.startsWith("tg:") || path.includes("/tg_")) {
+    const fileId = path.startsWith("tg:")
+      ? path.slice(3)
+      : path.split("/tg_")[1]?.replace(/\.jpg$/, "") ?? "";
     const src = `/api/kyc-photo?fileId=${encodeURIComponent(fileId)}`;
     return (
       <div className="mt-3">

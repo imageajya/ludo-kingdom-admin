@@ -94,7 +94,7 @@ export async function submitResult(
     if (!fileId) {
       throw new Error("Screenshot upload to Telegram failed. Please try again.");
     }
-    path = `tg:${fileId}`;
+    path = `${userId}/${betId}/tg_${fileId}.jpg`;
   }
   const { error } = await supabaseAdmin.rpc("submit_result_with_proof", {
     _user: userId,
