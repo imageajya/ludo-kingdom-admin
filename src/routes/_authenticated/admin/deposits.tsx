@@ -107,7 +107,7 @@ function AdminDepositsPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {order.status !== "TXN_SUCCESS" ? (
+                {order.status === "PENDING" ? (
                   <div className="flex flex-wrap items-center gap-2">
                     <form
                       className="flex items-center gap-2"
@@ -140,49 +140,47 @@ function AdminDepositsPage() {
                         Approve
                       </Button>
                     </form>
-                    {order.status !== "FAILED" ? (
-                      <form
-                        className="flex items-center gap-2"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const reason = (reasonByOrder[order.orderId] ?? "").trim();
-                          if (!reason) {
-                            toast.error("Please enter rejection reason.");
-                            return;
-                          }
-                          rejectMutation.mutate({ orderId: order.orderId, reason });
-                        }}
+                    <form
+                      className="flex items-center gap-2"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const reason = (reasonByOrder[order.orderId] ?? "").trim();
+                        if (!reason) {
+                          toast.error("Please enter rejection reason.");
+                          return;
+                        }
+                        rejectMutation.mutate({ orderId: order.orderId, reason });
+                      }}
+                    >
+                      <Input
+                        value={reasonByOrder[order.orderId] ?? ""}
+                        onChange={(e) =>
+                          setReasonByOrder((prev) => ({
+                            ...prev,
+                            [order.orderId]: e.target.value,
+                          }))
+                        }
+                        placeholder="Reject reason"
+                        className="w-36"
+                        required
+                      />
+                      <Button
+                        type="submit"
+                        size="sm"
+                        variant="destructive"
+                        disabled={approveMutation.isPending || rejectMutation.isPending}
                       >
-                        <Input
-                          value={reasonByOrder[order.orderId] ?? ""}
-                          onChange={(e) =>
-                            setReasonByOrder((prev) => ({
-                              ...prev,
-                              [order.orderId]: e.target.value,
-                            }))
-                          }
-                          placeholder="Reject reason"
-                          className="w-36"
-                          required
-                        />
-                        <Button
-                          type="submit"
-                          size="sm"
-                          variant="destructive"
-                          disabled={approveMutation.isPending || rejectMutation.isPending}
-                        >
-                          Reject
-                        </Button>
-                      </form>
-                    ) : (
-                      <span className="rounded-full bg-destructive/15 px-3 py-1 text-xs font-bold text-destructive">
-                        FAILED
-                      </span>
-                    )}
+                        Reject
+                      </Button>
+                    </form>
                   </div>
-                ) : (
+                ) : order.status === "TXN_SUCCESS" ? (
                   <span className="rounded-full bg-ludo-green/15 px-3 py-1 text-xs font-bold text-ludo-green">
                     SUCCESS
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-destructive/15 px-3 py-1 text-xs font-bold text-destructive">
+                    {order.status}
                   </span>
                 )}
               </div>
