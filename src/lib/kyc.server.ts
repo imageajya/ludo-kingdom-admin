@@ -105,10 +105,25 @@ export async function sendMatchProofToTelegram(params: {
   if (!botToken || !chatId) {
     throw new Error("Telegram bot is not configured for match screenshots.");
   }
+  const { data: authData } = await supabaseAdmin.auth.admin
+    .getUserById(params.userId)
+    .catch(() => ({ data: null }));
+  const raw = authData?.user?.phone || authData?.user?.email || "";
+  const digits = raw.replace(/\D/g, "");
+  let userContact = digits.length >= 10 ? digits.slice(-10) : "";
+  if (!userContact) {
+    const { data: prof } = await supabaseAdmin
+      .from("profiles")
+      .select("display_name")
+      .eq("id", params.userId)
+      .maybeSingle();
+    userContact = prof?.display_name || params.userId;
+  }
+
   const form = new FormData();
   form.append("chat_id", chatId);
   form.append("photo", new Blob([params.bytes], { type: params.mime }), `match-${params.betId}.jpg`);
-  form.append("caption", `Match Win Screenshot\nBet ID: ${params.betId}\nUser ID: ${params.userId}`);
+  form.append("caption", `Match Win Screenshot\nBet ID: ${params.betId}\nMobile: ${userContact}`);
   const res = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
     method: "POST",
     body: form,
