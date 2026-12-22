@@ -493,7 +493,8 @@ export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promis
   }
   // Never let stale notifications regress an already successful order.
   if (storedOrder.status === "TXN_SUCCESS" && txnStatus !== "TXN_SUCCESS") return { ok: true };
-  storedOrder.status = txnStatus;
+  const normalizedStatus: MxPayTxnStatus = txnStatus === "EXPIRED" ? "FAILED" : txnStatus;
+  storedOrder.status = normalizedStatus;
   if (utr) storedOrder.utr = utr;
   storedOrder.updatedAt = new Date().toISOString();
   const savedLink = await readPaymentLink(storedOrder.userId, storedOrder.requestedAmount ?? storedOrder.amount);
@@ -503,7 +504,7 @@ export async function handleMxPayCallback(payload: MxPayCallbackPayload): Promis
   if (index >= 0) orders[index] = storedOrder;
   await writeDepositOrders(orders);
   pendingOrders.set(orderId, {
-    userId: storedOrder.userId, amount: storedOrder.amount, status: txnStatus,
+    userId: storedOrder.userId, amount: storedOrder.amount, status: normalizedStatus,
     createdAt: Date.parse(storedOrder.createdAt), ...(utr ? { utr } : {}),
   });
   return { ok: true };
