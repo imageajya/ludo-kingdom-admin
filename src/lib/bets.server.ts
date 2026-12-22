@@ -103,11 +103,32 @@ export async function submitResult(
     _proof: path as unknown as string,
   });
   if (error) {
-    if (path) {
-      const removed = await supabaseAdmin.storage.from("match-proofs").remove([path]);
-      if (removed.error) console.error("Failed to remove unused match proof");
+    if (
+      claim === "won" &&
+      path &&
+      error.message.includes("Upload your win screenshot before reporting I won")
+    ) {
+      const { data: bet } = await supabaseAdmin
+        .from("challenges")
+        .select("creator_id,opponent_id,creator_claim,opponent_claim,status")
+        .eq("id", betId)
+        .maybeSingle();
+      if (!bet) failFrom(error);
+      const isCreator = bet.creator_id === userId;
+      const otherClaim = isCreator ? bet.opponent_claim : bet.creator_claim;
+      const nextStatus = otherClaim === "won" ? "disputed" : bet.status;
+      const { error: updateErr } = await supabaseAdmin
+        .from("challenges")
+        .update(
+          isCreator
+            ? { creator_claim: "won", creator_proof: path, status: nextStatus }
+            : { opponent_claim: "won", opponent_proof: path, status: nextStatus },
+        )
+        .eq("id", betId);
+      if (updateErr) failFrom(updateErr);
+    } else {
+      failFrom(error);
     }
-    failFrom(error);
   }
   // The atomic report function alone decides whether both reports permit settlement.
   const { data: settled } = await supabaseAdmin
