@@ -3,6 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/Pagination";
+import { AdminKycPhoto } from "@/components/AdminKycPhoto";
 import { MatchProof } from "@/components/MatchProof";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { getAdminPlayerFn } from "@/lib/admin-player.functions";
@@ -81,13 +82,16 @@ function PlayerDetails() {
       <h2 className="text-xl font-semibold">KYC details</h2>
       {data.kyc ? <dl className="mt-3 space-y-2">
         <div><dt>Legal name</dt><dd>{data.kyc.fullName}</dd></div>
-        <div><dt>{data.kyc.idType}</dt><dd className="break-all">{data.kyc.idNumber}</dd></div>
+        {data.kyc.panNumber && <div><dt>PAN number</dt><dd className="break-all">{data.kyc.panNumber}</dd></div>}
+        {data.kyc.aadhaarNumber && <div><dt>Aadhaar number</dt><dd className="break-all">{data.kyc.aadhaarNumber}</dd></div>}
+        {data.kyc.idNumber && <div><dt>{data.kyc.idType ?? "Identity number"}</dt><dd className="break-all">{data.kyc.idNumber}</dd></div>}
         <div><dt>Status</dt><dd>{data.kyc.status}</dd></div>
         <div><dt>Submitted</dt><dd>{new Date(data.kyc.submittedAt).toLocaleString()}</dd></div>
         {data.kyc.reviewedAt && <div><dt>Reviewed</dt><dd>{new Date(data.kyc.reviewedAt).toLocaleString()}</dd></div>}
         {data.kyc.adminNote && <div><dt>Admin note</dt><dd>{data.kyc.adminNote}</dd></div>}
       </dl> : <p className="mt-3">No KYC details submitted.</p>}
-      <p className="mt-3 text-sm text-muted-foreground">Only existing saved details are shown. Identity photos are not stored in the current KYC record.</p>
+      <p className="mt-3 text-sm text-muted-foreground">Only existing saved details are shown. Photo references saved: {data.kyc?.telegramFileIds?.length ?? 0}.</p>
+      {data.kyc?.telegramFileIds?.map((fileId, index) => <AdminKycPhoto key={fileId} playerId={playerId} fileId={fileId} index={index} />)}
     </section>}
     {report.matches && <section className="rounded-2xl border border-border p-5">
       <h2 className="text-xl font-semibold">Win / loss history</h2>

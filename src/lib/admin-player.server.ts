@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { assertAdmin } from "./admin.server";
 import { ALL_ADMIN_PERMISSIONS, type AdminPermission } from "./admin-permissions";
 import type { PlayerReport, PlayerReportInput } from "./admin-player";
-import { getUserKyc } from "./kyc.server";
+import { getUserKyc, fetchTelegramPhoto } from "./kyc.server";
 import { listAllDepositOrders } from "./mxpay.server";
 import { listUserWithdrawals } from "./withdrawals.server";
 
@@ -59,4 +59,20 @@ export async function readAdminPlayer(client: SupabaseClient<Database>, caller: 
     withdrawals: withdrawals.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id)).slice(offset, offset + 20),
     withdrawalTotal: withdrawals.length,
   };
+}
+
+export async function readAdminPlayerPhoto(client: SupabaseClient<Database>, caller: string, playerId: string, fileId: string) {
+  const permissions = await playerDetailPermissions(client, caller);
+  if (!permissions.includes("kyc")) throw new Error("You do not have permission to view KYC photos.");
+  const record = await getUserKyc(playerId);
+  if (!record?.telegramFileIds?.includes(fileId)) throw new Error("Photo not found for this player.");
+  const response = await fetchTelegramPhoto(fileId);
+  if (!response.ok) throw new Error("Could not load KYC photo. Please try again.");
+  const mime = response.headers.get("Content-Type")?.split(";")[0];
+  if (!mime || !["image/png", "image/jpeg", "image/webp"].includes(mime)) throw new Error("Invalid KYC photo format.");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length > 5 * 1024 * 1024) throw new Error("KYC photo is too large to preview.");
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return `data:${mime};base64,${btoa(binary)}`;
 }

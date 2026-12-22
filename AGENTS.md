@@ -36,3 +36,5 @@ use the editor.
 - Admin handlers verify the caller's protected `user_roles` role before privileged work; no hardcoded credentials or client-side access flags.
 - BlackSMS OTP helpers stay server-only and provider responses must not be logged because they may echo sensitive data. Player sign-in is the app's own backend OTP flow, not Cloud phone login: a session token is issued only in `phone-login.server.ts`, after that phone's single-use code is verified, because the owner requires BlackSMS, which Cloud Auth cannot call.
 - BlackSMS credentials configured by admins use AES-GCM encryption with an app-only secret; admin reads return configured status, never stored ciphertext or plaintext.
+
+- Admin View as Player is an audited, permission-checked read-only report under the admin session, never an impersonated player token; this prevents financial or match actions being attributed to a player.

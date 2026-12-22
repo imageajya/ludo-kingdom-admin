@@ -28,4 +28,4 @@
 
 - [x] Admin bulk cleanup of failed payment orders and cancelled challenges, preserving active records and wallet history; rule tests and temporary-admin confirmation screens checked
 
-- [ ] Admin player detail: profile, existing KYC, paginated credit/debit and win/loss history, plus audited read-only View as Player preserving the admin session.
+- [x] Admin player detail: profile, existing KYC and protected saved photo previews, paginated credit/debit and win/loss history, plus audited read-only View as Player preserving the admin session. 18 tests and populated temporary-admin desktop/mobile screen checks passed; real KYC photo delivery not exercised.

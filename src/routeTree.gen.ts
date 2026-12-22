@@ -21,6 +21,7 @@ import { Route as AuthenticatedLobbyRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
+import { Route as ApiKycPhotoRouteImport } from './routes/api/kyc-photo'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminBetsRouteImport } from './routes/_authenticated/admin/bets'
 import { Route as AuthenticatedAdminDepositsRouteImport } from './routes/_authenticated/admin/deposits'
@@ -94,6 +95,11 @@ const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin_/login',
   path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiKycPhotoRoute = ApiKycPhotoRouteImport.update({
+  id: '/api/kyc-photo',
+  path: '/api/kyc-photo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/admin/login': typeof AdminLoginRoute
+  '/api/kyc-photo': typeof ApiKycPhotoRoute
   '/admin/bets': typeof AuthenticatedAdminBetsRoute
   '/admin/deposits': typeof AuthenticatedAdminDepositsRoute
   '/admin/kyc': typeof AuthenticatedAdminKycRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/admin/login': typeof AdminLoginRoute
+  '/api/kyc-photo': typeof ApiKycPhotoRoute
   '/admin/bets': typeof AuthenticatedAdminBetsRoute
   '/admin/deposits': typeof AuthenticatedAdminDepositsRoute
   '/admin/kyc': typeof AuthenticatedAdminKycRoute
@@ -242,6 +250,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/admin_/login': typeof AdminLoginRoute
+  '/api/kyc-photo': typeof ApiKycPhotoRoute
   '/_authenticated/admin/bets': typeof AuthenticatedAdminBetsRoute
   '/_authenticated/admin/deposits': typeof AuthenticatedAdminDepositsRoute
   '/_authenticated/admin/kyc': typeof AuthenticatedAdminKycRoute
@@ -271,6 +280,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/wallet'
     | '/admin/login'
+    | '/api/kyc-photo'
     | '/admin/bets'
     | '/admin/deposits'
     | '/admin/kyc'
@@ -297,6 +307,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/wallet'
     | '/admin/login'
+    | '/api/kyc-photo'
     | '/admin/bets'
     | '/admin/deposits'
     | '/admin/kyc'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/wallet'
     | '/admin_/login'
+    | '/api/kyc-photo'
     | '/_authenticated/admin/bets'
     | '/_authenticated/admin/deposits'
     | '/_authenticated/admin/kyc'
@@ -348,6 +360,7 @@ export interface RootRouteChildren {
   DepositRoute: typeof DepositRoute
   WithdrawRoute: typeof WithdrawRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  ApiKycPhotoRoute: typeof ApiKycPhotoRoute
   ApiMxpayCallbackRoute: typeof ApiMxpayCallbackRoute
   ApiMxpayCallbackLogRoute: typeof ApiMxpayCallbackLogRoute
 }
@@ -436,6 +449,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/kyc-photo': {
+      id: '/api/kyc-photo'
+      path: '/api/kyc-photo'
+      fullPath: '/api/kyc-photo'
+      preLoaderRoute: typeof ApiKycPhotoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -605,6 +625,7 @@ const rootRouteChildren: RootRouteChildren = {
   DepositRoute: DepositRoute,
   WithdrawRoute: WithdrawRoute,
   AdminLoginRoute: AdminLoginRoute,
+  ApiKycPhotoRoute: ApiKycPhotoRoute,
   ApiMxpayCallbackRoute: ApiMxpayCallbackRoute,
   ApiMxpayCallbackLogRoute: ApiMxpayCallbackLogRoute,
 }

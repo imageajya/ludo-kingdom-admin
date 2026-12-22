@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { playerMatchOutcome, playerReportInput } from "@/lib/admin-player";
-const mocks = vi.hoisted(() => ({ admin: vi.fn(), download: vi.fn(), rpc: vi.fn(), kyc: vi.fn(), deposits: vi.fn(), withdrawals: vi.fn() }));
+const mocks = vi.hoisted(() => ({ admin: vi.fn(), download: vi.fn(), rpc: vi.fn(), kyc: vi.fn(), deposits: vi.fn(), withdrawals: vi.fn(), photo: vi.fn() }));
 vi.mock("@/lib/admin.server", () => ({ assertAdmin: mocks.admin }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { storage: { from: () => ({ download: mocks.download }) }, rpc: mocks.rpc } }));
-vi.mock("@/lib/kyc.server", () => ({ getUserKyc: mocks.kyc }));
+vi.mock("@/lib/kyc.server", () => ({ getUserKyc: mocks.kyc, fetchTelegramPhoto: mocks.photo }));
 vi.mock("@/lib/mxpay.server", () => ({ listAllDepositOrders: mocks.deposits }));
 vi.mock("@/lib/withdrawals.server", () => ({ listUserWithdrawals: mocks.withdrawals }));
-import { readAdminPlayer } from "@/lib/admin-player.server";
+import { readAdminPlayer, readAdminPlayerPhoto } from "@/lib/admin-player.server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 const client = {} as SupabaseClient<Database>;
@@ -72,5 +72,24 @@ describe("Settled player outcomes", () => {
   it("rejects invalid player IDs and invalid filters", () => {
     expect(playerReportInput.safeParse({ ...input, playerId: "invalid" }).success).toBe(false);
     expect(playerReportInput.safeParse({ ...input, outcome: "any" }).success).toBe(false);
+  });
+});
+
+describe("Private KYC photos", () => {
+  it("refuses another player's photo reference before contacting Telegram", async () => {
+    mocks.kyc.mockResolvedValue({ telegramFileIds: ["own-photo"] });
+    await expect(readAdminPlayerPhoto(client, "caller", input.playerId, "other-photo")).rejects.toThrow("Photo not found");
+    expect(mocks.photo).not.toHaveBeenCalled();
+  });
+  it("requires KYC permission as well as admin Users permission", async () => {
+    mocks.download.mockResolvedValue({ data: new Blob(['{"caller":["players"]}']), error: null });
+    await expect(readAdminPlayerPhoto(client, "caller", input.playerId, "photo")).rejects.toThrow("permission to view KYC");
+    expect(mocks.photo).not.toHaveBeenCalled();
+  });
+  it("returns only an authorized photo through the protected handler", async () => {
+    mocks.kyc.mockResolvedValue({ telegramFileIds: ["own-photo"] });
+    mocks.photo.mockResolvedValue(new Response(new Uint8Array([1, 2]), { headers: { "Content-Type": "image/jpeg" } }));
+    expect(await readAdminPlayerPhoto(client, "caller", input.playerId, "own-photo")).toBe("data:image/jpeg;base64,AQI=");
+    expect(mocks.photo).toHaveBeenCalledWith("own-photo");
   });
 });
