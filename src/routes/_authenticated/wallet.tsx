@@ -154,6 +154,11 @@ function WalletPage() {
                     {order.utr ? ` • UTR: ${order.utr}` : ""}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(order.createdAt)}</p>
+                  {order.adminNote ? (
+                    <p className="mt-1 text-xs font-medium text-destructive">
+                      Reason: {order.adminNote}
+                    </p>
+                  ) : null}
                 </div>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-bold ${

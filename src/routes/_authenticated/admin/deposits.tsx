@@ -6,7 +6,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
-import { getAdminDepositOrdersFn, manualApproveDepositFn } from "@/lib/mxpay.functions";
+import {
+  getAdminDepositOrdersFn,
+  manualApproveDepositFn,
+  manualRejectDepositFn,
+} from "@/lib/mxpay.functions";
 import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/deposits")({
@@ -21,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/admin/deposits")({
 function AdminDepositsPage() {
   const qc = useQueryClient();
   const [utrByOrder, setUtrByOrder] = useState<Record<string, string>>({});
+  const [reasonByOrder, setReasonByOrder] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 20;
@@ -49,6 +54,16 @@ function AdminDepositsPage() {
       void qc.invalidateQueries({ queryKey: ["admin", "today-payments"] });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not approve deposit."),
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: (input: { orderId: string; reason: string }) =>
+      manualRejectDepositFn({ data: input }),
+    onSuccess: () => {
+      toast.success("Deposit rejected");
+      void qc.invalidateQueries({ queryKey: ["admin", "deposit-orders"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not reject deposit."),
   });
 
   return (
@@ -93,33 +108,78 @@ function AdminDepositsPage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 {order.status !== "TXN_SUCCESS" ? (
-                  <form
-                    className="flex items-center gap-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const utr = (utrByOrder[order.orderId] ?? "").trim();
-                      if (!utr) {
-                        toast.error("Please enter UTR number.");
-                        return;
-                      }
-                      approveMutation.mutate({ orderId: order.orderId, utr });
-                    }}
-                  >
-                    <Input
-                      value={utrByOrder[order.orderId] ?? ""}
-                      onChange={(e) =>
-                        setUtrByOrder((prev) => ({ ...prev, [order.orderId]: e.target.value }))
-                      }
-                      placeholder="12-digit UTR"
-                      minLength={12}
-                      maxLength={12}
-                      className="w-40"
-                      required
-                    />
-                    <Button type="submit" size="sm" disabled={approveMutation.isPending}>
-                      Approve
-                    </Button>
-                  </form>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <form
+                      className="flex items-center gap-2"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const utr = (utrByOrder[order.orderId] ?? "").trim();
+                        if (!utr) {
+                          toast.error("Please enter UTR number.");
+                          return;
+                        }
+                        approveMutation.mutate({ orderId: order.orderId, utr });
+                      }}
+                    >
+                      <Input
+                        value={utrByOrder[order.orderId] ?? ""}
+                        onChange={(e) =>
+                          setUtrByOrder((prev) => ({ ...prev, [order.orderId]: e.target.value }))
+                        }
+                        placeholder="12-digit UTR"
+                        minLength={12}
+                        maxLength={12}
+                        className="w-36"
+                        required
+                      />
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={approveMutation.isPending || rejectMutation.isPending}
+                      >
+                        Approve
+                      </Button>
+                    </form>
+                    {order.status !== "FAILED" ? (
+                      <form
+                        className="flex items-center gap-2"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const reason = (reasonByOrder[order.orderId] ?? "").trim();
+                          if (!reason) {
+                            toast.error("Please enter rejection reason.");
+                            return;
+                          }
+                          rejectMutation.mutate({ orderId: order.orderId, reason });
+                        }}
+                      >
+                        <Input
+                          value={reasonByOrder[order.orderId] ?? ""}
+                          onChange={(e) =>
+                            setReasonByOrder((prev) => ({
+                              ...prev,
+                              [order.orderId]: e.target.value,
+                            }))
+                          }
+                          placeholder="Reject reason"
+                          className="w-36"
+                          required
+                        />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          variant="destructive"
+                          disabled={approveMutation.isPending || rejectMutation.isPending}
+                        >
+                          Reject
+                        </Button>
+                      </form>
+                    ) : (
+                      <span className="rounded-full bg-destructive/15 px-3 py-1 text-xs font-bold text-destructive">
+                        FAILED
+                      </span>
+                    )}
+                  </div>
                 ) : (
                   <span className="rounded-full bg-ludo-green/15 px-3 py-1 text-xs font-bold text-ludo-green">
                     SUCCESS

@@ -14,6 +14,7 @@ import {
   cleanupFailedDepositOrders,
   listAllDepositOrders,
   manualApproveDepositOrder,
+  manualRejectDepositOrder,
 } from "./mxpay.server";
 
 const createOrderSchema = z.object({
@@ -133,5 +134,24 @@ export const manualApproveDepositFn = createServerFn({ method: "POST" })
       adminId: context.userId,
       orderId: data.orderId,
       utr: data.utr,
+    });
+  });
+
+export const manualRejectDepositFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        orderId: z.string().min(1),
+        reason: z.string().trim().min(2, "Enter a rejection reason").max(200),
+      })
+      .parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context.supabase, context.userId);
+    setResponseHeader("Cache-Control", "no-store");
+    return manualRejectDepositOrder({
+      orderId: data.orderId,
+      reason: data.reason,
     });
   });
