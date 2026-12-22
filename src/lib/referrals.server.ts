@@ -75,7 +75,7 @@ export async function claimReferral(userId: string, inviteOrId: string): Promise
 
   const codes = await readInviteCodes();
   const matchedUserId =
-    Object.entries(codes).find(([, code]) => code.toLowerCase() === clean)?.[0] ?? inviteOrId.trim();
+    Object.entries(codes).find(([, code]) => code.toLowerCase() === clean)?.[0];
 
   if (!matchedUserId || matchedUserId === userId) return { ok: false };
 
@@ -110,24 +110,13 @@ export async function creditReferralBonusOnWin(params: {
   const all = await readReferrals();
   const entry = all[params.winnerId];
   if (!entry?.referrerId) return;
-
-  const { data: challenge } = await supabaseAdmin
-    .from("challenges")
-    .select("amount")
-    .eq("id", params.betId)
-    .maybeSingle();
-
-  const betAmount = Number(challenge?.amount ?? 0);
-  const bonus = Math.floor(betAmount * 0.01);
-  if (!Number.isFinite(bonus) || bonus <= 0) return;
-
-  const { error } = await supabaseAdmin.rpc("apply_coin_change", {
-    _user: entry.referrerId,
-    _amount: bonus,
-    _reason: "admin_adjustment",
+  const codes = await readInviteCodes();
+  if (!codes[entry.referrerId]) return;
+  const { error } = await supabaseAdmin.rpc("credit_match_referral", {
     _challenge: params.betId,
+    _winner: params.winnerId,
+    _referrer: entry.referrerId,
     _by: params.adminId,
-    _note: `1% referral bonus from match ${params.betId}`,
   });
   if (error) failFrom(error);
 }

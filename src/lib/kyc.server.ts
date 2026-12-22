@@ -82,7 +82,8 @@ async function sendKycToTelegram(params: {
         };
         const photos = json.result?.photo;
         if (photos && photos.length > 0) {
-          fileIds.push(photos[photos.length - 1].file_id);
+          const lastPhoto = photos[photos.length - 1];
+          if (lastPhoto) fileIds.push(lastPhoto.file_id);
         }
       }
     } catch {

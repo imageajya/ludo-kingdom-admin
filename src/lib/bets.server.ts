@@ -103,23 +103,14 @@ export async function submitResult(
     }
     failFrom(error);
   }
-  if (claim === "lost") {
-    const { data: bet } = await supabaseAdmin
-      .from("challenges")
-      .select("creator_id,opponent_id,status")
-      .eq("id", betId)
-      .maybeSingle();
-    if (bet && bet.opponent_id && bet.status !== "completed" && bet.status !== "cancelled") {
-      const winnerId = bet.creator_id === userId ? bet.opponent_id : bet.creator_id;
-      const { error: settleErr } = await supabaseAdmin.rpc("settle_challenge", {
-        _challenge: betId,
-        _winner: winnerId,
-        _by: userId,
-      });
-      if (!settleErr) {
-        await creditReferralBonusOnWin({ adminId: userId, betId, winnerId }).catch(() => {});
-      }
-    }
+  // The atomic report function alone decides whether both reports permit settlement.
+  const { data: settled } = await supabaseAdmin
+    .from("challenges")
+    .select("status,winner_id")
+    .eq("id", betId)
+    .maybeSingle();
+  if (settled?.status === "completed" && settled.winner_id) {
+    await creditReferralBonusOnWin({ adminId: userId, betId, winnerId: settled.winner_id }).catch(() => {});
   }
   return { ok: true };
 }

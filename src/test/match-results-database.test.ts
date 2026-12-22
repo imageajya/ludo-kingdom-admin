@@ -99,6 +99,8 @@ describe.skipIf(!url || !key)("Match result rules with private proof fixtures", 
   });
   it("keeps coins held for a lone I lost report", async () => {
     await checked(await report(users[1]!, "lost"));
+    expect((await db.rpc("settle_challenge", { _challenge: betId, _winner: users[0]!, _by: users[1]! })).error?.message).toContain("Verified reports");
+    expect((await db.rpc("settle_challenge", { _challenge: betId, _winner: users[0]!, _by: null as unknown as string })).error?.message).toContain("Verified reports");
     expect((await state()).status).toBe("matched");
     const wallet = await checked(
       await db.from("wallets").select("coins").eq("user_id", users[0]!).single(),

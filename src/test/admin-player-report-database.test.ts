@@ -34,10 +34,10 @@ describe.skipIf(!url || !key || !publicKey)("Private admin player report", () =>
   }, 60000);
   afterAll(async () => {
     for (const id of ids) {
-      for (const table of ["admin_player_view_logs", "coin_transactions"] as const) {
-        const deleted = await privileged.from(table).delete().eq(table === "coin_transactions" ? "user_id" : "player_id", id);
-        if (deleted.error) throw deleted.error;
-      }
+      const logs = await privileged.from("admin_player_view_logs").delete().eq("player_id", id);
+      if (logs.error) throw logs.error;
+      const ledger = await privileged.from("coin_transactions").delete().eq("user_id", id);
+      if (ledger.error) throw ledger.error;
     }
     if (matches.length) {
       const removed = await privileged.from("challenges").delete().in("id", matches);
