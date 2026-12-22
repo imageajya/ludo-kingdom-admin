@@ -1,7 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { proofExtension } from "./match-proof";
-import { sendMatchProofToTelegram } from "./kyc.server";
 import { creditReferralBonusOnWin } from "./referrals.server";
 
 interface DbError {
@@ -84,13 +83,12 @@ export async function submitResult(
     if ((bet.creator_id === userId ? bet.creator_claim : bet.opponent_claim) !== null)
       throw new Error("Your result has already been submitted");
     const bytes = new Uint8Array(await screenshot.arrayBuffer());
-    proofExtension(bytes, screenshot.type);
-    path = await sendMatchProofToTelegram({
-      betId,
-      userId,
-      bytes,
-      mime: screenshot.type,
-    });
+    const ext = proofExtension(bytes, screenshot.type);
+    path = `${userId}/${betId}/${crypto.randomUUID()}.${ext}`;
+    const uploaded = await supabaseAdmin.storage
+      .from("match-proofs")
+      .upload(path, bytes, { contentType: screenshot.type, upsert: false });
+    if (uploaded.error) throw new Error("Screenshot upload failed. Please try again.");
   }
   const { error } = await supabaseAdmin.rpc("submit_result_with_proof", {
     _user: userId,

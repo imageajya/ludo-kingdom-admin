@@ -6,9 +6,6 @@ export function MatchProof({ path, label }: { path: string | null; label: string
   const view = useMutation({
     mutationFn: async () => {
       if (!path) throw new Error("No screenshot submitted");
-      if (path.startsWith("tg:")) {
-        return `/api/kyc-photo?fileId=${encodeURIComponent(path.slice(3))}`;
-      }
       const result = await supabase.storage.from("match-proofs").download(path);
       if (result.error) throw new Error("Could not open screenshot. Please try again.");
       return URL.createObjectURL(result.data);
@@ -16,9 +13,7 @@ export function MatchProof({ path, label }: { path: string | null; label: string
   });
   useEffect(() => {
     const url = view.data;
-    return () => {
-      if (url && url.startsWith("blob:")) URL.revokeObjectURL(url);
-    };
+    return () => { if (url) URL.revokeObjectURL(url); };
   }, [view.data]);
   if (!path) return <p className="text-xs text-muted-foreground">{label}: no screenshot</p>;
   return (
