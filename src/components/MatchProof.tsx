@@ -16,6 +16,21 @@ export function MatchProof({ path, label }: { path: string | null; label: string
     return () => { if (url) URL.revokeObjectURL(url); };
   }, [view.data]);
   if (!path) return <p className="text-xs text-muted-foreground">{label}: no screenshot</p>;
+  if (path.startsWith("tg:")) {
+    const fileId = path.slice(3);
+    const src = `/api/kyc-photo?fileId=${encodeURIComponent(fileId)}`;
+    return (
+      <div className="mt-3">
+        <a href={src} target="_blank" rel="noopener noreferrer" className="block">
+          <img
+            src={src}
+            alt={label}
+            className="max-h-48 rounded-xl border border-border object-contain"
+          />
+        </a>
+      </div>
+    );
+  }
   return (
     <div className="mt-3">
       <Button

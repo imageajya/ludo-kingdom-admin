@@ -93,6 +93,43 @@ async function sendKycToTelegram(params: {
   return fileIds;
 }
 
+export async function sendPhotoToTelegram(params: {
+  bytes: Uint8Array;
+  mime: string;
+  caption: string;
+  filename?: string;
+}): Promise<string | null> {
+  const cfg = await getTelegramKycConfig();
+  const botToken = cfg.botToken || process.env["TELEGRAM_BOT_TOKEN"]?.trim();
+  const chatId = cfg.chatId || process.env["TELEGRAM_ADMIN_CHAT_ID"]?.trim();
+  if (!botToken || !chatId) return null;
+
+  const form = new FormData();
+  form.append("chat_id", chatId);
+  form.append(
+    "photo",
+    new Blob([params.bytes], { type: params.mime || "image/jpeg" }),
+    params.filename || "photo.jpg",
+  );
+  form.append("caption", params.caption);
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+      method: "POST",
+      body: form,
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      ok?: boolean;
+      result?: { photo?: Array<{ file_id: string }> };
+    };
+    const photos = json.result?.photo;
+    return photos && photos.length > 0 ? photos[photos.length - 1].file_id : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchTelegramPhoto(fileId: string): Promise<Response> {
   const cfg = await getTelegramKycConfig();
   const botToken = cfg.botToken || process.env["TELEGRAM_BOT_TOKEN"]?.trim();
