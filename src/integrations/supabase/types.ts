@@ -610,6 +610,15 @@ export type Database = {
         }
         Returns: string
       }
+      credit_match_referral: {
+        Args: {
+          _by: string
+          _challenge: string
+          _referrer: string
+          _winner: string
+        }
+        Returns: boolean
+      }
       credit_verified_payment: {
         Args: { _coins: number; _order_id: string; _user: string; _utr: string }
         Returns: boolean

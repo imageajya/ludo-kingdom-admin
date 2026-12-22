@@ -6,12 +6,12 @@ const OBJECT_PATH = "config.json";
 let cachedCiphertext: string | null = null;
 
 function getEncryptionSecret(): string {
-  return (
+  const secret = (
     process.env["MXPAY_CONFIG_ENCRYPTION_SECRET"] ||
-    process.env["BLACKSMS_CONFIG_ENCRYPTION_SECRET"] ||
-    process.env["SUPABASE_SERVICE_ROLE_KEY"] ||
-    "ludo-royale-mxpay-local-secret"
+    process.env["BLACKSMS_CONFIG_ENCRYPTION_SECRET"]
   );
+  if (!secret?.trim()) throw new Error("Payment key encryption is not configured.");
+  return secret;
 }
 
 async function encryptionKey(secret: string): Promise<CryptoKey> {

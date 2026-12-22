@@ -144,6 +144,40 @@ describe.skipIf(!url || !adminKey || !publicKey)("Selected read-policy security 
     expect((await privileged.rpc("credit_verified_payment", { ...args, _user: ids[1]! })).error).not.toBeNull();
   });
 
+  it("allows renaming but prevents players from editing match totals, coins or suspension", async () => {
+    expect(checked(await owner().from("profiles").update({ display_name: "Read policy player 0" }).eq("id", ids[0]!).select("id"))).toEqual([{ id: ids[0]! }]);
+    for (const values of [{ games_won: 1000 }, { games_played: 1000 }, { coins: 1000 }, { is_blocked: true }]) {
+      expect((await owner().from("profiles").update(values).eq("id", ids[0]!)).error).not.toBeNull();
+    }
+  });
+
+  it("revokes blocked admins' role checks and private dashboard access in their existing session", async () => {
+    checked(await privileged.from("profiles").update({ is_blocked: true }).eq("id", ids[3]!).select("id"));
+    try {
+      expect(checked(await admin().rpc("has_role", { _user_id: ids[3]!, _role: "admin" }))).toBe(false);
+      expect((await admin().rpc("admin_stats")).error).not.toBeNull();
+      expect(checked(await admin().from("profiles").select("id").eq("id", ids[0]!))).toEqual([]);
+    } finally {
+      checked(await privileged.from("profiles").update({ is_blocked: false }).eq("id", ids[3]!).select("id"));
+    }
+  });
+
+  it("referral payouts require the completed winner and credit only once", async () => {
+    const args = { _challenge: matchedId, _winner: ids[0]!, _referrer: ids[2]!, _by: ids[3]! };
+    expect((await privileged.rpc("credit_match_referral", args)).error).not.toBeNull();
+    checked(await privileged.from("challenges").update({ amount: 100, status: "completed", winner_id: ids[0]! }).eq("id", matchedId).select("id"));
+    try {
+      expect((await privileged.rpc("credit_match_referral", { ...args, _winner: ids[1]! })).error).not.toBeNull();
+      expect((await owner().rpc("credit_match_referral", args)).error).not.toBeNull();
+      const before = checked(await privileged.from("wallets").select("coins").eq("user_id", ids[2]!).single()).coins;
+      const results = await Promise.all([privileged.rpc("credit_match_referral", args), privileged.rpc("credit_match_referral", args)]);
+      expect(results.map(checked).sort()).toEqual([false, true]);
+      expect(checked(await privileged.from("wallets").select("coins").eq("user_id", ids[2]!).single()).coins).toBe(before + 1);
+    } finally {
+      checked(await privileged.from("challenges").update({ amount: 50, status: "matched", winner_id: null }).eq("id", matchedId).select("id"));
+    }
+  });
+
   it("legacy games are hidden from outsiders but visible to hosts, participants and admins", async () => {
     expect(checked(await outsider().from("games").select("*").eq("id", gameId))).toEqual([]);
     for (const client of [owner(), participant(), admin()]) {

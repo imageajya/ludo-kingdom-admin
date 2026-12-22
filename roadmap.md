@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Current selected security fixes: protected profile edits, blocked-admin access, proof-based match settlement, private payment encryption and completed-match referral rewards; five findings marked fixed and 52 relevant tests passed. Full suite has an unrelated game-list count failure (19 expected, 14 configured), left unchanged to preserve scope. Home navigation smoke check was incomplete because the existing welcome popup reappeared. Three selected changes (mandatory KYC, generic pre-OTP replies and restricted public match feed) await owner approval as listed below.
+
 - [x] Selected security fixes: gateway-verified payment notifications with atomic duplicate-credit prevention, fixed destinations, admin-only callback logs, scoped roles and authenticated screenshot downloads; 41 relevant tests and running callback checks passed.
 - [ ] Three selected security findings await owner approval: mandatory server-side KYC conflicts with the no-KYC rule, generic pre-OTP responses conflict with suspension notices, and restricting recent-match disclosure changes the requested public feed. Variable purchase amount is an intentional, validated feature and its selected finding was dismissed.
 

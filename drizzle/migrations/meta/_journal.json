@@ -106,6 +106,13 @@
       "when": 1797833664708,
       "tag": "0014_optimize_player_view_audit_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797915186451,
+      "tag": "0015_secure_selected_match_profile_and_admin_access",
+      "breakpoints": true
     }
   ]
 }
