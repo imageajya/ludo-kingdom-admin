@@ -291,6 +291,27 @@ export async function manualApproveDepositOrder(input: {
   return target;
 }
 
+export async function manualRejectDepositOrder(input: {
+  orderId: string;
+  reason: string;
+}): Promise<DepositOrderRecord & { adminNote?: string }> {
+  const cleanReason = input.reason.trim();
+  if (!cleanReason) throw new Error("Rejection reason is required.");
+
+  const orders = (await readDepositOrders()) as Array<DepositOrderRecord & { adminNote?: string }>;
+  const target = orders.find((o) => o.orderId === input.orderId);
+  if (!target) throw new Error("Deposit order not found.");
+  if (target.status === "TXN_SUCCESS") {
+    throw new Error("Cannot reject an already approved deposit.");
+  }
+
+  target.status = "FAILED";
+  target.adminNote = cleanReason;
+  target.updatedAt = new Date().toISOString();
+  await writeDepositOrders(orders);
+  return target;
+}
+
 const MXPAY_CREATE_URL = "https://mxpay.vip/api/public/v1/order/create";
 
 function getPayhubKey(): string {
