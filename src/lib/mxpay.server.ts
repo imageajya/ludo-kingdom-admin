@@ -218,6 +218,15 @@ export async function listAllDepositOrders(): Promise<
       const digits = raw.replace(/\D/g, "");
       if (digits.length >= 10) {
         mobileMap.set(uid, digits.slice(-10));
+      } else {
+        const { data: prof } = await supabaseAdmin
+          .from("profiles")
+          .select("display_name")
+          .eq("id", uid)
+          .maybeSingle();
+        if (prof?.display_name) {
+          mobileMap.set(uid, prof.display_name);
+        }
       }
     }),
   );
