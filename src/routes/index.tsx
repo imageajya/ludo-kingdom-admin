@@ -256,7 +256,7 @@ function Home() {
                 </li>
               </ol>
               <p className="mt-4 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-                No game runs on this website. Coins have no cash value. Current challenges are 1v1.
+                Matches are played in your Ludo app. 1v1 real-money challenges.
               </p>
             </section>
             <Link
