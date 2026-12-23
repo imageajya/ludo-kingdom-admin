@@ -33,7 +33,7 @@ function RecentChallengeList() {
         {!data.length ? (
           <p className="p-6 text-sm text-muted-foreground">No recent challenges yet.</p>
         ) : (
-          data.map((b) => (
+          data.slice(0, 5).map((b) => (
             <article
               key={b.id}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4"

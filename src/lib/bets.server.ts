@@ -22,6 +22,17 @@ export async function createBet(
   roomCode: string,
   gameType: string,
 ) {
+  const { data: existingSameType } = await supabaseAdmin
+    .from("challenges")
+    .select("id")
+    .eq("creator_id", userId)
+    .eq("game_type", gameType)
+    .in("status", ["open", "matched", "disputed"])
+    .limit(1);
+  if (existingSameType && existingSameType.length > 0) {
+    throw new Error(`You already have an active ${gameType} challenge. Finish or cancel it first.`);
+  }
+
   const { data, error } = await supabaseAdmin.rpc("create_typed_challenge", {
     _user: userId,
     _amount: amount,
@@ -38,6 +49,32 @@ export async function acceptBet(userId: string, betId: string) {
     _challenge: betId,
   });
   if (error) failFrom(error);
+
+  // Cancel all other open (waiting) challenges created by either player in this match.
+  const { data: accepted } = await supabaseAdmin
+    .from("challenges")
+    .select("creator_id, opponent_id")
+    .eq("id", betId)
+    .maybeSingle();
+  if (accepted) {
+    const playerIds = [accepted.creator_id, accepted.opponent_id].filter(
+      (id): id is string => Boolean(id),
+    );
+    if (playerIds.length > 0) {
+      const { data: otherOpen } = await supabaseAdmin
+        .from("challenges")
+        .select("id, creator_id")
+        .in("creator_id", playerIds)
+        .eq("status", "open")
+        .neq("id", betId);
+      for (const row of otherOpen ?? []) {
+        await supabaseAdmin
+          .rpc("cancel_open_challenge", { _user: row.creator_id, _challenge: row.id })
+          .catch(() => {});
+      }
+    }
+  }
+
   return { ok: true, id: betId };
 }
 
