@@ -159,7 +159,7 @@ function Lobby() {
                 Your challenges will appear here.
               </p>
             ) : (
-              (mine ?? []).map((b) => (
+              (mine ?? []).slice(0, 5).map((b) => (
                 <Link
                   key={b.id}
                   to="/bets/$betId"
