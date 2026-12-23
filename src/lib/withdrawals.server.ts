@@ -120,7 +120,7 @@ export async function listAllWithdrawals(): Promise<WithdrawalRequest[]> {
       if (m) map.set(uid, m);
     }),
   );
-  return all.map((w) => ({ ...w, userMobile: map.get(w.userId) }));
+  return all.map((w) => ({ ...w, ...(map.has(w.userId) ? { userMobile: map.get(w.userId)! } : {}) }));
 }
 
 export async function getWalletBreakdown(userId: string): Promise<{
@@ -245,7 +245,7 @@ export async function openWithdrawalForReview(id: string): Promise<WithdrawalReq
     await writeAllWithdrawals(all);
   }
   const userMobile = await resolveUserMobile(target.userId);
-  return { ...target, userMobile };
+  return { ...target, ...(userMobile ? { userMobile } : {}) };
 }
 
 export async function reviewWithdrawalRequest(input: {

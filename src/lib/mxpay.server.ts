@@ -66,6 +66,7 @@ export interface DepositOrderRecord {
   utr?: string;
   createdAt: string;
   updatedAt: string;
+  adminNote?: string;
 }
 
 async function ensureBucket(): Promise<void> {
@@ -232,7 +233,7 @@ export async function listAllDepositOrders(): Promise<
   );
   return orders.map((o) => ({
     ...o,
-    userMobile: mobileMap.get(o.userId),
+    ...(mobileMap.has(o.userId) ? { userMobile: mobileMap.get(o.userId)! } : {}),
   }));
 }
 

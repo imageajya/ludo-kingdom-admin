@@ -107,8 +107,8 @@ function PlayerDetails() {
         <p className="text-sm">Creator report: {m.creator_claim ?? "Not submitted"} · Opponent report: {m.opponent_claim ?? "Not submitted"}</p>
         <p className="text-sm">Room code: {m.room_code ?? "Not provided"}</p>
         <p className="break-all text-xs text-muted-foreground">Match ID: {m.id}</p>
-        <MatchProof path={m.creator_proof} label="creator screenshot" />
-        <MatchProof path={m.opponent_proof} label="opponent screenshot" />
+        <MatchProof betId={m.id} path={m.creator_proof} label={`${m.creator_name} win screenshot`} />
+        <MatchProof betId={m.id} path={m.opponent_proof} label={`${m.opponent_name ?? "Opponent"} win screenshot`} />
       </article>)}</div>
     </section>}
     {permissions.includes("deposits") && <section className="rounded-2xl border border-border p-5"><h2 className="text-xl font-semibold">Deposits</h2>

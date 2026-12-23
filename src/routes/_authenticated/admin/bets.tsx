@@ -175,10 +175,12 @@ function Bets() {
               </div>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <MatchProof
+                  betId={b.id}
                   path={b.creator_proof}
                   label={`${b.creator?.display_name ?? "Creator"} win screenshot`}
                 />
                 <MatchProof
+                  betId={b.id}
                   path={b.opponent_proof}
                   label={`${b.opponent?.display_name ?? "Opponent"} win screenshot`}
                 />

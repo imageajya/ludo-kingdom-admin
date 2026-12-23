@@ -1,6 +1,18 @@
 import { z } from "zod";
 
 export const MAX_PROOF_BYTES = 5 * 1024 * 1024;
+export function telegramProof(path: string) {
+  const [reference, metadata] = path.split("#uploaded=");
+  const fileId = reference?.startsWith("tg:")
+    ? reference.slice(3)
+    : reference?.split("/tg_")[1]?.replace(/\.jpg$/, "");
+  const uploadedAt = metadata && Number.isFinite(Date.parse(metadata)) ? metadata : null;
+  return { fileId: fileId || null, uploadedAt };
+}
+
+export function telegramProofPath(userId: string, betId: string, fileId: string, uploadedAt: string) {
+  return `${userId}/${betId}/tg_${fileId}.jpg#uploaded=${uploadedAt}`;
+}
 export const resultSchema = z.object({
   betId: z.string().uuid(),
   claim: z.enum(["won", "lost", "cancel"]),

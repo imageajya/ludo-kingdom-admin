@@ -108,7 +108,7 @@ export async function sendPhotoToTelegram(params: {
   form.append("chat_id", chatId);
   form.append(
     "photo",
-    new Blob([params.bytes], { type: params.mime || "image/jpeg" }),
+    new Blob([new Uint8Array(params.bytes)], { type: params.mime || "image/jpeg" }),
     params.filename || "photo.jpg",
   );
   form.append("caption", params.caption);
@@ -124,7 +124,7 @@ export async function sendPhotoToTelegram(params: {
       result?: { photo?: Array<{ file_id: string }> };
     };
     const photos = json.result?.photo;
-    return photos && photos.length > 0 ? photos[photos.length - 1].file_id : null;
+    return photos && photos.length > 0 ? photos[photos.length - 1]?.file_id ?? null : null;
   } catch {
     return null;
   }

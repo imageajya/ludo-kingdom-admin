@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-import { proofExtension } from "./match-proof";
+import { proofExtension, telegramProofPath } from "./match-proof";
 import { sendPhotoToTelegram } from "./kyc.server";
 import { creditReferralBonusOnWin } from "./referrals.server";
 
@@ -47,31 +47,6 @@ export async function cancelOpenBet(userId: string, betId: string) {
     _challenge: betId,
   });
   if (error) failFrom(error);
-  if (claim === "lost") {
-    const { data: bet } = await supabaseAdmin
-      .from("challenges")
-      .select("creator_id,opponent_id,status")
-      .eq("id", betId)
-      .maybeSingle();
-    if (bet && bet.opponent_id && bet.status !== "completed" && bet.status !== "cancelled") {
-      const winnerId = bet.creator_id === userId ? bet.opponent_id : bet.creator_id;
-      const { data: adminRole } = await supabaseAdmin
-        .from("user_roles")
-        .select("user_id")
-        .eq("role", "admin")
-        .limit(1)
-        .maybeSingle();
-      const settledBy = adminRole?.user_id ?? userId;
-      const { error: settleErr } = await supabaseAdmin.rpc("settle_challenge", {
-        _challenge: betId,
-        _winner: winnerId,
-        _by: settledBy,
-      });
-      if (!settleErr) {
-        await creditReferralBonusOnWin({ adminId: settledBy, betId, winnerId }).catch(() => {});
-      }
-    }
-  }
   return { ok: true };
 }
 
@@ -82,31 +57,6 @@ export async function changeRoomCode(userId: string, betId: string, roomCode: st
     _room_code: roomCode,
   });
   if (error) failFrom(error);
-  if (claim === "lost") {
-    const { data: bet } = await supabaseAdmin
-      .from("challenges")
-      .select("creator_id,opponent_id,status")
-      .eq("id", betId)
-      .maybeSingle();
-    if (bet && bet.opponent_id && bet.status !== "completed" && bet.status !== "cancelled") {
-      const winnerId = bet.creator_id === userId ? bet.opponent_id : bet.creator_id;
-      const { data: adminRole } = await supabaseAdmin
-        .from("user_roles")
-        .select("user_id")
-        .eq("role", "admin")
-        .limit(1)
-        .maybeSingle();
-      const settledBy = adminRole?.user_id ?? userId;
-      const { error: settleErr } = await supabaseAdmin.rpc("settle_challenge", {
-        _challenge: betId,
-        _winner: winnerId,
-        _by: settledBy,
-      });
-      if (!settleErr) {
-        await creditReferralBonusOnWin({ adminId: settledBy, betId, winnerId }).catch(() => {});
-      }
-    }
-  }
   return { ok: true };
 }
 
@@ -156,7 +106,7 @@ export async function submitResult(
     if (!fileId) {
       throw new Error("Screenshot upload to Telegram failed. Please try again.");
     }
-    path = `${userId}/${betId}/tg_${fileId}.jpg`;
+    path = telegramProofPath(userId, betId, fileId, new Date().toISOString());
   }
   const { error } = await supabaseAdmin.rpc("submit_result_with_proof", {
     _user: userId,
