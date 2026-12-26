@@ -123,10 +123,7 @@ function Lobby() {
                 >
                   <div className="min-w-0">
                     <p className="text-sm leading-relaxed">
-                      <strong>{b.creator?.display_name ?? "Player"}</strong> has set a challenge{" "}
-                      <span className="text-xs font-normal text-muted-foreground">
-                        · {timeAgo(b.created_at)}
-                      </span>
+                      <strong>{b.creator?.display_name ?? "Player"}</strong> has set a challenge
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2 text-xs">
                       <span className="rounded-sm bg-wallet-strip px-2 py-1 text-wallet-strip-foreground">
