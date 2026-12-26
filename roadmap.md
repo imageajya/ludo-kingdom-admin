@@ -33,3 +33,5 @@
 - [x] Admin bulk cleanup of failed payment orders and cancelled challenges, preserving active records and wallet history; rule tests and temporary-admin confirmation screens checked
 
 - [x] Admin player detail: profile, existing KYC and protected saved photo previews, paginated credit/debit and win/loss history, plus audited read-only View as Player preserving the admin session. 18 tests and populated temporary-admin desktop/mobile screen checks passed; real KYC photo delivery not exercised.
+
+- [x] Corrected Deposit/Withdrawable wallet split: purchases no longer become withdrawable winnings; ledger-based calculation spends deposits first and restores bet refunds to their original wallets. Rule tests and a read-only check of the affected user's live ledger passed.

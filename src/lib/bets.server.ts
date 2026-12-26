@@ -57,8 +57,8 @@ export async function acceptBet(userId: string, betId: string) {
     .eq("id", betId)
     .maybeSingle();
   if (accepted) {
-    const playerIds = [accepted.creator_id, accepted.opponent_id].filter(
-      (id): id is string => Boolean(id),
+    const playerIds = [accepted.creator_id, accepted.opponent_id].filter((id): id is string =>
+      Boolean(id),
     );
     if (playerIds.length > 0) {
       const { data: otherOpen } = await supabaseAdmin
@@ -68,9 +68,14 @@ export async function acceptBet(userId: string, betId: string) {
         .eq("status", "open")
         .neq("id", betId);
       for (const row of otherOpen ?? []) {
-        await supabaseAdmin
-          .rpc("cancel_open_challenge", { _user: row.creator_id, _challenge: row.id })
-          .catch(() => {});
+        try {
+          await supabaseAdmin.rpc("cancel_open_challenge", {
+            _user: row.creator_id,
+            _challenge: row.id,
+          });
+        } catch {
+          // The accepted match remains valid if another waiting bet cannot be cancelled.
+        }
       }
     }
   }
@@ -122,7 +127,9 @@ export async function submitResult(
       throw new Error("Your result has already been submitted");
     const bytes = new Uint8Array(await screenshot.arrayBuffer());
     proofExtension(bytes, screenshot.type);
-    const { data: authData } = await supabaseAdmin.auth.admin.getUserById(userId).catch(() => ({ data: null }));
+    const { data: authData } = await supabaseAdmin.auth.admin
+      .getUserById(userId)
+      .catch(() => ({ data: null }));
     const rawContact = authData?.user?.phone || authData?.user?.email || "";
     const digits = rawContact.replace(/\D/g, "");
     let userLabel = digits.length >= 10 ? digits.slice(-10) : "";
@@ -186,7 +193,9 @@ export async function submitResult(
     .eq("id", betId)
     .maybeSingle();
   if (settled?.status === "completed" && settled.winner_id) {
-    await creditReferralBonusOnWin({ adminId: userId, betId, winnerId: settled.winner_id }).catch(() => {});
+    await creditReferralBonusOnWin({ adminId: userId, betId, winnerId: settled.winner_id }).catch(
+      () => {},
+    );
   }
   if (claim === "lost") {
     const { data: bet } = await supabaseAdmin

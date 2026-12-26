@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { failFrom } from "./bets.server";
+import { calculateWalletBreakdown, type WalletLedgerEntry } from "./wallet-breakdown";
 
 const BUCKET = "mxpay-config";
 const SETTINGS_PATH = "withdrawal-settings.json";
@@ -54,7 +55,9 @@ export async function getWithdrawalSettings(): Promise<WithdrawalSettings> {
   }
 }
 
-export async function saveWithdrawalSettings(input: WithdrawalSettings): Promise<WithdrawalSettings> {
+export async function saveWithdrawalSettings(
+  input: WithdrawalSettings,
+): Promise<WithdrawalSettings> {
   await ensureBucket();
   const clean: WithdrawalSettings = {
     feePercent: Math.max(0, Math.min(50, Number(input.feePercent) || 0)),
@@ -120,7 +123,10 @@ export async function listAllWithdrawals(): Promise<WithdrawalRequest[]> {
       if (m) map.set(uid, m);
     }),
   );
-  return all.map((w) => ({ ...w, ...(map.has(w.userId) ? { userMobile: map.get(w.userId)! } : {}) }));
+  return all.map((w) => ({
+    ...w,
+    ...(map.has(w.userId) ? { userMobile: map.get(w.userId)! } : {}),
+  }));
 }
 
 export async function getWalletBreakdown(userId: string): Promise<{
@@ -128,30 +134,18 @@ export async function getWalletBreakdown(userId: string): Promise<{
   depositWallet: number;
   withdrawableWallet: number;
 }> {
-  const [{ data: wallet }, { data: txs }, allWithdrawals] = await Promise.all([
+  const [{ data: wallet }, { data: txs, error: txError }] = await Promise.all([
     supabaseAdmin.from("wallets").select("coins").eq("user_id", userId).maybeSingle(),
     supabaseAdmin
       .from("coin_transactions")
-      .select("amount, reason, note")
-      .eq("user_id", userId),
-    readAllWithdrawals(),
+      .select("id, amount, reason, note, challenge_id, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true }),
   ]);
+  if (txError) throw new Error("Could not load the wallet breakdown. Please try again.");
 
-  const totalCoins = Math.max(0, Number(wallet?.coins ?? 0));
-  const earnedCoins = (txs ?? []).reduce((sum, tx) => {
-    const isWin = tx.reason === "bet_won";
-    const isRef = typeof tx.note === "string" && tx.note.includes("referral bonus");
-    return isWin || isRef ? sum + Math.max(0, Number(tx.amount ?? 0)) : sum;
-  }, 0);
-
-  const withdrawnCoins = allWithdrawals
-    .filter((w) => w.userId === userId && w.status !== "REJECTED")
-    .reduce((sum, w) => sum + Math.max(0, Number(w.amount ?? 0)), 0);
-
-  const withdrawableWallet = Math.max(0, Math.min(totalCoins, earnedCoins - withdrawnCoins));
-  const depositWallet = Math.max(0, totalCoins - withdrawableWallet);
-
-  return { totalCoins, depositWallet, withdrawableWallet };
+  return calculateWalletBreakdown(Number(wallet?.coins ?? 0), (txs ?? []) as WalletLedgerEntry[]);
 }
 
 export async function createWithdrawalRequest(input: {
@@ -279,4 +273,3 @@ export async function reviewWithdrawalRequest(input: {
   await writeAllWithdrawals(all);
   return target;
 }
-
