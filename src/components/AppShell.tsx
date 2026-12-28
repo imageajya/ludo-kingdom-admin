@@ -85,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
             <div className="flex items-center gap-3">
               <Link to="/admin" className="text-xl font-bold tracking-tight">
-                Ludo Royale <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs text-primary-foreground">Admin</span>
+                Ludo2X <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs text-primary-foreground">Admin</span>
               </Link>
             </div>
             <nav aria-label="Admin" className="flex flex-wrap items-center gap-1">
@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </DropdownMenu>
         </div>
         <p className="bg-notice px-4 py-2 text-center text-sm font-bold text-notice-foreground">
-          Play fair · Matches happen in your Ludo app
+          Play fair Â· Matches happen in your Ludo app
         </p>
         <div className="flex items-center justify-center bg-wallet-strip px-4 py-2 text-wallet-strip-foreground">
           <Link

@@ -15,13 +15,13 @@ const PRESET_AMOUNTS = [50, 100, 250, 500, 1000];
 export const Route = createFileRoute("/deposit")({
   head: () => ({
     meta: [
-      { title: "Buy Coins — Ludo Royale" },
+      { title: "Buy Coins â€” Ludo2X" },
       {
         name: "description",
-        content: "Buy Ludo Royale coins instantly via UPI.",
+        content: "Buy Ludo2X coins instantly via UPI.",
       },
-      { property: "og:title", content: "Buy Coins — Ludo Royale" },
-      { property: "og:description", content: "Buy Ludo Royale coins instantly via UPI." },
+      { property: "og:title", content: "Buy Coins â€” Ludo2X" },
+      { property: "og:description", content: "Buy Ludo2X coins instantly via UPI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -89,7 +89,7 @@ function DepositPage() {
 
     const numericAmount = Number(amount);
     if (!Number.isFinite(numericAmount) || numericAmount < 10) {
-      setError("Minimum coin purchase is ₹10.");
+      setError("Minimum coin purchase is â‚¹10.");
       return;
     }
 
@@ -165,7 +165,7 @@ function DepositPage() {
               step="1"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder="Enter amount (min ₹10)"
+              placeholder="Enter amount (min â‚¹10)"
               className="mt-1.5"
               required
             />
@@ -184,7 +184,7 @@ function DepositPage() {
                 Creating UPI link...
               </>
             ) : (
-              `Pay ₹${amount || 0} via UPI`
+              `Pay â‚¹${amount || 0} via UPI`
             )}
           </Button>
         </form>

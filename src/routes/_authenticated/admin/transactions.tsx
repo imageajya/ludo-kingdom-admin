@@ -13,9 +13,9 @@ export const Route = createFileRoute("/_authenticated/admin/transactions")({
   },
   head: () => ({
     meta: [
-      { title: "Coin history — Ludo Royale admin" },
+      { title: "Coin history â€” Ludo2X admin" },
       { name: "description", content: "All free coin movements." },
-      { property: "og:title", content: "Ludo Royale coin history" },
+      { property: "og:title", content: "Ludo2X coin history" },
       { property: "og:description", content: "Free coin ledger." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -53,7 +53,7 @@ function Transactions() {
                   </span>
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {formatDateTime(r.created_at)} {r.note ? `· ${r.note}` : ""}
+                  {formatDateTime(r.created_at)} {r.note ? `Â· ${r.note}` : ""}
                 </p>
               </div>
               <div className="text-right">

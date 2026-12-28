@@ -12,7 +12,7 @@ export function Logo({ className }: { className?: string }) {
         <span className="rounded-sm bg-ludo-blue" />
         <span className="rounded-sm bg-ludo-yellow" />
       </span>
-      Ludo Royale
+      Ludo2X
     </span>
   );
 }

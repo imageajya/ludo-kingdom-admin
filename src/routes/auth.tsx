@@ -16,15 +16,15 @@ import { completePhoneLoginFn, requestLoginOtpFn } from "@/lib/phone-login.funct
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Join Ludo Royale" },
+      { title: "Join Ludo2X" },
       {
         name: "description",
         content: "Register with your name and phone number. Sign in securely with an SMS OTP.",
       },
-      { property: "og:title", content: "Join Ludo Royale" },
+      { property: "og:title", content: "Join Ludo2X" },
       {
         property: "og:description",
-        content: "Join Ludo Royale using your phone number and SMS OTP.",
+        content: "Join Ludo2X using your phone number and SMS OTP.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -129,14 +129,14 @@ function Auth() {
       </Link>
       <div className="mt-9 w-full max-w-md rounded-3xl border-2 border-border bg-card p-8 shadow-card">
         <span className="text-4xl" aria-hidden="true">
-          🎲
+          ðŸŽ²
         </span>
         <h1 className="mt-4 text-3xl font-semibold">
           {sentPhone
             ? "Verify your OTP"
             : mode === "register"
               ? "Create your account"
-              : "Log in to Ludo Royale"}
+              : "Log in to Ludo2X"}
         </h1>
         <p className="mt-3 leading-relaxed text-muted-foreground">
           {sentPhone
@@ -205,7 +205,7 @@ function Auth() {
                 Enter a 10-digit Indian mobile number. Your OTP will arrive by SMS.
               </p>
               <Button type="submit" size="xl" disabled={!ready || busy}>
-                {busy ? "Sending OTP…" : "Send OTP"}
+                {busy ? "Sending OTPâ€¦" : "Send OTP"}
               </Button>
             </form>
           </>
@@ -229,7 +229,7 @@ function Auth() {
               />
             </label>
             <Button type="submit" size="xl" disabled={busy}>
-              {busy ? "Verifying…" : "Verify OTP and log in"}
+              {busy ? "Verifyingâ€¦" : "Verify OTP and log in"}
             </Button>
             <Button
               type="button"
@@ -263,7 +263,7 @@ function Auth() {
         </p>
       </div>
       <Link to="/" className="mt-6 text-sm font-semibold text-muted-foreground">
-        ← Back to home
+        â† Back to home
       </Link>
     </div>
   );

@@ -10,13 +10,13 @@ export const Route = createFileRoute("/admin_/login")({
   validateSearch: z.object({ mode: z.string().optional() }),
   head: () => ({
     meta: [
-      { title: "Admin login — Ludo Royale" },
+      { title: "Admin login â€” Ludo2X" },
       {
         name: "description",
-        content: "Email and password sign-in for authorized Ludo Royale administrators.",
+        content: "Email and password sign-in for authorized Ludo2X administrators.",
       },
-      { property: "og:title", content: "Ludo Royale admin login" },
-      { property: "og:description", content: "Sign in to manage Ludo Royale." },
+      { property: "og:title", content: "Ludo2X admin login" },
+      { property: "og:description", content: "Sign in to manage Ludo2X." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
@@ -128,7 +128,7 @@ function AdminLogin() {
             </p>
           )}
           <Button type="submit" size="xl" disabled={!ready || busy}>
-            {busy ? "Please wait…" : resetting ? "Save password" : "Log in as admin"}
+            {busy ? "Please waitâ€¦" : resetting ? "Save password" : "Log in as admin"}
           </Button>
         </form>
         {!resetting && (
@@ -157,7 +157,7 @@ function AdminLogin() {
         </p>
       </section>
       <Link to="/auth" className="mt-6 text-sm font-semibold text-muted-foreground">
-        ← Player login
+        â† Player login
       </Link>
     </div>
   );

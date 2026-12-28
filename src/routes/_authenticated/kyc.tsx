@@ -11,7 +11,7 @@ import { getMyKycFn, submitKycFn } from "@/lib/kyc.functions";
 
 export const Route = createFileRoute("/_authenticated/kyc")({
   head: () => ({
-    meta: [{ title: "Complete KYC — Ludo Royale" }],
+    meta: [{ title: "Complete KYC â€” Ludo2X" }],
   }),
   component: KycPage,
 });

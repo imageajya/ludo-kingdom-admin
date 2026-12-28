@@ -35,9 +35,9 @@ export const Route = createFileRoute("/_authenticated/lobby")({
   },
   head: () => ({
     meta: [
-      { title: "Find a rival — Ludo Royale" },
+      { title: "Find a rival â€” Ludo2X" },
       { name: "description", content: "Create or accept a free-coin 1v1 Ludo challenge." },
-      { property: "og:title", content: "Ludo Royale challenges" },
+      { property: "og:title", content: "Ludo2X challenges" },
       { property: "og:description", content: "Find your next rival." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -86,14 +86,14 @@ function Lobby() {
     <div>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-primary">Hey, {me.displayName} 👋</p>
+          <p className="text-sm font-bold text-primary">Hey, {me.displayName} ðŸ‘‹</p>
           <h1 className="mt-1 font-sans text-2xl font-extrabold">Challenge lobby</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Pick a challenge. Meet your rival. Play in your Ludo app.
           </p>
         </div>
         <span className="hidden rounded-sm bg-wallet-strip px-3 py-2 text-xs font-bold text-wallet-strip-foreground sm:block">
-          1v1 · Real money matches
+          1v1 Â· Real money matches
         </span>
       </div>
       {settings.announcement ? (
@@ -239,7 +239,7 @@ function Lobby() {
               Choose the variant you will play in your external app. Team game is list-only.
             </p>
             <label className="mt-5 block text-sm font-bold" htmlFor="bet-amount">
-              Bet amount (₹)
+              Bet amount (â‚¹)
             </label>
             <Input
               id="bet-amount"

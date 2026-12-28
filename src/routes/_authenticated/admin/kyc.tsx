@@ -10,7 +10,7 @@ import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/kyc")({
   head: () => ({
-    meta: [{ title: "KYC Verification — Ludo Royale admin" }],
+    meta: [{ title: "KYC Verification â€” Ludo2X admin" }],
   }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -72,11 +72,11 @@ function AdminKycPage() {
                 <p className="font-bold">{item.fullName}</p>
                 <p className="text-sm text-muted-foreground">
                   {item.panNumber || item.aadhaarNumber
-                    ? `PAN: ${item.panNumber ?? "—"} • Aadhaar: ${item.aadhaarNumber ?? "—"}`
+                    ? `PAN: ${item.panNumber ?? "â€”"} â€¢ Aadhaar: ${item.aadhaarNumber ?? "â€”"}`
                     : `${item.idType}: ${item.idNumber}`}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {item.userMobile ? `Mobile: ${item.userMobile}` : `User: ${item.userId}`} • Submitted{" "}
+                  {item.userMobile ? `Mobile: ${item.userMobile}` : `User: ${item.userId}`} â€¢ Submitted{" "}
                   {formatDateTime(item.submittedAt)}
                 </p>
                 {item.telegramFileIds && item.telegramFileIds.length > 0 ? (

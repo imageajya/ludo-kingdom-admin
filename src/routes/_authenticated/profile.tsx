@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/profile")({
     await context.queryClient.ensureQueryData(meQuery);
   },
   head: () => ({
-    meta: [{ title: "Profile — Ludo Royale" }],
+    meta: [{ title: "Profile â€” Ludo2X" }],
   }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -37,7 +37,7 @@ function ProfilePage() {
       ? `${window.location.origin}/auth?invite=${inviteCode}&mode=register`
       : "";
   const whatsappText = encodeURIComponent(
-    `Join me on Ludo Royale! Play Ludo & win coins: ${referralUrl}`,
+    `Join me on Ludo2X! Play Ludo & win coins: ${referralUrl}`,
   );
   const whatsappHref = `https://wa.me/?text=${whatsappText}`;
 
@@ -138,7 +138,7 @@ function ProfilePage() {
         <Button className="mt-4 w-full bg-[#25D366] text-white hover:bg-[#1ebe5d]" asChild>
           <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
             <Share2 className="mr-2 size-4" />
-            Share via WhatsApp — Refer Now
+            Share via WhatsApp â€” Refer Now
           </a>
         </Button>
       </div>

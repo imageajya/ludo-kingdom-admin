@@ -9,7 +9,7 @@ export function FundsUnavailable({ kind }: { kind: "Deposit" | "Withdraw" }) {
     <div className="min-h-screen bg-background">
       <header className="bg-primary px-4 py-4 text-primary-foreground">
         <div className="mx-auto max-w-5xl">
-          <Link to="/" aria-label="Ludo Royale home">
+          <Link to="/" aria-label="Ludo2X home">
             <Logo />
           </Link>
         </div>

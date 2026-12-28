@@ -361,7 +361,7 @@ export async function createMxPayOrder(input: {
   const body: Record<string, unknown> = {
     amount: input.amount,
     remark1: input.userId,
-    remark2: "Ludo Royale coin purchase",
+    remark2: "Ludo2X coin purchase",
   };
 
   if (input.customerMobile && /^\d{10}$/.test(input.customerMobile)) {

@@ -9,9 +9,9 @@ export const Route = createFileRoute("/_authenticated/leaderboard")({
   },
   head: () => ({
     meta: [
-      { title: "Leaderboard — Ludo Royale" },
-      { name: "description", content: "The top 50 Ludo Royale players." },
-      { property: "og:title", content: "Ludo Royale leaderboard" },
+      { title: "Leaderboard â€” Ludo2X" },
+      { name: "description", content: "The top 50 Ludo2X players." },
+      { property: "og:title", content: "Ludo2X leaderboard" },
       { property: "og:description", content: "Meet the champions." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -48,7 +48,7 @@ function Leaderboard() {
               <div>
                 <p className="font-bold">{p.display_name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {p.games_played} matches · {Math.round((p.games_won / p.games_played) * 100)}%
+                  {p.games_played} matches Â· {Math.round((p.games_won / p.games_played) * 100)}%
                   wins
                 </p>
               </div>

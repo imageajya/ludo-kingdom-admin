@@ -83,12 +83,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Ludo Royale" },
+      { title: "Ludo2X" },
       {
         name: "description",
         content: "Challenge another player to a 1v1 Ludo match for real money.",
       },
-      { property: "og:title", content: "Ludo Royale" },
+      { property: "og:title", content: "Ludo2X" },
       {
         property: "og:description",
         content: "Challenge another player to a 1v1 Ludo match for real money.",
