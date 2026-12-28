@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </DropdownMenu>
         </div>
         <p className="bg-notice px-4 py-2 text-center text-sm font-bold text-notice-foreground">
-          Play fair Â· Matches happen in your Ludo app
+          Play fair · Matches happen in your Ludo app
         </p>
         <div className="flex items-center justify-center bg-wallet-strip px-4 py-2 text-wallet-strip-foreground">
           <Link

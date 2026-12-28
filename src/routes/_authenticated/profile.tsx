@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/profile")({
     await context.queryClient.ensureQueryData(meQuery);
   },
   head: () => ({
-    meta: [{ title: "Profile â€” Ludo2X" }],
+    meta: [{ title: "Profile — Ludo2X" }],
   }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -138,7 +138,7 @@ function ProfilePage() {
         <Button className="mt-4 w-full bg-[#25D366] text-white hover:bg-[#1ebe5d]" asChild>
           <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
             <Share2 className="mr-2 size-4" />
-            Share via WhatsApp â€” Refer Now
+            Share via WhatsApp — Refer Now
           </a>
         </Button>
       </div>

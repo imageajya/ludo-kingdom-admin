@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/admin/players")({
   },
   head: () => ({
     meta: [
-      { title: "Players â€” Ludo2X admin" },
+      { title: "Players — Ludo2X admin" },
       { name: "description", content: "Manage players and free coins." },
       { property: "og:title", content: "Ludo2X players" },
       { property: "og:description", content: "Player administration." },
@@ -115,7 +115,7 @@ function Players() {
                   Mobile: {p.phone || "Not linked"}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {p.games_won} wins Â· {p.games_played} matches
+                  {p.games_won} wins · {p.games_played} matches
                 </p>
                 <Coins className="mt-2" value={p.wallets?.coins ?? 0} />
               </div>

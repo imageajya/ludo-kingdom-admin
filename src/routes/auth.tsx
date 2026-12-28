@@ -129,7 +129,7 @@ function Auth() {
       </Link>
       <div className="mt-9 w-full max-w-md rounded-3xl border-2 border-border bg-card p-8 shadow-card">
         <span className="text-4xl" aria-hidden="true">
-          ðŸŽ²
+          🎲
         </span>
         <h1 className="mt-4 text-3xl font-semibold">
           {sentPhone
@@ -205,7 +205,7 @@ function Auth() {
                 Enter a 10-digit Indian mobile number. Your OTP will arrive by SMS.
               </p>
               <Button type="submit" size="xl" disabled={!ready || busy}>
-                {busy ? "Sending OTPâ€¦" : "Send OTP"}
+                {busy ? "Sending OTP…" : "Send OTP"}
               </Button>
             </form>
           </>
@@ -229,7 +229,7 @@ function Auth() {
               />
             </label>
             <Button type="submit" size="xl" disabled={busy}>
-              {busy ? "Verifyingâ€¦" : "Verify OTP and log in"}
+              {busy ? "Verifying…" : "Verify OTP and log in"}
             </Button>
             <Button
               type="button"
@@ -263,7 +263,7 @@ function Auth() {
         </p>
       </div>
       <Link to="/" className="mt-6 text-sm font-semibold text-muted-foreground">
-        â† Back to home
+        ← Back to home
       </Link>
     </div>
   );

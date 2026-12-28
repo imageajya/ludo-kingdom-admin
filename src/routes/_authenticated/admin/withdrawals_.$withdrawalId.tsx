@@ -13,7 +13,7 @@ import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/withdrawals_/$withdrawalId")({
   head: () => ({
-    meta: [{ title: "Review Withdrawal â€” Ludo2X admin" }],
+    meta: [{ title: "Review Withdrawal — Ludo2X admin" }],
   }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -89,7 +89,7 @@ function AdminWithdrawalDetailPage() {
         <div className="grid gap-2 text-sm">
           <p>
             Amount: <strong>{item.amount} coins</strong> (Fee: {item.feeAmount} / {item.feePercent}%)
-            â†’ Net Payout: <strong className="text-ludo-green">â‚¹{item.netAmount}</strong>
+            → Net Payout: <strong className="text-ludo-green">₹{item.netAmount}</strong>
           </p>
           <p>
             Method: <strong>{item.method.toUpperCase()}</strong>
@@ -100,13 +100,13 @@ function AdminWithdrawalDetailPage() {
             </p>
           ) : (
             <p>
-              Bank: <strong>{item.accountHolder}</strong> â€¢ {item.accountNumber} â€¢ IFSC{" "}
+              Bank: <strong>{item.accountHolder}</strong> • {item.accountNumber} • IFSC{" "}
               <strong>{item.ifsc}</strong>
               {item.bankName ? ` (${item.bankName})` : ""}
             </p>
           )}
           <p className="text-xs text-muted-foreground">
-            {item.userMobile ? `Mobile: ${item.userMobile}` : `User ID: ${item.userId}`} â€¢
+            {item.userMobile ? `Mobile: ${item.userMobile}` : `User ID: ${item.userId}`} •
             Requested: {formatDateTime(item.createdAt)}
           </p>
           {item.adminNote ? (

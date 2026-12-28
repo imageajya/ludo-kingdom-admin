@@ -33,7 +33,7 @@ export const Route = createFileRoute("/_authenticated/admin/bets")({
   },
   head: () => ({
     meta: [
-      { title: "Bets & disputes â€” Ludo2X admin" },
+      { title: "Bets & disputes — Ludo2X admin" },
       { name: "description", content: "Review challenges and resolve disputed results." },
       { property: "og:title", content: "Ludo2X bets" },
       { property: "og:description", content: "Challenge administration." },
@@ -133,7 +133,7 @@ function Bets() {
                     {b.creator?.display_name} vs {b.opponent?.display_name ?? "Waiting"}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {formatDateTime(b.created_at)} Â· {b.id.slice(0, 8)}
+                    {formatDateTime(b.created_at)} · {b.id.slice(0, 8)}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -163,7 +163,7 @@ function Bets() {
                         : "lost"
                       : "No result")}
                 </span>
-                <span>Room: {b.challenge_room_codes?.room_code ?? "â€”"}</span>
+                <span>Room: {b.challenge_room_codes?.room_code ?? "—"}</span>
                 {b.status === "completed" && b.winner_id ? (
                   <span className="font-bold text-ludo-green">
                     Winner:{" "}

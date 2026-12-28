@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
   },
   head: () => ({
     meta: [
-      { title: "Admin overview â€” Ludo2X" },
+      { title: "Admin overview — Ludo2X" },
       { name: "description", content: "Players, challenges and free coins overview." },
       { property: "og:title", content: "Ludo2X admin" },
       { property: "og:description", content: "Administration overview." },
@@ -116,7 +116,7 @@ function Overview() {
             search={{ status: "disputed" }}
             className="mt-4 inline-block text-sm font-bold text-primary"
           >
-            Review disputes â†’
+            Review disputes →
           </Link>
         </section>
       </div>
@@ -126,7 +126,7 @@ function Overview() {
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-semibold">Today&apos;s Deposits</h3>
             <span className="text-xl font-bold text-ludo-green">
-              â‚¹{today?.todayDepositTotal ?? 0}
+              ₹{today?.todayDepositTotal ?? 0}
             </span>
           </div>
           <div className="mt-4 divide-y divide-border text-sm">
@@ -139,10 +139,10 @@ function Overview() {
                     <p className="font-semibold">{d.orderId}</p>
                     <p className="text-xs text-muted-foreground">
                       {formatDateTime(d.createdAt)}
-                      {d.utr ? ` â€¢ UTR: ${d.utr}` : ""}
+                      {d.utr ? ` • UTR: ${d.utr}` : ""}
                     </p>
                   </div>
-                  <span className="font-bold text-ludo-green">+â‚¹{d.amount}</span>
+                  <span className="font-bold text-ludo-green">+₹{d.amount}</span>
                 </div>
               ))
             )}
@@ -153,7 +153,7 @@ function Overview() {
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-semibold">Today&apos;s Withdrawals</h3>
             <span className="text-xl font-bold text-destructive">
-              â‚¹{today?.todayWithdrawTotal ?? 0}
+              ₹{today?.todayWithdrawTotal ?? 0}
             </span>
           </div>
           <div className="mt-4 divide-y divide-border text-sm">
@@ -168,7 +168,7 @@ function Overview() {
                     </p>
                     <p className="text-xs text-muted-foreground">{formatDateTime(w.createdAt)}</p>
                   </div>
-                  <span className="font-bold text-destructive">-â‚¹{w.netAmount}</span>
+                  <span className="font-bold text-destructive">-₹{w.netAmount}</span>
                 </div>
               ))
             )}

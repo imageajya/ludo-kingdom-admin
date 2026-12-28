@@ -10,7 +10,7 @@ export const Route = createFileRoute("/admin_/login")({
   validateSearch: z.object({ mode: z.string().optional() }),
   head: () => ({
     meta: [
-      { title: "Admin login â€” Ludo2X" },
+      { title: "Admin login — Ludo2X" },
       {
         name: "description",
         content: "Email and password sign-in for authorized Ludo2X administrators.",
@@ -128,7 +128,7 @@ function AdminLogin() {
             </p>
           )}
           <Button type="submit" size="xl" disabled={!ready || busy}>
-            {busy ? "Please waitâ€¦" : resetting ? "Save password" : "Log in as admin"}
+            {busy ? "Please wait…" : resetting ? "Save password" : "Log in as admin"}
           </Button>
         </form>
         {!resetting && (
@@ -157,7 +157,7 @@ function AdminLogin() {
         </p>
       </section>
       <Link to="/auth" className="mt-6 text-sm font-semibold text-muted-foreground">
-        â† Player login
+        ← Player login
       </Link>
     </div>
   );

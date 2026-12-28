@@ -16,9 +16,9 @@ const ordersQuery = queryOptions({
 export const Route = createFileRoute("/_authenticated/admin/orders")({
   loader: async ({ context }) => { await context.queryClient.ensureQueryData(ordersQuery); },
   head: () => ({ meta: [
-    { title: "Payment orders â€” Ludo2X admin" },
+    { title: "Payment orders — Ludo2X admin" },
     { name: "description", content: "Review payment orders and clear unsuccessful records." },
-    { property: "og:title", content: "Payment orders â€” Ludo2X admin" },
+    { property: "og:title", content: "Payment orders — Ludo2X admin" },
     { property: "og:description", content: "Review payment orders and clear unsuccessful records." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
@@ -52,8 +52,8 @@ function Orders() {
     <p className="mt-2 text-xs text-muted-foreground">Showing the latest 200 orders. Cleanup also checks older saved order records.</p>
     <div className="mt-5 grid gap-3">
       {orders.length === 0 ? <p className="rounded-2xl bg-muted p-6">No payment orders found.</p> : orders.map((order) => <article key={order.orderId} className="rounded-2xl border-2 border-border bg-card p-4">
-        <div className="flex flex-wrap justify-between gap-2"><p className="break-all font-bold">{order.orderId}</p><p className="font-semibold">â‚¹{order.amount} Â· {order.status}</p></div>
-        <p className="mt-2 break-all text-xs text-muted-foreground">Player: {order.userId} Â· {formatDateTime(order.createdAt)}</p>
+        <div className="flex flex-wrap justify-between gap-2"><p className="break-all font-bold">{order.orderId}</p><p className="font-semibold">₹{order.amount} · {order.status}</p></div>
+        <p className="mt-2 break-all text-xs text-muted-foreground">Player: {order.userId} · {formatDateTime(order.createdAt)}</p>
       </article>)}
     </div>
   </div>;

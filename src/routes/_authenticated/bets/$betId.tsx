@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/bets/$betId")({
   },
   head: () => ({
     meta: [
-      { title: "Your challenge â€” Ludo2X" },
+      { title: "Your challenge — Ludo2X" },
       { name: "description", content: "Room code and result of your 1v1 Ludo challenge." },
       { property: "og:title", content: "Ludo2X challenge" },
       { property: "og:description", content: "Your 1v1 match." },
@@ -69,7 +69,7 @@ function Bet() {
   return (
     <div className="mx-auto max-w-2xl">
       <Link to="/lobby" className="text-sm font-bold text-muted-foreground">
-        â† Back to challenges
+        ← Back to challenges
       </Link>
       <div className="mt-5 rounded-3xl border-2 border-border bg-card p-6 sm:p-8">
         <div className="flex items-center justify-between gap-2">
@@ -198,7 +198,7 @@ function Bet() {
                   onChange={(e) => setScreenshot(e.target.files?.[0] ?? null)}
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
-                  PNG, JPG or WebP Â· Up to 5 MB Â· Only players and admins can view it.
+                  PNG, JPG or WebP · Up to 5 MB · Only players and admins can view it.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   {(
@@ -244,11 +244,11 @@ function Bet() {
           <div className="mt-6 rounded-2xl bg-ludo-green-soft p-6 text-center">
             <h2 className="text-2xl">
               {bet.winner_id === me.id
-                ? "You won! ðŸŽ‰"
-                : `${isPlayer ? "You lost Â· " : ""}${bet.winner_id === bet.creator_id ? bet.creator?.display_name : bet.opponent?.display_name} won`}
+                ? "You won! 🎉"
+                : `${isPlayer ? "You lost · " : ""}${bet.winner_id === bet.creator_id ? bet.creator?.display_name : bet.opponent?.display_name} won`}
             </h2>
             <p className="mt-2 text-sm">
-              Winner received {bet.amount * 2 - bet.commission} coins Â· Commission {bet.commission}{" "}
+              Winner received {bet.amount * 2 - bet.commission} coins · Commission {bet.commission}{" "}
               coins
             </p>
           </div>

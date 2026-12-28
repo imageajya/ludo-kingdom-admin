@@ -21,7 +21,7 @@ import { getWithdrawalSettingsFn, saveWithdrawalSettingsFn } from "@/lib/withdra
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({
     meta: [
-      { title: "Settings â€” Ludo2X admin" },
+      { title: "Settings — Ludo2X admin" },
       {
         name: "description",
         content:
@@ -299,7 +299,7 @@ function BlackSmsSettings() {
           </p>
         </div>
         <Button type="submit" variant="pop" size="xl" disabled={saveMutation.isPending}>
-          {saveMutation.isPending ? "Saving BlackSMS settingsâ€¦" : "Save BlackSMS settings"}
+          {saveMutation.isPending ? "Saving BlackSMS settings…" : "Save BlackSMS settings"}
         </Button>
       </form>
       <div className="mt-5 rounded-3xl border-2 border-border bg-card p-6">
@@ -342,7 +342,7 @@ function BlackSmsSettings() {
               verifyMutation.isPending
             }
           >
-            {sendMutation.isPending ? "Sending test OTPâ€¦" : "Send test OTP"}
+            {sendMutation.isPending ? "Sending test OTP…" : "Send test OTP"}
           </Button>
         </form>
         {challenge && (
@@ -375,7 +375,7 @@ function BlackSmsSettings() {
               required
             />
             <Button type="submit" disabled={verifyMutation.isPending}>
-              {verifyMutation.isPending ? "Verifying test OTPâ€¦" : "Verify test OTP"}
+              {verifyMutation.isPending ? "Verifying test OTP…" : "Verify test OTP"}
             </Button>
           </form>
         )}
@@ -497,7 +497,7 @@ function GameCatalogSection() {
                       saveMutation.mutate(next);
                     }}
                   >
-                    Ã—
+                    ×
                   </button>
                 </span>
               ))}

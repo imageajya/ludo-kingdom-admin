@@ -15,7 +15,7 @@ import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/deposits")({
   head: () => ({
-    meta: [{ title: "Deposit Requests â€” Ludo2X admin" }],
+    meta: [{ title: "Deposit Requests — Ludo2X admin" }],
   }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -97,12 +97,12 @@ function AdminDepositsPage() {
             <div key={order.orderId} className="flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="space-y-1">
                 <p className="font-bold">
-                  {order.orderId} â€¢ â‚¹{order.amount}
+                  {order.orderId} • ₹{order.amount}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {order.userMobile ? `Mobile: ${order.userMobile}` : `User: ${order.userId}`} â€¢{" "}
+                  {order.userMobile ? `Mobile: ${order.userMobile}` : `User: ${order.userId}`} •{" "}
                   {formatDateTime(order.createdAt)}
-                  {order.utr ? ` â€¢ UTR: ${order.utr}` : ""}
+                  {order.utr ? ` • UTR: ${order.utr}` : ""}
                 </p>
               </div>
 

@@ -20,12 +20,12 @@ import { formatDateTime } from "@/lib/format";
 export const Route = createFileRoute("/withdraw")({
   head: () => ({
     meta: [
-      { title: "Withdraw â€” Ludo2X" },
+      { title: "Withdraw — Ludo2X" },
       {
         name: "description",
         content: "Apply for a payout via UPI or Bank Transfer.",
       },
-      { property: "og:title", content: "Withdraw â€” Ludo2X" },
+      { property: "og:title", content: "Withdraw — Ludo2X" },
       { property: "og:description", content: "Apply for a payout via UPI or Bank Transfer." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -102,7 +102,7 @@ function WithdrawPage() {
         </Button>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Instant UPI deposits Â· Bank &amp; UPI withdrawals. Minimum withdrawal: {minWithdraw} coins.
+        Instant UPI deposits · Bank &amp; UPI withdrawals. Minimum withdrawal: {minWithdraw} coins.
       </p>
       <div className="mt-4 rounded-2xl border-2 border-border bg-card p-4 text-sm">
         Withdrawable Wallet:{" "}
@@ -153,8 +153,8 @@ function WithdrawPage() {
           {numericAmount > 0 ? (
             <p className="mt-1.5 text-xs text-muted-foreground">
               {feePercent > 0
-                ? `Platform fee (${feePercent}%): ${feeAmount} coins â€¢ You receive: â‚¹${netAmount}`
-                : `No fee â€¢ You receive: â‚¹${netAmount}`}
+                ? `Platform fee (${feePercent}%): ${feeAmount} coins • You receive: ₹${netAmount}`
+                : `No fee • You receive: ₹${netAmount}`}
             </p>
           ) : null}
         </div>
@@ -226,7 +226,7 @@ function WithdrawPage() {
               Submitting...
             </>
           ) : (
-            `Request â‚¹${netAmount} payout`
+            `Request ₹${netAmount} payout`
           )}
         </Button>
       </form>
@@ -240,10 +240,10 @@ function WithdrawPage() {
             <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
                 <p className="font-bold">
-                  {item.amount} coins â†’ â‚¹{item.netAmount} ({item.method.toUpperCase()})
+                  {item.amount} coins → ₹{item.netAmount} ({item.method.toUpperCase()})
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {item.method === "upi" ? item.upiId : `${item.accountHolder} â€¢ ${item.accountNumber} (${item.ifsc})`}
+                  {item.method === "upi" ? item.upiId : `${item.accountHolder} • ${item.accountNumber} (${item.ifsc})`}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(item.createdAt)}</p>
                 {item.status === "REJECTED" && item.adminNote ? (

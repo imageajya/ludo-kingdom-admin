@@ -28,13 +28,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "LUDO2X ❤️
+      { title: "Ludo2X — Your next rival awaits" },
       {
         name: "description",
         content:
           "Find a rival for a 1v1 Ludo match. Create a challenge, share your room code and compete for real money.",
       },
-      { property: "og:title", content: "LUDO2X ❤️
+      { property: "og:title", content: "Ludo2X — Your next rival awaits" },
       { property: "og:description", content: "1v1 Ludo challenges. Real money. Real competition." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -63,7 +63,7 @@ function Home() {
     <div className="min-h-screen pb-24">
       <header className="bg-primary text-primary-foreground">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
-          <Link to="/" aria-label="LUDO2X ❤️
+          <Link to="/" aria-label="Ludo2X home">
             <Logo />
           </Link>
           <DropdownMenu>
@@ -109,8 +109,8 @@ function Home() {
           className="whitespace-nowrap"
           style={{ animation: "ludoTicker 22s linear infinite" }}
         >
-          Sabko Ludo khelne ke liye Refer Karo Or Lifetime refferal Bonus Banaoâ¤ï¸â€ðŸ”¥ Refer Bonus is
-          Lifetime Bonus kyc bonus also availableðŸ”¥Contact admin for any help.
+          Sabko Ludo khelne ke liye Refer Karo Or Lifetime refferal Bonus Banao❤️‍🔥 Refer Bonus is
+          Lifetime Bonus kyc bonus also available🔥Contact admin for any help.
         </div>
       </div>
       <div className="bg-wallet-strip px-4 py-2 text-center text-sm font-semibold text-wallet-strip-foreground">
@@ -135,7 +135,7 @@ function Home() {
                   onClick={() => setShowWelcome(false)}
                   className="text-xl font-bold text-muted-foreground hover:text-foreground"
                 >
-                  Ã—
+                  ×
                 </button>
               </div>
               <div className="mt-4 space-y-3 text-sm text-muted-foreground">
@@ -148,7 +148,7 @@ function Home() {
                   to play. Deposits are only allowed from your KYC-verified name.
                 </p>
                 <p>
-                  Withdrawals are available once every 6 hours (closed 12:00 AM â€“ 8:00 AM IST).
+                  Withdrawals are available once every 6 hours (closed 12:00 AM – 8:00 AM IST).
                   Refer friends &amp; earn <strong className="text-foreground">1%</strong> on every
                   win!
                 </p>
@@ -219,10 +219,10 @@ function Home() {
                 <p className="text-xs font-bold uppercase tracking-widest text-primary">
                   Find your next rival
                 </p>
-                <h1 className="mt-1 font-sans text-2xl font-extrabold">Letâ€™s play, Royale!</h1>
+                <h1 className="mt-1 font-sans text-2xl font-extrabold">Let’s play, Ludo2X!</h1>
               </div>
               <span className="shrink-0 rounded-sm border border-border bg-card px-2 py-1 text-xs font-bold">
-                1v1 Â· Real money
+                1v1 · Real money
               </span>
             </div>
             <FairPlayNotice />
@@ -237,19 +237,19 @@ function Home() {
               </p>
               <ol className="mt-4 space-y-4 text-sm leading-relaxed">
                 <li>
-                  <strong className="text-primary">01 Â· Create</strong>
+                  <strong className="text-primary">01 · Create</strong>
                   <p className="text-muted-foreground">
                     Set your amount and add your Ludo room code.
                   </p>
                 </li>
                 <li>
-                  <strong className="text-primary">02 Â· Connect</strong>
+                  <strong className="text-primary">02 · Connect</strong>
                   <p className="text-muted-foreground">
                     Another player accepts. Both wallets need enough balance.
                   </p>
                 </li>
                 <li>
-                  <strong className="text-primary">03 Â· Play & report</strong>
+                  <strong className="text-primary">03 · Play & report</strong>
                   <p className="text-muted-foreground">
                     Play in your Ludo app, then submit your result here.
                   </p>
@@ -268,7 +268,7 @@ function Home() {
           </aside>
         </div>
         <footer className="mt-7 border-t border-border pt-4 text-center text-xs text-muted-foreground">
-          LUDO2X ❤️
+          Ludo2X · Not affiliated with any Ludo app.
         </footer>
       </main>
       <nav

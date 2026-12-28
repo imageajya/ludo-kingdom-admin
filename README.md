@@ -1,4 +1,4 @@
-# Ludo Kingdom Admin
+# Ludo2X Admin
 
 make a ludo website and full admin panel
 

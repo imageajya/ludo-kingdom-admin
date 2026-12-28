@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/wallet")({
   },
   head: () => ({
     meta: [
-      { title: "Wallet â€” Ludo2X" },
+      { title: "Wallet — Ludo2X" },
       { name: "description", content: "Your wallet balance and transaction history." },
       { property: "og:title", content: "Ludo2X wallet" },
       { property: "og:description", content: "Your wallet balance." },
@@ -148,10 +148,10 @@ function WalletPage() {
             (depositOrders ?? []).slice((page - 1) * pageSize, page * pageSize).map((order) => (
               <div key={order.orderId} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
-                  <p className="font-bold">Deposit â€¢ â‚¹{order.amount}</p>
+                  <p className="font-bold">Deposit • ₹{order.amount}</p>
                   <p className="text-xs text-muted-foreground">
                     {order.orderId}
-                    {order.utr ? ` â€¢ UTR: ${order.utr}` : ""}
+                    {order.utr ? ` • UTR: ${order.utr}` : ""}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(order.createdAt)}</p>
                   {order.adminNote ? (
@@ -184,10 +184,10 @@ function WalletPage() {
               <div key={w.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
                   <p className="font-bold">
-                    {w.amount} coins â†’ â‚¹{w.netAmount} ({w.method.toUpperCase()})
+                    {w.amount} coins → ₹{w.netAmount} ({w.method.toUpperCase()})
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {w.method === "upi" ? w.upiId : `${w.accountHolder} â€¢ ${w.accountNumber} (${w.ifsc})`}
+                    {w.method === "upi" ? w.upiId : `${w.accountHolder} • ${w.accountNumber} (${w.ifsc})`}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(w.createdAt)}</p>
                   {w.status === "REJECTED" && w.adminNote ? (

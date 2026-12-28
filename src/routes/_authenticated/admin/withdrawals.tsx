@@ -9,7 +9,7 @@ import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/withdrawals")({
   head: () => ({
-    meta: [{ title: "Withdrawals â€” Ludo2X admin" }],
+    meta: [{ title: "Withdrawals — Ludo2X admin" }],
   }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -41,7 +41,7 @@ function AdminWithdrawalsPage() {
             <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="space-y-1">
                 <p className="font-bold">
-                  {item.id} â€¢ {item.amount} coins â†’ â‚¹{item.netAmount}{" "}
+                  {item.id} • {item.amount} coins → ₹{item.netAmount}{" "}
                   <span className="text-xs font-normal text-muted-foreground">
                     (Fee: {item.feeAmount} / {item.feePercent}%)
                   </span>
@@ -49,10 +49,10 @@ function AdminWithdrawalsPage() {
                 <p className="text-sm text-muted-foreground">
                   {item.method === "upi"
                     ? `UPI: ${item.upiId}`
-                    : `Bank: ${item.accountHolder} â€¢ ${item.accountNumber} â€¢ IFSC ${item.ifsc}${item.bankName ? ` (${item.bankName})` : ""}`}
+                    : `Bank: ${item.accountHolder} • ${item.accountNumber} • IFSC ${item.ifsc}${item.bankName ? ` (${item.bankName})` : ""}`}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {item.userMobile ? `Mobile: ${item.userMobile}` : `User: ${item.userId}`} â€¢{" "}
+                  {item.userMobile ? `Mobile: ${item.userMobile}` : `User: ${item.userId}`} •{" "}
                   {formatDateTime(item.createdAt)}
                 </p>
               </div>
